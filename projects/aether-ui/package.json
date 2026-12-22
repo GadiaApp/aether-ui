@@ -5,8 +5,8 @@
   "license": "AGPL-3.0-only",
   "private": false,
   "peerDependencies": {
-    "@angular/common": "^20.1.0",
-    "@angular/core": "^20.1.0"
+    "@angular/common": "^22.3.4",
+    "@angular/core": "^22.3.4"
   },
   "dependencies": {
     "tslib": "^2.3.0"
