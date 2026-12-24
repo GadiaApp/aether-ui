@@ -57,4 +57,30 @@ describe('layout', () => {
     for (const host of find(await open('messages'), 'ae-modal, ae-sheet'))
       expect(getComputedStyle(host).display).toBe('contents');
   });
+
+  it('lets a part of the page have its own density and contrast', async () => {
+    const page = await open('bases');
+    const root = document.documentElement;
+    const [button] = find(page, '.ae-btn--md');
+    const [card] = find(page, '.ae-card');
+    const edge = () => getComputedStyle(card).borderTopColor;
+    const soft = edge();
+    root.dataset['density'] = 'compact';
+    const compact = button.offsetHeight;
+    page.dataset['density'] = 'comfortable';
+    page.dataset['contrast'] = 'more';
+    const full = button.offsetHeight;
+    const strong = edge();
+    delete page.dataset['density'];
+    delete page.dataset['contrast'];
+    expect([compact, full]).toEqual([36, 44]);
+    expect(strong).not.toBe(soft);
+  });
+
+  it('shows that a discreet button is loading', async () => {
+    const [button] = find(await open('bases'), '.ae-btn--danger-quiet');
+    button.classList.add('is-loading');
+    const { borderBottomColor } = getComputedStyle(button, '::after');
+    expect(borderBottomColor).not.toBe('rgba(0, 0, 0, 0)');
+  });
 });

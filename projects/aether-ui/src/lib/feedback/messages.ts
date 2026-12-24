@@ -69,7 +69,9 @@ export class AeBanner {
   readonly dismissible = input(false, { transform: booleanAttribute });
   readonly dismissed = output<void>();
 
-  protected readonly actions = contentChild(AeActions);
+  protected readonly actions = contentChild(AeActions, {
+    descendants: false,
+  });
   protected readonly icon = computed(() => TONE_ICONS[this.tone()]);
   protected readonly classes = computed(
     () => `ae-banner ae-banner--${this.tone()}`,
@@ -135,7 +137,9 @@ export class AeEmptyState {
   readonly align = input<'center' | 'left'>('center');
   readonly inline = input(false, { transform: booleanAttribute });
 
-  protected readonly actions = contentChild(AeActions);
+  protected readonly actions = contentChild(AeActions, {
+    descendants: false,
+  });
   protected readonly markClass = computed(() =>
     this.tone() === 'decor' ? '' : `ae-state__mark--${this.tone()}`,
   );

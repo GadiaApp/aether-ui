@@ -26,7 +26,7 @@ const attachmentsText = (count: number) =>
   imports: [AeCheckbox, AeIcon],
   template: `
     <ae-checkbox
-      [aria-label]="'Fait : ' + subject() + ', ' + text()"
+      [aria-label]="'Fait : ' + subject() + ', ' + text()"
       [(value)]="done"
     />
     <div class="ae-homework__main">
@@ -278,7 +278,7 @@ export type InternshipStatus = keyof typeof AGREEMENTS;
         <span>{{ dates() }}</span>
       }
       @if (tutor()) {
-        <span>Tuteur&nbsp;: {{ tutor() }}</span>
+        <span>Tuteur : {{ tutor() }}</span>
       }
     </div>
     <div class="ae-internship__steps" role="img" [attr.aria-label]="progress()">
@@ -309,7 +309,7 @@ export class AeInternshipCard {
   protected readonly agreement = computed(() => AGREEMENTS[this.status()]);
   protected readonly progress = computed(
     () =>
-      `Étape ${this.step()} sur ${INTERNSHIP_STEPS.length} : ${INTERNSHIP_STEPS[this.step() - 1]}`,
+      `Étape ${this.step()} sur ${INTERNSHIP_STEPS.length} : ${INTERNSHIP_STEPS[this.step() - 1]}`,
   );
 }
 

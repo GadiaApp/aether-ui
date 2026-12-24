@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -7,6 +8,7 @@ import {
   Directive,
   effect,
   ElementRef,
+  HostAttributeToken,
   inject,
   input,
   signal,
@@ -15,6 +17,7 @@ import {
 import { AeIcon } from '../core/icon';
 import { IconName } from '../core/icon-name';
 import { nextId } from '../shared/ids';
+import { AeInput } from '../forms/input';
 import { AeFooter } from '../shared/slots';
 
 const GAP = 6;
@@ -54,7 +57,6 @@ export function placeNear(
     popover: 'auto',
     '(toggle)': 'toggled($event)',
     '(window:resize)': 'place()',
-    '(window:scroll)': 'place()',
   },
 })
 export abstract class FloatingPanel {
@@ -62,6 +64,11 @@ export abstract class FloatingPanel {
   readonly isOpen = signal(false);
   abstract readonly kind: 'menu' | 'dialog';
   private anchor?: HTMLElement;
+  private readonly follow = () => this.place();
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.watchScroll(false));
+  }
 
   attach(anchor: HTMLElement) {
     this.anchor = anchor;
@@ -82,11 +89,22 @@ export abstract class FloatingPanel {
     if (event.target !== this.element) return;
     const open = (event as ToggleEvent).newState === 'open';
     this.isOpen.set(open);
+    this.watchScroll(open);
     if (!open) return;
     this.place();
     this.element
       .querySelector<HTMLElement>('button, input, select, textarea, a[href]')
       ?.focus();
+  }
+
+  /** Any part of the page can scroll, and only the capture phase hears them all */
+  private watchScroll(on: boolean) {
+    document.removeEventListener('scroll', this.follow, { capture: true });
+    if (!on) return;
+    document.addEventListener('scroll', this.follow, {
+      capture: true,
+      passive: true,
+    });
   }
 }
 
@@ -233,7 +251,9 @@ export class AePopover extends FloatingPanel {
   readonly heading = input.required<string>();
   readonly kind = 'dialog';
   protected readonly titleId = nextId('ae-popover');
-  protected readonly footer = contentChild(AeFooter);
+  protected readonly footer = contentChild(AeFooter, {
+    descendants: false,
+  });
 }
 
 /**
@@ -243,7 +263,6 @@ export class AePopover extends FloatingPanel {
 @Directive({
   selector: '[aeTooltip]',
   host: {
-    '[attr.aria-describedby]': 'bubble.id',
     '(pointerenter)': 'show()',
     '(pointerleave)': 'hide()',
     '(focusin)': 'focused()',
@@ -265,11 +284,26 @@ export class AeTooltip {
       role: 'tooltip',
       popover: 'manual',
     });
-    this.anchor.after(this.bubble);
+    this.describe();
+    afterNextRender(() => this.anchor.after(this.bubble));
     effect(() => {
       this.bubble.textContent = this.aeTooltip();
     });
     inject(DestroyRef).onDestroy(() => this.bubble.remove());
+  }
+
+  /** Adds the bubble to what already describes the element, such as the error of a field */
+  private describe() {
+    const { id } = this.bubble;
+    const field = inject(AeInput, { self: true, optional: true });
+    const written = inject(new HostAttributeToken('aria-describedby'), {
+      optional: true,
+    });
+    if (field) field.tooltipId = id;
+    else {
+      const ids = written ? `${written} ${id}` : id;
+      this.anchor.setAttribute('aria-describedby', ids);
+    }
   }
 
   protected show() {

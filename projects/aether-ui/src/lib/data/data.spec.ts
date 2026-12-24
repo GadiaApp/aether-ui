@@ -43,9 +43,11 @@ interface Pupil {
       <button>Écrire</button>
     </ae-bulk-action-bar>
     <ae-accordion single>
-      <ae-accordion-item id="a" heading="Contacts" [open]="true"
-        >Téléphone</ae-accordion-item
-      >
+      @if (contacts()) {
+        <ae-accordion-item id="a" heading="Contacts" [open]="true"
+          >Téléphone</ae-accordion-item
+        >
+      }
       <ae-accordion-item id="b" heading="Santé">Allergies</ae-accordion-item>
     </ae-accordion>
   `,
@@ -60,6 +62,7 @@ class Host {
     { id: 'b', name: 'Bob', average: 10 },
   ]);
   readonly loading = signal(false);
+  readonly contacts = signal(true);
   readonly selected = signal<string[]>([]);
   readonly sort = signal<TableSort | null>(null);
   readonly nameOf = ({ name }: Pupil) => name;
@@ -155,5 +158,16 @@ describe('data', () => {
       contacts.getAttribute('aria-controls') ?? '',
     );
     expect(body?.hidden).toBeTrue();
+  });
+
+  it('forgets a part that has been removed', async () => {
+    const errors = spyOn(console, 'error');
+    const [, health] = all('ae-accordion-item button');
+    host.contacts.set(false);
+    await fixture.whenStable();
+    health.click();
+    await fixture.whenStable();
+    expect(health.getAttribute('aria-expanded')).toBe('true');
+    expect(errors).not.toHaveBeenCalled();
   });
 });

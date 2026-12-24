@@ -2,12 +2,15 @@ import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  inject,
   input,
   output,
   signal,
 } from '@angular/core';
 
 import { AeIcon } from '../core/icon';
+import { AeField } from './field';
 
 /**
  * Same reading of "accept" as the window of the browser: an extension, a type, or a family
@@ -43,6 +46,10 @@ const accepts = (file: File, accept: string) =>
         #control
         type="file"
         class="ae-sr"
+        [attr.id]="fieldId"
+        [attr.aria-describedby]="field?.describedBy()"
+        [attr.aria-invalid]="field?.invalid() || null"
+        [attr.aria-required]="field?.required() || null"
         [accept]="accept()"
         [multiple]="multiple()"
         [disabled]="disabled()"
@@ -69,6 +76,8 @@ export class AeFileDrop {
   readonly picked = output<File[]>();
   readonly refused = output<File[]>();
 
+  protected readonly field = inject(AeField, { optional: true });
+  protected readonly fieldId = this.field?.claim(inject(DestroyRef));
   protected readonly dragging = signal(false);
 
   protected hover(event: DragEvent) {

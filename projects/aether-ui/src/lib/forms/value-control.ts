@@ -2,11 +2,14 @@ import {
   booleanAttribute,
   computed,
   Directive,
+  effect,
+  ElementRef,
   forwardRef,
   input,
   ModelSignal,
   signal,
   Type,
+  viewChildren,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -20,9 +23,10 @@ export const provideValueAccessor = (control: () => Type<unknown>) => ({
 });
 
 /**
- * Control that works with [(value)] and with the forms of Angular.
+ * Control that works with [(value)] and with the forms of Angular. Its template marks the
+ * controls of the browser with #control.
  */
-@Directive({ host: { '(focusout)': 'touch()' } })
+@Directive({ host: { '(focusout)': 'leave($event)' } })
 export abstract class ValueControl<T> implements ControlValueAccessor {
   abstract readonly value: ModelSignal<T>;
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -31,8 +35,10 @@ export abstract class ValueControl<T> implements ControlValueAccessor {
   protected readonly isDisabled = computed(
     () => this.disabled() || this.disabledByForm(),
   );
+  protected readonly controls =
+    viewChildren<ElementRef<HTMLInputElement>>('control');
   private notify: (value: T) => void = () => undefined;
-  protected touch: () => void = () => undefined;
+  private touch: () => void = () => undefined;
 
   writeValue(value: T) {
     this.value.set(value);
@@ -48,6 +54,31 @@ export abstract class ValueControl<T> implements ControlValueAccessor {
 
   setDisabledState(disabled: boolean) {
     this.disabledByForm.set(disabled);
+  }
+
+  /** Moves the focus to the chosen answer, or to the first control */
+  focus() {
+    const controls = this.controls().map(({ nativeElement }) => nativeElement);
+    (controls.find(({ checked }) => checked) ?? controls[0])?.focus();
+  }
+
+  /** Going from one part of the control to another is not leaving it */
+  protected leave({ currentTarget, relatedTarget }: FocusEvent) {
+    const host = currentTarget as HTMLElement;
+    if (!host.contains(relatedTarget as Node | null)) this.touch();
+  }
+
+  /**
+   * Writes the value in the browser again after each change. A form can refuse one and put the
+   * old value back at once: the bindings of the template then see nothing to do.
+   */
+  protected mirror(write: (control: HTMLInputElement, index: number) => void) {
+    effect(() => {
+      this.value();
+      this.controls().forEach(({ nativeElement }, index) =>
+        write(nativeElement, index),
+      );
+    });
   }
 
   protected change(value: T) {

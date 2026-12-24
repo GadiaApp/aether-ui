@@ -14,6 +14,7 @@ import { AeIcon } from '../core/icon';
 import { IconName } from '../core/icon-name';
 import { AeInput, AeInputGroup } from '../forms/input';
 import { nextId } from '../shared/ids';
+import { digitOf } from '../shared/keyboard';
 
 const KINDS = {
   absence: { label: 'Absence', icon: 'x-circle' },
@@ -133,8 +134,9 @@ const REASONS = [
           #motive
           aeInput
           [attr.aria-label]="'Motif pour ' + student()"
-          (change)="reason.set(motive.value)"
+          (change)="reason.set(motive.value || undefined)"
         >
+          <option value="" [selected]="!reason()">Choisir un motif</option>
           @for (choice of reasons(); track choice) {
             <option [value]="choice" [selected]="choice === reason()">
               {{ choice }}
@@ -169,11 +171,15 @@ export class AeRollCallRow {
     if (chosen) {
       event.preventDefault();
       this.status.set(chosen.value);
-    } else if (/^\d$/.test(key)) {
-      this.element
-        .querySelector<HTMLInputElement>('input[type="number"]')
-        ?.focus();
+      return;
     }
+    const digit = digitOf(event);
+    if (digit === undefined || this.status() !== 'late') return;
+    event.preventDefault();
+    this.minutes.set(digit || null);
+    this.element
+      .querySelector<HTMLInputElement>('input[type="number"]')
+      ?.focus();
   }
 }
 

@@ -10,6 +10,7 @@
 @import "./scale.css";
 @import "./components.css";
 @import "./subjects.css";
+@import "./contrast.css";
 @import "./base.css" layer(base);
 @import "./controls.css" layer(components);
 @import "./surfaces.css" layer(components);

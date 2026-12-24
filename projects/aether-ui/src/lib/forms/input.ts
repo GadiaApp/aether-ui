@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Directive,
   ElementRef,
+  HostAttributeToken,
   inject,
   input,
 } from '@angular/core';
@@ -27,8 +29,8 @@ const LOOKS: Record<string, string> = {
   selector: 'input[aeInput], select[aeInput], textarea[aeInput]',
   host: {
     '[class]': 'look',
-    '[attr.id]': 'field?.controlId ?? id()',
-    '[attr.aria-describedby]': 'field?.describedBy() ?? null',
+    '[attr.id]': 'fieldId ?? id()',
+    '[attr.aria-describedby]': 'descriptions()',
     '[attr.aria-invalid]': 'field?.invalid() || null',
     '[attr.aria-required]': 'field?.required() || null',
   },
@@ -37,7 +39,19 @@ export class AeInput {
   readonly id = input<string>();
 
   protected readonly field = inject(AeField, { optional: true });
+  protected readonly fieldId = this.field?.claim(inject(DestroyRef));
+  private readonly written = inject(
+    new HostAttributeToken('aria-describedby'),
+    { optional: true },
+  );
+  /** Set by a tooltip on the same element */
+  tooltipId?: string;
   protected readonly look = LOOKS[inject(ElementRef).nativeElement.tagName];
+
+  protected descriptions() {
+    const ids = [this.written, this.field?.describedBy(), this.tooltipId];
+    return ids.filter(Boolean).join(' ') || null;
+  }
 }
 
 /**

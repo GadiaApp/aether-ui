@@ -1,0 +1,28 @@
+/**
+ * Darker edges and texts, asked by the device or for a part of the page.
+ */
+
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme],
+  [data-density] {
+    --color-border: light-dark(var(--neutral-500), var(--neutral-400));
+    --color-border-strong: light-dark(var(--neutral-600), var(--neutral-300));
+    --color-content-subtle: var(--color-content-muted);
+    --card-border: var(--color-border);
+    --topbar-border: var(--color-border);
+    --table-row-border: var(--color-border);
+    --field-border: var(--color-border-strong);
+    --choice-border: var(--color-border-strong);
+  }
+}
+[data-contrast="more"] {
+  --color-border: light-dark(var(--neutral-500), var(--neutral-400));
+  --color-border-strong: light-dark(var(--neutral-600), var(--neutral-300));
+  --color-content-subtle: var(--color-content-muted);
+  --card-border: var(--color-border);
+  --topbar-border: var(--color-border);
+  --table-row-border: var(--color-border);
+  --field-border: var(--color-border-strong);
+  --choice-border: var(--color-border-strong);
+}

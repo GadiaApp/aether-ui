@@ -2,6 +2,7 @@ import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Directive,
   inject,
   input,
@@ -51,6 +52,10 @@ export class AeAccordion {
 
   register(item: AeAccordionItem) {
     this.items.add(item);
+  }
+
+  forget(item: AeAccordionItem) {
+    this.items.delete(item);
   }
 
   opened(opened: AeAccordionItem) {
@@ -114,6 +119,7 @@ export class AeAccordionItem {
 
   constructor() {
     this.accordion?.register(this);
+    inject(DestroyRef).onDestroy(() => this.accordion?.forget(this));
   }
 
   protected toggle() {

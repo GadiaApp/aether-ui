@@ -9,6 +9,7 @@
       "input": "styles",
       "glob": "**/*",
       "output": "styles"
-    }
+    },
+    "LICENCE"
   ]
 }

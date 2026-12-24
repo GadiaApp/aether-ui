@@ -2,6 +2,7 @@ import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   inject,
   input,
   model,
@@ -33,6 +34,10 @@ import { provideValueAccessor, ValueControl } from './value-control';
         [checked]="value()"
         [indeterminate]="indeterminate()"
         [disabled]="isDisabled()"
+        [attr.id]="fieldId"
+        [attr.aria-describedby]="field?.describedBy()"
+        [attr.aria-invalid]="field?.invalid() || null"
+        [attr.aria-required]="field?.required() || null"
         [attr.aria-label]="ariaLabel()"
         (change)="change(control.checked)"
       />
@@ -63,6 +68,14 @@ export class AeCheckbox extends ValueControl<boolean> {
   readonly hint = input<string>();
   readonly ariaLabel = input<string>(undefined, { alias: 'aria-label' });
   readonly indeterminate = input(false, { transform: booleanAttribute });
+
+  protected readonly field = inject(AeField, { optional: true });
+  protected readonly fieldId = this.field?.claim(inject(DestroyRef));
+
+  constructor() {
+    super();
+    this.mirror((control) => (control.checked = this.value()));
+  }
 }
 
 /**
@@ -83,6 +96,10 @@ export class AeCheckbox extends ValueControl<boolean> {
         class="ae-sr"
         [checked]="value()"
         [disabled]="isDisabled()"
+        [attr.id]="fieldId"
+        [attr.aria-describedby]="field?.describedBy()"
+        [attr.aria-invalid]="field?.invalid() || null"
+        [attr.aria-required]="field?.required() || null"
         [attr.aria-label]="ariaLabel()"
         (change)="change(control.checked)"
       />
@@ -102,6 +119,14 @@ export class AeSwitch extends ValueControl<boolean> {
   readonly value = model(false);
   readonly label = input<string>();
   readonly ariaLabel = input<string>(undefined, { alias: 'aria-label' });
+
+  protected readonly field = inject(AeField, { optional: true });
+  protected readonly fieldId = this.field?.claim(inject(DestroyRef));
+
+  constructor() {
+    super();
+    this.mirror((control) => (control.checked = this.value()));
+  }
 }
 
 export interface ChoiceOption<T = string> {
@@ -125,6 +150,7 @@ export interface ChoiceOption<T = string> {
         [class.is-disabled]="isDisabled() || option.disabled"
       >
         <input
+          #control
           type="radio"
           class="ae-sr"
           [name]="name"
@@ -163,6 +189,13 @@ export class AeRadioGroup<T = string> extends ValueControl<T | null> {
 
   protected readonly field = inject(AeField, { optional: true });
   protected readonly name = nextId('ae-radio');
+
+  constructor() {
+    super();
+    this.mirror((control, index) => {
+      control.checked = this.options()[index]?.value === this.value();
+    });
+  }
 }
 
 /**
@@ -179,6 +212,7 @@ export class AeRadioGroup<T = string> extends ValueControl<T | null> {
         [class.is-disabled]="isDisabled() || option.disabled"
       >
         <input
+          #control
           type="radio"
           class="ae-sr"
           [name]="name"
@@ -211,4 +245,11 @@ export class AeSegmentedControl<T = string> extends ValueControl<T | null> {
   readonly label = input.required<string>();
 
   protected readonly name = nextId('ae-segment');
+
+  constructor() {
+    super();
+    this.mirror((control, index) => {
+      control.checked = this.options()[index]?.value === this.value();
+    });
+  }
 }

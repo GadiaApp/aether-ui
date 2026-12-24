@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   effect,
@@ -10,6 +11,7 @@ import {
 
 import { AeButton, AeIconButton } from '../core/button';
 import { AeIcon } from '../core/icon';
+import { openWindows } from '../shared/open-windows';
 import { MessageTone, TONE_ICONS } from './messages';
 
 const VISIBLE_MS = 6000;
@@ -36,20 +38,23 @@ export class AeToaster {
   private readonly list = signal<Toast[]>([]);
   readonly toasts = this.list.asReadonly();
   private last = 0;
+  private paused = false;
 
   show(text: string, { tone = 'success', action }: ToastOptions = {}) {
     const toast: Toast = { id: ++this.last, text, tone, action };
     this.list.update((toasts) => [...toasts, toast]);
-    this.resume();
+    if (!this.paused) this.resume();
   }
 
   dismiss(id: number) {
     clearTimeout(this.list().find((toast) => toast.id === id)?.timer);
     this.list.update((toasts) => toasts.filter((toast) => toast.id !== id));
+    if (this.list().length === 0) this.paused = false;
   }
 
   /** While the pointer or the focus is on a message, none leaves */
   pause() {
+    this.paused = true;
     for (const toast of this.list()) {
       clearTimeout(toast.timer);
       toast.timer = undefined;
@@ -57,6 +62,7 @@ export class AeToaster {
   }
 
   resume() {
+    this.paused = false;
     for (const toast of this.list()) {
       const stays = toast.action || toast.tone === 'danger' || toast.timer;
       if (stays) continue;
@@ -66,7 +72,8 @@ export class AeToaster {
 }
 
 /**
- * Where the messages appear. Place it once, at the root of the application.
+ * Where the messages appear. Place it once, at the root of the application. It is always
+ * there, even empty: screen readers only announce what changes in a region they know.
  */
 @Component({
   selector: 'ae-toaster',
@@ -114,14 +121,30 @@ export class AeToasterOutlet {
   protected readonly icons = TONE_ICONS;
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
 
+  private home?: ParentNode;
+
   constructor() {
-    effect(() => this.rise(this.toaster.toasts().length > 0));
+    afterNextRender(() => {
+      this.home = this.element.parentNode ?? undefined;
+      this.rise(openWindows().at(-1));
+    });
+    effect(() => {
+      this.toaster.toasts();
+      this.rise(openWindows().at(-1));
+    });
   }
 
-  /** Shown again at each message, to stay above a window opened in the meantime */
-  private rise(visible: boolean) {
-    if (!this.element.isConnected) return;
+  /**
+   * Goes above everything. A window makes the rest of the page unusable: the messages must
+   * then be inside it.
+   */
+  private rise(window: HTMLDialogElement | undefined) {
+    if (!this.home) return;
+    const parent = window ?? this.home;
+    const stays = this.element.parentNode === parent;
+    if (stays && this.element.contains(document.activeElement)) return;
+    if (!stays) parent.append(this.element);
     if (this.element.matches(':popover-open')) this.element.hidePopover();
-    if (visible) this.element.showPopover();
+    if (this.element.isConnected) this.element.showPopover();
   }
 }

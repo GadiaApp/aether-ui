@@ -47,8 +47,12 @@ export class AeCard {
   readonly variant = input<'default' | 'flush' | 'sunken'>('default');
   readonly interactive = input(false, { transform: booleanAttribute });
 
-  protected readonly action = contentChild(AeActions);
-  protected readonly footer = contentChild(AeFooter);
+  protected readonly action = contentChild(AeActions, {
+    descendants: false,
+  });
+  protected readonly footer = contentChild(AeFooter, {
+    descendants: false,
+  });
   protected readonly classes = computed(() =>
     this.variant() === 'default'
       ? 'ae-card'

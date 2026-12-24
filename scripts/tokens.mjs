@@ -3,7 +3,7 @@ import { declareColors, tokens } from "./colors.mjs";
 import { format } from "./format.mjs";
 
 /**
- * Writes styles/tokens.css from the design system. With --check, only says whether the
+ * Writes styles/tokens.css from the design system. Paper is always light. With --check, only says whether the
  * file is up to date.
  */
 
@@ -33,13 +33,15 @@ const css = await format(
 
 :root, [data-theme='light'] { color-scheme: light; ${declareColors("light").join("\n")} }
 
-[data-theme='dark'] { color-scheme: dark; ${declareColors("dark").join("\n")} }
+@media screen {
+  [data-theme='dark'] { color-scheme: dark; ${declareColors("dark").join("\n")} }
+}
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:where(:not([data-theme])) { color-scheme: dark; ${declareColors("dark").join("\n")} }
 }
 
-:root { ${[...sizes, ...fonts].join("\n")} }
+:root, [data-density='comfortable'] { ${[...sizes, ...fonts].join("\n")} }
 `,
 );
 

@@ -184,9 +184,10 @@ describe('patterns', () => {
       .textContent?.replace(/\s+/g, ' ')
       .replace(/ \//g, '/')
       .trim();
-  const press = (target: Element, key: string) => {
+  const press = (target: Element, key: string, code = '') => {
     const event = new KeyboardEvent('keydown', {
       key,
+      code,
       bubbles: true,
       cancelable: true,
     });
@@ -247,6 +248,34 @@ describe('patterns', () => {
     expect(host.level()).toBe(2);
     press(picker, '7');
     expect(host.level()).toBe(2);
+  });
+
+  it('knows the digits of a French keyboard', async () => {
+    const picker = find('ae-mastery-picker');
+    press(picker, '"', 'Digit3');
+    expect(host.level()).toBe(3);
+    press(picker, 'à', 'Digit0');
+    expect(host.level()).toBeNull();
+    const row = find('ae-roll-call-row');
+    row.querySelector('input')?.focus();
+    press(document.activeElement!, 'r');
+    await fixture.whenStable();
+    press(document.activeElement!, '_', 'Digit8');
+    await fixture.whenStable();
+    expect(host.minutes()).toBe(8);
+    expect(document.activeElement).toBe(
+      row.querySelector('input[type="number"]'),
+    );
+  });
+
+  it('does not show a reason that nobody chose', async () => {
+    host.bob.set('absent');
+    await fixture.whenStable();
+    const select = find<HTMLSelectElement>('ae-roll-call-row select');
+    expect(select.value).toBe('');
+    expect(select.selectedOptions[0].textContent?.trim()).toBe(
+      'Choisir un motif',
+    );
   });
 
   it('reviews the eight parts of the common base', async () => {
@@ -350,7 +379,7 @@ describe('patterns', () => {
 
   it('finishes a homework', () => {
     const box = find<HTMLInputElement>('ae-homework-row input');
-    expect(box.getAttribute('aria-label')).toBe('Fait : Anglais, Lire');
+    expect(box.getAttribute('aria-label')).toBe('Fait\u202f: Anglais, Lire');
     expect(find('ae-homework-row').textContent).toContain(
       '2\u00a0pièces jointes',
     );
@@ -375,7 +404,7 @@ describe('patterns', () => {
     expect(text('ae-meal-card')).toContain('Salade, Soupe');
     expect(
       find('ae-internship-card [role="img"]').getAttribute('aria-label'),
-    ).toBe('Étape 3 sur 4 : Convention signée');
+    ).toBe('Étape 3 sur 4\u202f: Convention signée');
     expect(text('ae-setting-row')).toContain('Par courriel');
     expect(find('#setting')).not.toBeNull();
     expect(text('ae-student-card')).toContain('13 ans');

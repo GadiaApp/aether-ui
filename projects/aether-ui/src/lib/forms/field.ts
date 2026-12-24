@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   input,
 } from '@angular/core';
 
@@ -49,6 +50,18 @@ export class AeField {
   protected readonly errorId = `${this.controlId}-error`;
 
   readonly invalid = computed(() => Boolean(this.error()));
+  private claimed = false;
+
+  /**
+   * Gives the label to the first control only: two elements cannot have the same id
+   */
+  claim(owner: DestroyRef) {
+    if (this.claimed) return null;
+    this.claimed = true;
+    owner.onDestroy(() => (this.claimed = false));
+    return this.controlId;
+  }
+
   readonly describedBy = computed(() => {
     if (this.invalid()) return this.errorId;
     return this.help() ? this.helpId : null;

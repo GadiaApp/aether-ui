@@ -85,11 +85,14 @@
   opacity: var(--button-disabled-opacity);
   pointer-events: none;
 }
-.ae-btn.is-loading {
+.ae-btn.is-loading,
+.ae-iconbtn.is-loading {
+  position: relative;
   color: transparent;
   pointer-events: none;
 }
-.ae-btn.is-loading::after {
+.ae-btn.is-loading::after,
+.ae-iconbtn.is-loading::after {
   content: "";
   position: absolute;
   inset: 50% auto auto 50%;
@@ -109,8 +112,13 @@
   border-top-color: transparent;
 }
 .ae-btn--secondary.is-loading::after,
-.ae-btn--quiet.is-loading::after {
+.ae-btn--quiet.is-loading::after,
+.ae-iconbtn.is-loading::after {
   border-color: var(--color-content);
+  border-top-color: transparent;
+}
+.ae-btn--danger-quiet.is-loading::after {
+  border-color: var(--color-danger-content);
   border-top-color: transparent;
 }
 @keyframes ae-spin {
@@ -132,7 +140,7 @@
     background var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard);
 }
-.ae-iconbtn:hover {
+.ae-iconbtn:not(.is-loading):hover {
   background: var(--color-surface-hover);
   color: var(--color-content);
 }
@@ -704,7 +712,7 @@
   cursor: pointer;
 }
 .ae-field__message:empty {
-  display: none;
+  position: absolute;
 }
 .ae-inputgroup:has(.ae-inputgroup__trail > button) .ae-input {
   padding-right: calc(var(--control-height-sm) + var(--space-2));
@@ -715,4 +723,13 @@
 .ae-file:has(input:focus-visible) {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
+}
+
+/** Safari on a phone zooms the page on a field whose text is smaller */
+@media (pointer: coarse) {
+  .ae-input,
+  .ae-select,
+  .ae-textarea {
+    font-size: max(16px, var(--text-ui-size));
+  }
 }

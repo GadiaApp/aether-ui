@@ -2,7 +2,8 @@
  * Text sizes, density and motion. Sizes are in rem: they follow the size chosen in the browser.
  */
 
-:root {
+:root,
+[data-density="comfortable"] {
   --numeric-tabular: "tnum" 1, "lnum" 1;
   --numeric-default: "cv05" 1;
 
@@ -108,19 +109,6 @@ html[data-text-scale="large"] {
 }
 html[data-text-scale="xlarge"] {
   font-size: 125%;
-}
-
-@media (prefers-contrast: more) {
-  :root {
-    --color-border: var(--neutral-500);
-    --color-border-strong: var(--neutral-600);
-    --color-content-subtle: var(--color-content-muted);
-  }
-}
-[data-contrast="more"] {
-  --color-border: var(--neutral-500);
-  --color-border-strong: var(--neutral-600);
-  --color-content-subtle: var(--color-content-muted);
 }
 
 @media (max-width: 640px) {

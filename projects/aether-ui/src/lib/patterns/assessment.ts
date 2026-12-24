@@ -12,6 +12,7 @@ import { IconName } from '../core/icon-name';
 import { provideValueAccessor, ValueControl } from '../forms/value-control';
 import { formatNumber } from '../shared/french';
 import { nextId } from '../shared/ids';
+import { digitOf } from '../shared/keyboard';
 import { subjectClass } from './subject';
 
 export type GradeBand = 'excellent' | 'good' | 'fair' | 'weak';
@@ -142,6 +143,7 @@ export class AeMasterySet {
         [attr.title]="labels[level]"
       >
         <input
+          #control
           type="radio"
           class="ae-sr"
           [name]="name"
@@ -159,6 +161,7 @@ export class AeMasterySet {
       [class.is-selected]="value() === null"
     >
       <input
+        #control
         type="radio"
         class="ae-sr"
         aria-label="Non positionné"
@@ -191,10 +194,19 @@ export class AeMasteryPicker extends ValueControl<MasteryLevel | null> {
   protected readonly levels = LEVELS;
   protected readonly labels = MASTERY_LABELS;
 
+  constructor() {
+    super();
+    this.mirror((control, index) => {
+      control.checked = (LEVELS[index] ?? null) === this.value();
+    });
+  }
+
   protected type(event: KeyboardEvent) {
-    if (this.isDisabled() || event.ctrlKey || event.metaKey) return;
-    const clears = event.key === '0' || event.key === 'Backspace';
-    const level = LEVELS.find((candidate) => String(candidate) === event.key);
+    if (this.isDisabled() || event.ctrlKey || event.metaKey || event.altKey)
+      return;
+    const digit = digitOf(event);
+    const clears = digit === 0 || event.key === 'Backspace';
+    const level = LEVELS.find((candidate) => candidate === digit);
     if (!clears && !level) return;
     event.preventDefault();
     this.change(level ?? null);

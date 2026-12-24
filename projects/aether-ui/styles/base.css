@@ -241,7 +241,7 @@ a:active {
 .ae-icon--xl {
   font-size: 32px;
 }
-[data-density="compact"] .ae-icon {
+[data-density="compact"] .ae-icon:not(.ae-icon--lg, .ae-icon--xl) {
   font-size: 16px;
 }
 

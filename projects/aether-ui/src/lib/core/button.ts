@@ -69,6 +69,7 @@ export class AeButton extends Pressable {
   host: {
     class: 'ae-iconbtn',
     '[class.ae-iconbtn--outlined]': 'outlined()',
+    '[class.is-loading]': 'loading()',
     '[class.ae-iconbtn--sm]': "size() === 'sm'",
     '[class.is-disabled]': 'disabled()',
     '[attr.aria-label]': 'label()',
