@@ -21,5 +21,7 @@ jobs:
         with:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
+      - run: bun run format:check
+      - run: bun run lint
       - run: bun run test --watch=false --browsers=ChromeHeadless
       - run: bun run build

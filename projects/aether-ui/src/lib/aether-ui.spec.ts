@@ -8,9 +8,8 @@ describe('AetherUi', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AetherUi]
-    })
-    .compileComponents();
+      imports: [AetherUi],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(AetherUi);
     component = fixture.componentInstance;

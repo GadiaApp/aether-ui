@@ -4,10 +4,7 @@
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "aether-ui": [
-        "./dist/aether-ui",
-        "./dist/aether-ui"
-      ]
+      "aether-ui": ["./dist/aether-ui", "./dist/aether-ui"]
     },
     "strict": true,
     "noImplicitOverride": true,
