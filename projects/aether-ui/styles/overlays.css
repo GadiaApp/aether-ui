@@ -154,3 +154,9 @@ dialog.ae-panel {
     animation: none;
   }
 }
+
+ae-modal,
+ae-side-panel,
+ae-sheet {
+  display: contents;
+}

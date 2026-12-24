@@ -1,59 +1,30 @@
-# AetherUi
+# Aether
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.1.3.
+The design system of [Gadia](https://github.com/GadiaApp), as Angular components.
 
-## Development server
+- `projects/aether-ui`: the library, `@gadia/aether-ui`. See its [README](projects/aether-ui/README.md) to use it.
+- `projects/showcase`: every component on six pages, in both themes and both densities.
+- `design-system`: the values of the design system, the corrections made to them and why, and the list of icons.
 
-To start a local development server, run:
+## Work on it
 
-```bash
-ng serve
-```
+[Bun](https://bun.sh) and the Node version of `.nvmrc` are needed.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+| Command | What it does |
+| --- | --- |
+| `bun install` | Installs the dependencies |
+| `bun start` | Opens the showcase on <http://localhost:4200> |
+| `bun run test` | Tests the components |
+| `bun run test:showcase` | Checks every page with axe, in both themes and densities, and the layout |
+| `bun run test:tokens` | Checks the contrasts, and that the generated styles are up to date |
+| `bun run lint`, `bun run format` | Checks and formats the code |
 
-## Code scaffolding
+`styles/tokens.css` is generated: change a value in `design-system/`, then run `bun run tokens`. To add an icon of [Phosphor](https://phosphoricons.com), add its name to `design-system/icons.json`, then run `bun run assets`.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Release
 
-```bash
-ng generate component component-name
-```
+Change the version in `projects/aether-ui/package.json`, merge, then push the tag `v<version>`. The workflow attaches the package to a GitHub release. Nothing is published on npm.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Licence
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+[AGPL-3.0](LICENCE). Inter and Plus Jakarta Sans are under the SIL Open Font License, Phosphor under the MIT licence: their texts are next to the fonts.

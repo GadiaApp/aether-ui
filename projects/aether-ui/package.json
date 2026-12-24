@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "author": "Gadia (Valbion)",
   "license": "AGPL-3.0-only",
-  "private": false,
+  "private": true,
   "peerDependencies": {
     "@angular/common": "^22.3.4",
     "@angular/core": "^22.3.4",

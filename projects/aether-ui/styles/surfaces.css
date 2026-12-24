@@ -816,3 +816,32 @@ button.ae-sort {
 .ae-actionbar {
   flex-wrap: wrap;
 }
+
+.ae-table td.ae-table__choice,
+.ae-table th.ae-table__choice {
+  padding-block: 0;
+}
+.ae-table__choice .ae-check {
+  align-items: center;
+}
+.ae-table__choice .ae-check__box {
+  margin: 0;
+}
+.ae-topbar > .ae-row {
+  flex: none;
+}
+ae-pagination {
+  flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+  .ae-topbar {
+    gap: var(--gap-md);
+  }
+  .ae-topbar .ae-school__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
