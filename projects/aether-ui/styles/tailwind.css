@@ -2,7 +2,7 @@
  * Names of the design system for Tailwind 4: "bg-surface text-content rounded-card".
  */
 
-@theme inline {
+@theme inline reference {
   --color-surface: var(--color-surface);
   --color-surface-sunken: var(--color-surface-sunken);
   --color-surface-raised: var(--color-surface-raised);

@@ -103,9 +103,22 @@
   --duration-base: 0ms;
   --duration-slow: 0ms;
 }
-[data-text-scale="large"] {
+html[data-text-scale="large"] {
   font-size: 112.5%;
 }
-[data-text-scale="xlarge"] {
+html[data-text-scale="xlarge"] {
   font-size: 125%;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: var(--neutral-500);
+    --color-border-strong: var(--neutral-600);
+    --color-content-subtle: var(--color-content-muted);
+  }
+}
+[data-contrast="more"] {
+  --color-border: var(--neutral-500);
+  --color-border-strong: var(--neutral-600);
+  --color-content-subtle: var(--color-content-muted);
 }

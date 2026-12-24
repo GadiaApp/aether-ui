@@ -3,5 +3,12 @@
   "dest": "../../dist/aether-ui",
   "lib": {
     "entryFile": "src/public-api.ts"
-  }
+  },
+  "assets": [
+    {
+      "input": "styles",
+      "glob": "**/*",
+      "output": "styles"
+    }
+  ]
 }

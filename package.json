@@ -4,16 +4,18 @@
   "author": "Gadia - (c) Valbion",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test",
+    "start": "ng serve showcase",
+    "build": "ng build aether-ui",
+    "watch": "ng build aether-ui --watch --configuration development",
+    "test": "ng test aether-ui --watch=false --browsers=ChromeHeadless",
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "tokens": "node scripts/tokens.mjs",
     "assets": "node scripts/assets.mjs",
-    "test:tokens": "node scripts/tokens.mjs --check && node --test scripts/contrast.test.mjs"
+    "test:tokens": "node scripts/tokens.mjs --check && node --test scripts/contrast.test.mjs",
+    "build:showcase": "ng build showcase",
+    "test:showcase": "ng test showcase --watch=false --browsers=ChromeHeadless"
   },
   "private": false,
   "dependencies": {
@@ -34,6 +36,7 @@
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",
     "@phosphor-icons/web": "2.1.1",
     "@types/jasmine": "~5.1.0",
+    "axe-core": "^4.11.0",
     "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "~5.8.0",
     "karma": "~6.4.0",

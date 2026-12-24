@@ -175,7 +175,7 @@
   cursor: pointer;
 }
 .ae-link:hover {
-  color: var(--color-accent);
+  color: var(--color-accent-content);
   text-decoration-thickness: 2px;
 }
 .ae-link--quiet {
