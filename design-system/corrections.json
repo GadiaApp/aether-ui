@@ -1,0 +1,53 @@
+{
+  "color-homework-due": {
+    "value": {
+      "light": "{amber-700}",
+      "dark": "{amber-400}"
+    },
+    "why": "Written as text: 2.35:1 on the page before"
+  },
+  "color-grade-missing": {
+    "value": {
+      "light": "{orange-700}",
+      "dark": "{orange-400}"
+    },
+    "why": "Written as text: 3.74:1 on the page before"
+  },
+  "color-subject-5": {
+    "value": {
+      "light": "{orange-700}",
+      "dark": "{orange-400}"
+    },
+    "why": "Written as text in the homework: 3.74:1 on the page before"
+  },
+  "color-accent-hover": {
+    "value": {
+      "light": "{violet-700}",
+      "dark": "{violet-600}"
+    },
+    "why": "The label was at 3.32:1 in dark. Accented surfaces get darker on hover, as the guide says"
+  },
+  "color-accent-pressed": {
+    "value": {
+      "light": "{violet-800}",
+      "dark": "{violet-700}"
+    },
+    "why": "Same reason: the label was at 2.19:1 in dark"
+  },
+  "field-border": {
+    "value": "{neutral-500}",
+    "why": "The edge of a control needs 3:1: it was at 1.51:1"
+  },
+  "choice-border": {
+    "value": "{neutral-500}",
+    "why": "The edge of a control needs 3:1: it was at 1.51:1"
+  },
+  "switch-track-surface": {
+    "value": "{neutral-500}",
+    "why": "The track of a switch needs 3:1: it was at 1.51:1"
+  },
+  "button-danger-label": {
+    "value": "{on-danger}",
+    "why": "White on the light red of the dark theme was at 2.77:1"
+  }
+}
