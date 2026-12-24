@@ -1,0 +1,162 @@
+/**
+ * Windows, menus, tooltips and messages above the page.
+ */
+dialog.ae-modal,
+dialog.ae-sheet,
+dialog.ae-panel {
+  color: var(--color-content);
+}
+dialog:not([open]).ae-modal,
+dialog:not([open]).ae-sheet,
+dialog:not([open]).ae-panel,
+[popover]:not(:popover-open) {
+  display: none;
+}
+dialog.ae-modal::backdrop,
+dialog.ae-sheet::backdrop {
+  background: var(--color-scrim);
+  backdrop-filter: blur(var(--blur-sm));
+}
+dialog.ae-modal {
+  width: min(var(--ae-modal-width, var(--modal-width)), 100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+}
+.ae-modal__titles {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ae-modal__body {
+  overflow: auto;
+}
+dialog.ae-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  max-width: 100%;
+  max-height: 85dvh;
+  margin: 0 auto;
+  border: 0;
+  overflow: auto;
+}
+dialog.ae-panel {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 0 auto;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border-width: 0 0 0 var(--stroke-hairline);
+}
+.ae-panel__body {
+  flex: 1;
+}
+.ae-menu[popover],
+.ae-popover[popover],
+.ae-tooltip[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  color: var(--color-content);
+}
+.ae-popover__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gap-sm);
+}
+.ae-menu {
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+}
+.ae-menu__item {
+  text-decoration: none;
+}
+.ae-tooltip[popover] {
+  border: 0;
+  color: var(--tooltip-label);
+  pointer-events: none;
+}
+.ae-banner__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-05);
+  min-width: 0;
+}
+.ae-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+  margin-top: var(--space-1);
+}
+.ae-state__mark .ae-icon {
+  font-size: inherit;
+}
+.ae-banner--info .ae-banner__icon,
+.ae-toast--info > .ae-icon {
+  color: var(--color-info-content);
+}
+.ae-banner--success .ae-banner__icon,
+.ae-toast--success > .ae-icon {
+  color: var(--color-success-content);
+}
+.ae-banner--warning .ae-banner__icon,
+.ae-toast--warning > .ae-icon {
+  color: var(--color-warning-content);
+}
+.ae-banner--danger .ae-banner__icon,
+.ae-toast--danger > .ae-icon {
+  color: var(--color-danger-content);
+}
+.ae-toaster[popover] {
+  position: fixed;
+  inset: auto var(--space-4) var(--space-4) auto;
+  width: min(420px, 100vw - 2rem);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-content);
+  overflow: visible;
+}
+.ae-toaster:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+.ae-toast__text {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  dialog.ae-modal {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 90dvh;
+    margin: auto 0 0;
+    border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+    animation-name: ae-sheet-in;
+  }
+  dialog.ae-panel {
+    width: 100vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ae-modal,
+  .ae-panel,
+  .ae-sheet,
+  .ae-toast,
+  .ae-actionbar {
+    animation: none;
+  }
+}
+
+ae-modal,
+ae-side-panel,
+ae-sheet {
+  display: contents;
+}

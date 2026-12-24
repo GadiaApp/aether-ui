@@ -1,0 +1,50 @@
+/**
+ * Official documents: black ink, thin rules, no shadow and no rounded corner.
+ */
+
+@media print {
+  :root {
+    --color-surface: #fff;
+    --color-surface-sunken: #fff;
+    --color-surface-raised: #fff;
+    --color-surface-overlay: #fff;
+    --color-content: #000;
+    --color-content-muted: #1a1a1a;
+    --color-content-subtle: #333;
+    --color-border: #000;
+    --color-border-strong: #000;
+    --color-accent: #000;
+    --color-accent-content: #000;
+    --color-accent-subtle: #fff;
+    --shadow-raised: none;
+    --shadow-menu: none;
+    --shadow-overlay: none;
+    --radius-card: 0px;
+    --radius-control: 0px;
+    --radius-field: 0px;
+    --radius-surface: 0px;
+    --radius-inset: 0px;
+    --font-display: "Plus Jakarta Sans Variable", serif;
+    --print-rule-width: 0.5pt;
+    --print-signature-block-height: 28mm;
+    --print-stamp-block-size: 34mm;
+    --print-margin: 18mm;
+    --print-body-size: 10pt;
+    --print-body-line: 14pt;
+    --print-title-size: 16pt;
+    --print-meta-size: 8.5pt;
+  }
+  .no-print,
+  [data-print="hide"] {
+    display: none !important;
+  }
+  .doc-signature {
+    min-height: var(--print-signature-block-height);
+    border-top: var(--print-rule-width) solid #000;
+  }
+  .doc-stamp {
+    width: var(--print-stamp-block-size);
+    height: var(--print-stamp-block-size);
+    border: var(--print-rule-width) dashed #000;
+  }
+}

@@ -1,63 +1,37 @@
-# AetherUi
+# @gadia/aether-ui
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.1.0.
+Angular components of the Gadia design system. Fonts and icons come with the package: nothing is loaded from another site.
 
-## Code scaffolding
+## Install
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+The package is attached to each [release](https://github.com/GadiaApp/aether-ui/releases):
 
 ```bash
-ng generate --help
+bun add https://github.com/GadiaApp/aether-ui/releases/download/v0.1.0/gadia-aether-ui-0.1.0.tgz
 ```
 
-## Building
+Then import the styles, with or without Tailwind 4:
 
-To build the library, run:
-
-```bash
-ng build aether-ui
+```css
+@import "tailwindcss";
+@import "@gadia/aether-ui/aether.css";
+@import "@gadia/aether-ui/tailwind.css";
 ```
 
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
+## Use
 
-### Publishing the Library
-
-Once the project is built, you can publish your library by following these steps:
-
-1. Navigate to the `dist` directory:
-   ```bash
-   cd dist/aether-ui
-   ```
-
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
+```html
+<ae-field label="Identifiant" [error]="error()">
+  <input aeInput autocomplete="username" [formControl]="login" />
+</ae-field>
+<button aeButton variant="primary" icon="check" [loading]="sending()">Se connecter</button>
 ```
 
-## Running end-to-end tests
+- What the browser already knows stays native: `aeButton`, `aeInput` and `aeLink` are attributes of `button`, `input` and `a`.
+- Checkboxes, switches and choices work with `[(value)]` and with Angular forms.
+- `aeActions` and `aeFooter` go directly inside their component. To submit a form from the footer of a window, give the form an id: `<form id="note">`, then `<button aeFooter aeButton type="submit" form="note">`.
+- Put one `<ae-toaster />` in the application, then call `AeToaster.show()`.
+- `AeAppearance` holds the theme (`system`, `light`, `dark`) and the density, and remembers them on the device.
+- A part of a page can have its own: `data-theme="dark"`, `data-density="compact"`, `data-contrast="more"`.
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The [showcase](../showcase) has an example of every component.

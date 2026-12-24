@@ -1,0 +1,60 @@
+/**
+ * Colour of a subject: see subjectClass().
+ */
+
+.subject-1 {
+  --subject: var(--color-subject-1);
+  --subject-surface: var(--color-subject-1-surface);
+}
+.subject-2 {
+  --subject: var(--color-subject-2);
+  --subject-surface: var(--color-subject-2-surface);
+}
+.subject-3 {
+  --subject: var(--color-subject-3);
+  --subject-surface: var(--color-subject-3-surface);
+}
+.subject-4 {
+  --subject: var(--color-subject-4);
+  --subject-surface: var(--color-subject-4-surface);
+}
+.subject-5 {
+  --subject: var(--color-subject-5);
+  --subject-surface: var(--color-subject-5-surface);
+}
+.subject-6 {
+  --subject: var(--color-subject-6);
+  --subject-surface: var(--color-subject-6-surface);
+}
+.subject-7 {
+  --subject: var(--color-subject-7);
+  --subject-surface: var(--color-subject-7-surface);
+}
+.subject-8 {
+  --subject: var(--color-subject-8);
+  --subject-surface: var(--color-subject-8-surface);
+}
+.subject-9 {
+  --subject: var(--color-subject-9);
+  --subject-surface: var(--color-subject-9-surface);
+}
+.subject-10 {
+  --subject: var(--color-subject-10);
+  --subject-surface: var(--color-subject-10-surface);
+}
+.subject-11 {
+  --subject: var(--color-subject-11);
+  --subject-surface: var(--color-subject-11-surface);
+}
+.subject-12 {
+  --subject: var(--color-subject-12);
+  --subject-surface: var(--color-subject-12-surface);
+}
+.subject-13 {
+  --subject: var(--color-subject-13);
+  --subject-surface: var(--color-subject-13-surface);
+}
+.subject-14 {
+  --subject: var(--color-subject-14);
+  --subject-surface: var(--color-subject-14-surface);
+}

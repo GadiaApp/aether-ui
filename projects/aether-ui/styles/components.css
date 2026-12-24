@@ -1,0 +1,57 @@
+/**
+ * Values of the components. They are declared again wherever a theme or a density starts: a
+ * custom property is computed where it is declared, not where it is used.
+ */
+
+:root,
+[data-theme],
+[data-density] {
+  --button-height: var(--control-height-md);
+  --button-padding-x: var(--space-5);
+  --button-radius: var(--radius-control);
+
+  --button-label-weight: var(--weight-semibold);
+
+  --field-height: var(--control-height-md);
+  --field-radius: var(--radius-field);
+
+  --field-padding-x: var(--space-3);
+
+  --card-radius: var(--radius-card);
+  --card-padding: var(--pad-card);
+  --card-shadow: var(--shadow-raised);
+
+  --badge-radius: var(--radius-pill);
+  --badge-padding-x: var(--space-2);
+
+  --badge-label-weight: var(--weight-semibold);
+  --tag-radius: var(--radius-sm);
+
+  --table-cell-padding-x: var(--pad-cell-x);
+  --table-cell-padding-y: var(--pad-cell-y);
+
+  --sidebar-item-radius: var(--radius-control);
+
+  --menu-radius: var(--radius-card);
+  --menu-shadow: var(--shadow-menu);
+
+  --tooltip-radius: var(--radius-sm);
+
+  --modal-radius: var(--radius-surface);
+  --modal-shadow: var(--shadow-overlay);
+
+  --sheet-radius: var(--radius-3xl);
+
+  --banner-radius: var(--radius-card);
+
+  --toast-radius: var(--radius-control);
+  --toast-shadow: var(--shadow-menu);
+
+  --course-radius: var(--radius-lg);
+  --course-spine-width: var(--stroke-spine);
+
+  --grade-pill-radius: var(--radius-pill);
+  --mastery-pip-radius: var(--radius-xs);
+
+  --focus-ring-width: var(--stroke-medium);
+}

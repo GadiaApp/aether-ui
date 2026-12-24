@@ -1,10 +1,8 @@
-/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
-/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
 {
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "aether-ui": ["./dist/aether-ui", "./dist/aether-ui"]
+      "@gadia/aether-ui": ["./projects/aether-ui/src/public-api.ts"]
     },
     "strict": true,
     "noImplicitOverride": true,
@@ -34,10 +32,10 @@
       "path": "./projects/aether-ui/tsconfig.spec.json"
     },
     {
-      "path": "./projects/aether-ui/tsconfig.lib.json"
+      "path": "./projects/showcase/tsconfig.json"
     },
     {
-      "path": "./projects/aether-ui/tsconfig.spec.json"
+      "path": "./projects/showcase/tsconfig.spec.json"
     }
   ]
 }

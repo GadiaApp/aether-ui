@@ -1,0 +1,20 @@
+/**
+ * All the styles of the design system. With Tailwind, import it after "tailwindcss": the
+ * utilities still win.
+ */
+@layer theme, base, components, utilities;
+
+@import "./fonts.css";
+@import "./icons.css" layer(components);
+@import "./tokens.css";
+@import "./scale.css";
+@import "./components.css";
+@import "./subjects.css";
+@import "./contrast.css";
+@import "./base.css" layer(base);
+@import "./controls.css" layer(components);
+@import "./surfaces.css" layer(components);
+@import "./patterns.css" layer(components);
+@import "./states.css" layer(components);
+@import "./overlays.css" layer(components);
+@import "./print.css";

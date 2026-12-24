@@ -7,7 +7,7 @@
       "projectType": "library",
       "root": "projects/aether-ui",
       "sourceRoot": "projects/aether-ui/src",
-      "prefix": "aether",
+      "prefix": "ae",
       "architect": {
         "build": {
           "builder": "@angular/build:ng-packagr",
@@ -26,6 +26,52 @@
           "options": {
             "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "projects/aether-ui/tsconfig.spec.json"
+          }
+        }
+      }
+    },
+    "showcase": {
+      "projectType": "application",
+      "root": "projects/showcase",
+      "sourceRoot": "projects/showcase/src",
+      "prefix": "show",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/showcase/src/main.ts",
+            "index": "projects/showcase/src/index.html",
+            "tsConfig": "projects/showcase/tsconfig.json",
+            "polyfills": ["zone.js"],
+            "styles": [
+              "projects/aether-ui/styles/aether.css",
+              "projects/showcase/src/showcase.css"
+            ],
+            "optimization": {
+              "scripts": true,
+              "styles": {
+                "minify": true,
+                "inlineCritical": false
+              },
+              "fonts": false
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "showcase:build"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:karma",
+          "options": {
+            "polyfills": ["zone.js", "zone.js/testing"],
+            "tsConfig": "projects/showcase/tsconfig.spec.json",
+            "styles": [
+              "projects/aether-ui/styles/aether.css",
+              "projects/showcase/src/showcase.css"
+            ]
           }
         }
       }

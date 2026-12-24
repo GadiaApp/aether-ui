@@ -1,15 +1,27 @@
 {
   "name": "@gadia/aether-ui",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "author": "Gadia (Valbion)",
   "license": "AGPL-3.0-only",
-  "private": false,
+  "private": true,
   "peerDependencies": {
     "@angular/common": "^22.3.4",
-    "@angular/core": "^22.3.4"
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/router": "^22.3.4"
   },
   "dependencies": {
     "tslib": "^2.3.0"
   },
-  "sideEffects": false
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    "./aether.css": {
+      "default": "./styles/aether.css"
+    },
+    "./tailwind.css": {
+      "default": "./styles/tailwind.css"
+    }
+  }
 }

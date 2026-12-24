@@ -1,0 +1,344 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+} from '@angular/core';
+
+import { AeIcon } from '../core/icon';
+import { IconName } from '../core/icon-name';
+import { formatHour } from '../shared/french';
+import { subjectClass } from './subject';
+
+const CHANGES = {
+  cancelled: { label: 'Annulé', icon: 'prohibit' },
+  moved: { label: 'Déplacé', icon: 'arrows-left-right' },
+  substitute: { label: 'Remplacé', icon: 'user-switch' },
+  exam: { label: 'Évaluation', icon: 'target' },
+} satisfies Record<string, { label: string; icon: IconName }>;
+
+export type CourseVariant = 'normal' | keyof typeof CHANGES;
+export type CourseSize = 'full' | 'compact' | 'tiny';
+
+/**
+ * One course. The colour of the subject is never alone: its name or its code is written.
+ */
+@Component({
+  selector: 'ae-course, button[aeCourse], a[aeCourse]',
+  imports: [AeIcon],
+  template: `
+    @if (change(); as flag) {
+      <span class="ae-course__flag">
+        <ae-icon size="sm" [name]="flag.icon" />
+        <span [class.ae-sr]="size() !== 'full'">{{ flag.label }}</span>
+      </span>
+    }
+    <span class="ae-course__subject">
+      {{ size() === 'tiny' ? (code() ?? subject()) : subject() }}
+    </span>
+    @if (size() !== 'tiny' && (room() || teacher())) {
+      <span class="ae-course__meta">
+        @if (room()) {
+          <span>{{ room() }}</span>
+        }
+        @if (teacher()) {
+          &ngsp;<span>{{ teacher() }}</span>
+        }
+      </span>
+    }
+    @if (start()) {
+      <span class="ae-course__time" [class.ae-sr]="size() !== 'full'">
+        {{ start() }} – {{ end() }}
+      </span>
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class]': 'classes()' },
+})
+export class AeCourse {
+  readonly subject = input.required<string>();
+  readonly code = input<string>();
+  readonly room = input<string>();
+  readonly teacher = input<string>();
+  readonly start = input<string>();
+  readonly end = input<string>();
+  readonly size = input<CourseSize>('full');
+  readonly variant = input<CourseVariant>('normal');
+
+  protected readonly change = computed(() => {
+    const variant = this.variant();
+    return variant === 'normal' ? null : CHANGES[variant];
+  });
+  protected readonly classes = computed(() => {
+    const color = subjectClass(this.code() ?? this.subject());
+    return `ae-course ae-course--${this.size()} ae-course--${this.variant()} ${color}`;
+  });
+}
+
+/**
+ * Course placed in a week. Hours are decimal numbers: 8.5 is half past eight.
+ */
+export interface TimetableCourse {
+  day: number;
+  from: number;
+  to: number;
+  subject: string;
+  code?: string;
+  room?: string;
+  teacher?: string;
+  variant?: CourseVariant;
+}
+
+export interface TimetableBreak {
+  from: number;
+  to: number;
+  label?: string;
+}
+
+export interface TimetableDayName {
+  label: string;
+  date: string;
+}
+
+interface PlacedCourse {
+  course: TimetableCourse;
+  lane: number;
+  lanes: number;
+}
+
+const byHour = (first: { from: number; to: number }, second: typeof first) =>
+  first.from - second.from || second.to - first.to;
+
+/**
+ * Shares the width between the courses that overlap: each takes the first free lane, and all
+ * those of the same group have the same width.
+ */
+export function placeCourses(courses: TimetableCourse[]): PlacedCourse[] {
+  const placed: PlacedCourse[] = [];
+  let group: PlacedCourse[] = [];
+  let ends: number[] = [];
+  const closeGroup = () => {
+    for (const item of group) item.lanes = ends.length;
+    placed.push(...group);
+    group = [];
+    ends = [];
+  };
+  for (const course of [...courses].sort(byHour)) {
+    if (ends.every((end) => end <= course.from)) closeGroup();
+    const free = ends.findIndex((end) => end <= course.from);
+    const lane = free === -1 ? ends.length : free;
+    ends[lane] = course.to;
+    group.push({ course, lane, lanes: 1 });
+  }
+  closeGroup();
+  return placed;
+}
+
+/**
+ * Below this height, in pixels, a course only has room for two lines, then for one
+ */
+const FULL_HEIGHT = 68;
+const COMPACT_HEIGHT = 34;
+
+/**
+ * Week of a class, a teacher or a room.
+ */
+@Component({
+  selector: 'ae-timetable',
+  imports: [AeCourse],
+  template: `
+    <div class="ae-timetable__corner"></div>
+    @for (day of days(); track $index) {
+      <div
+        class="ae-timetable__day"
+        aria-hidden="true"
+        [class.is-today]="$index === today()"
+      >
+        {{ day.label }}<strong>{{ day.date }}</strong>
+      </div>
+    }
+    <div
+      class="ae-timetable__gutter"
+      aria-hidden="true"
+      [style.height.px]="height()"
+    >
+      @for (hour of hours(); track hour) {
+        <span class="ae-timetable__hour" [style.top.px]="topOf(hour)">
+          {{ write(hour) }}
+        </span>
+      }
+    </div>
+    @for (day of columns(); track $index; let index = $index) {
+      <div
+        class="ae-timetable__col"
+        role="group"
+        [attr.aria-label]="day.name"
+        [attr.aria-current]="index === today() ? 'date' : null"
+        [style.height.px]="height()"
+      >
+        @for (hour of hours(); track hour) {
+          <span class="ae-timetable__line" [style.top.px]="topOf(hour)"></span>
+        }
+        @for (pause of breaks(); track $index) {
+          <span
+            class="ae-timetable__break"
+            [style.top.px]="topOf(pause.from)"
+            [style.height.px]="(pause.to - pause.from) * hourHeight()"
+          ></span>
+        }
+        @for (item of day.courses; track $index) {
+          <div
+            class="ae-timetable__slot"
+            [style.top.px]="topOf(item.course.from)"
+            [style.height.px]="heightOf(item.course)"
+            [style.left.%]="(100 * item.lane) / item.lanes"
+            [style.width.%]="100 / item.lanes"
+          >
+            <button
+              aeCourse
+              type="button"
+              class="ae-course--interactive"
+              [subject]="item.course.subject"
+              [code]="item.course.code"
+              [room]="item.course.room"
+              [teacher]="item.course.teacher"
+              [variant]="item.course.variant ?? 'normal'"
+              [start]="write(item.course.from)"
+              [end]="write(item.course.to)"
+              [size]="sizeOf(item)"
+              (click)="chosen.emit(item.course)"
+            ></button>
+          </div>
+        }
+        @if (index === today() && isNowShown()) {
+          <span class="ae-now" [style.top.px]="topOf(now()!)">
+            <span class="ae-now__glow"></span>
+            <span class="ae-now__cap">{{ write(now()!) }}</span>
+          </span>
+        }
+      </div>
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'ae-timetable',
+    role: 'group',
+    '[attr.aria-label]': 'label()',
+    '[style.--tt-days]': 'days().length',
+  },
+})
+export class AeTimetable {
+  readonly label = input.required<string>();
+  readonly days = input.required<TimetableDayName[]>();
+  readonly courses = input.required<TimetableCourse[]>();
+  readonly breaks = input<TimetableBreak[]>([]);
+  readonly startHour = input(8);
+  readonly endHour = input(18);
+  /** Pixels for one hour */
+  readonly hourHeight = input(76);
+  /** Current hour, as a decimal number */
+  readonly now = input<number>();
+  /** Which day is today, from 0 */
+  readonly today = input<number>();
+  readonly chosen = output<TimetableCourse>();
+
+  protected readonly write = formatHour;
+  protected readonly height = computed(
+    () => (this.endHour() - this.startHour()) * this.hourHeight(),
+  );
+  protected readonly hours = computed(() =>
+    Array.from(
+      { length: Math.ceil(this.endHour() - this.startHour()) },
+      (_, index) => this.startHour() + index,
+    ),
+  );
+  protected readonly columns = computed(() =>
+    this.days().map(({ label, date }, index) => ({
+      name: `${label} ${date}`,
+      courses: placeCourses(this.courses().filter(({ day }) => day === index)),
+    })),
+  );
+  protected readonly isNowShown = computed(() => {
+    const now = this.now();
+    if (now === undefined) return false;
+    return now >= this.startHour() && now <= this.endHour();
+  });
+
+  protected topOf(hour: number) {
+    return (hour - this.startHour()) * this.hourHeight();
+  }
+
+  protected heightOf({ from, to }: TimetableCourse) {
+    return (to - from) * this.hourHeight();
+  }
+
+  protected sizeOf({ course, lanes }: PlacedCourse): CourseSize {
+    const height = this.heightOf(course);
+    if (height < COMPACT_HEIGHT || lanes > 2) return 'tiny';
+    return height < FULL_HEIGHT || lanes > 1 ? 'compact' : 'full';
+  }
+}
+
+/**
+ * One day, for a phone.
+ */
+@Component({
+  selector: 'ae-timetable-day',
+  imports: [AeCourse],
+  template: `
+    <ol class="ae-daylist">
+      @for (line of lines(); track $index) {
+        <li class="ae-dayline">
+          <span class="ae-dayline__time">
+            <strong>{{ write(line.from) }}</strong>{{ write(line.to) }}
+          </span>
+          @if (line.course; as course) {
+            <button
+              aeCourse
+              type="button"
+              class="ae-course--interactive"
+              size="compact"
+              [subject]="course.subject"
+              [code]="course.code"
+              [room]="course.room"
+              [teacher]="course.teacher"
+              [variant]="course.variant ?? 'normal'"
+              (click)="chosen.emit(course)"
+            ></button>
+          } @else {
+            <span class="ae-dayline__break">{{ line.label }}</span>
+          }
+        </li>
+      }
+    </ol>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'ae-control' },
+})
+export class AeTimetableDay {
+  readonly courses = input.required<TimetableCourse[]>();
+  readonly breaks = input<TimetableBreak[]>([]);
+  readonly chosen = output<TimetableCourse>();
+
+  protected readonly write = formatHour;
+  protected readonly lines = computed(() => {
+    const courses = this.courses().map((course) => ({
+      from: course.from,
+      to: course.to,
+      label: undefined,
+      course,
+    }));
+    const breaks = this.breaks().map((pause) => ({
+      from: pause.from,
+      to: pause.to,
+      label: pause.label ?? 'Pause',
+      course: undefined,
+    }));
+    const isBreak = (line: { label?: string }) => Number(Boolean(line.label));
+    return [...courses, ...breaks].sort(
+      (first, second) =>
+        first.from - second.from || isBreak(second) - isBreak(first),
+    );
+  });
+}

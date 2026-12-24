@@ -1,0 +1,65 @@
+/**
+ * Layout of the showcase. Everything else comes from the library.
+ */
+.show-bar {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem var(--pad-page-x);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.show-bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-right: auto;
+}
+.show-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+.show-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-md);
+}
+.show-frame {
+  display: flex;
+  flex-direction: column;
+  height: 460px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.show-frame__main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.show-frame__page {
+  flex: 1;
+  padding: var(--space-4);
+}
+@media (max-width: 640px) {
+  .show-frame ae-sidebar {
+    display: none;
+  }
+}
+@media (min-width: 641px) {
+  .show-frame ae-bottom-nav {
+    display: none;
+  }
+}
+.show-timetable {
+  overflow-x: auto;
+}
+.show-timetable > ae-timetable {
+  min-width: 720px;
+}

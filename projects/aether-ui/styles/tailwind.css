@@ -1,0 +1,102 @@
+/**
+ * Names of the design system for Tailwind 4: "bg-surface text-content rounded-card".
+ */
+
+@theme inline reference {
+  --color-surface: var(--color-surface);
+  --color-surface-sunken: var(--color-surface-sunken);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-overlay: var(--color-surface-overlay);
+  --color-content: var(--color-content);
+  --color-content-muted: var(--color-content-muted);
+  --color-content-subtle: var(--color-content-subtle);
+  --color-content-on-accent: var(--color-content-on-accent);
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-pressed: var(--color-accent-pressed);
+  --color-accent-subtle: var(--color-accent-subtle);
+  --color-accent-content: var(--color-accent-content);
+  --color-decor: var(--color-decor);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+  --color-info: var(--color-info);
+  --color-grade-excellent: var(--color-grade-excellent);
+  --color-grade-good: var(--color-grade-good);
+  --color-grade-fair: var(--color-grade-fair);
+  --color-grade-weak: var(--color-grade-weak);
+  --color-grade-missing: var(--color-grade-missing);
+  --color-grade-ungraded: var(--color-grade-ungraded);
+  --color-mastery-1: var(--color-mastery-1);
+  --color-mastery-2: var(--color-mastery-2);
+  --color-mastery-3: var(--color-mastery-3);
+  --color-mastery-4: var(--color-mastery-4);
+  --color-mastery-none: var(--color-mastery-none);
+  --color-absence: var(--color-absence);
+  --color-absence-justified: var(--color-absence-justified);
+  --color-late: var(--color-late);
+  --color-excluded: var(--color-excluded);
+  --color-present: var(--color-present);
+  --color-course-cancelled: var(--color-course-cancelled);
+  --color-course-moved: var(--color-course-moved);
+  --color-course-substitute: var(--color-course-substitute);
+  --color-course-exam: var(--color-course-exam);
+  --color-now-indicator: var(--color-now-indicator);
+  --color-homework-due: var(--color-homework-due);
+  --color-homework-done: var(--color-homework-done);
+  --color-meal: var(--color-meal);
+  --color-internship: var(--color-internship);
+
+  --font-display: var(--font-display);
+  --font-ui: var(--font-ui);
+
+  --text-display: var(--text-display-size);
+  --text-display--line-height: var(--text-display-line);
+  --text-title: var(--text-title-size);
+  --text-title--line-height: var(--text-title-line);
+  --text-heading: var(--text-heading-size);
+  --text-heading--line-height: var(--text-heading-line);
+  --text-subheading: var(--text-subheading-size);
+  --text-subheading--line-height: var(--text-subheading-line);
+  --text-body: var(--text-body-size);
+  --text-body--line-height: var(--text-body-line);
+  --text-ui: var(--text-ui-size);
+  --text-ui--line-height: var(--text-ui-line);
+  --text-small: var(--text-small-size);
+  --text-small--line-height: var(--text-small-line);
+  --text-caption: var(--text-caption-size);
+  --text-caption--line-height: var(--text-caption-line);
+  --text-micro: var(--text-micro-size);
+  --text-micro--line-height: var(--text-micro-line);
+
+  --spacing-05: var(--space-05);
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-5: var(--space-5);
+  --spacing-6: var(--space-6);
+  --spacing-7: var(--space-7);
+  --spacing-8: var(--space-8);
+  --spacing-9: var(--space-9);
+  --spacing-10: var(--space-10);
+  --spacing-11: var(--space-11);
+  --spacing-12: var(--space-12);
+
+  --radius-inset: var(--radius-inset);
+  --radius-field: var(--radius-field);
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-surface: var(--radius-surface);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-raised: var(--shadow-raised);
+  --shadow-menu: var(--shadow-menu);
+  --shadow-overlay: var(--shadow-overlay);
+
+  --ease-standard: var(--ease-standard);
+  --ease-enter: var(--ease-enter);
+  --ease-exit: var(--ease-exit);
+}
