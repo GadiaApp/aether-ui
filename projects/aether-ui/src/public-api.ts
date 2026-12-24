@@ -1,5 +1,4 @@
-/*
- * Public API Surface of aether-ui
+/**
+ * Everything an application can import from the library.
  */
-
-export * from './lib/aether-ui';
+export * from './lib/core';

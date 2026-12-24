@@ -641,3 +641,22 @@
     animation: none;
   }
 }
+
+.ae-progress__label {
+  margin-bottom: var(--space-05);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line);
+  color: var(--color-content-subtle);
+}
+.ae-ringbox {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+.ae-ring__text {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: var(--text-caption-size);
+  font-weight: var(--weight-bold);
+  font-feature-settings: var(--numeric-tabular);
+}
