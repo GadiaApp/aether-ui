@@ -7,8 +7,6 @@ import {
   AeBadge,
   AeButton,
   AeCard,
-  AeCardAction,
-  AeCardFooter,
   AeIcon,
   AeIconButton,
   AeProgress,
@@ -16,6 +14,7 @@ import {
   AeSkeletonRows,
   AeTag,
 } from '.';
+import { AeActions, AeFooter } from '../shared/slots';
 
 @Component({
   imports: [
@@ -24,8 +23,8 @@ import {
     AeBadge,
     AeButton,
     AeCard,
-    AeCardAction,
-    AeCardFooter,
+    AeActions,
+    AeFooter,
     AeIcon,
     AeIconButton,
     AeProgress,
@@ -63,9 +62,9 @@ import {
     <ae-avatar-stack [people]="people" [max]="2" />
     <ae-card id="bare">Texte</ae-card>
     <ae-card id="full" heading="Devoirs" [level]="3">
-      <button aeCardAction aeButton>Ajouter</button>
+      <button aeActions aeButton>Ajouter</button>
       Texte
-      <span aeCardFooter>Pied</span>
+      <span aeFooter>Pied</span>
     </ae-card>
     <ae-progress label="Import des élèves" [value]="140" />
     <ae-progress-ring label="Compétences validées" [value]="40" />

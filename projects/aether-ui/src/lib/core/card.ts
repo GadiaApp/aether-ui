@@ -8,17 +8,7 @@ import {
   input,
 } from '@angular/core';
 
-/**
- * Marks what goes at the top right of a card.
- */
-@Directive({ selector: '[aeCardAction]' })
-export class AeCardAction {}
-
-/**
- * Marks what goes at the bottom of a card.
- */
-@Directive({ selector: '[aeCardFooter]' })
-export class AeCardFooter {}
+import { AeActions, AeFooter } from '../shared/slots';
 
 /**
  * Surface that groups what goes together. "flush" has no inner margin, for tables and lists.
@@ -37,12 +27,12 @@ export class AeCardFooter {}
             {{ text }}
           </div>
         }
-        <ng-content select="[aeCardAction]" />
+        <ng-content select="[aeActions]" />
       </div>
     }
     <ng-content />
     @if (footer()) {
-      <div class="ae-card__foot"><ng-content select="[aeCardFooter]" /></div>
+      <div class="ae-card__foot"><ng-content select="[aeFooter]" /></div>
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,8 +47,8 @@ export class AeCard {
   readonly variant = input<'default' | 'flush' | 'sunken'>('default');
   readonly interactive = input(false, { transform: booleanAttribute });
 
-  protected readonly action = contentChild(AeCardAction);
-  protected readonly footer = contentChild(AeCardFooter);
+  protected readonly action = contentChild(AeActions);
+  protected readonly footer = contentChild(AeFooter);
   protected readonly classes = computed(() =>
     this.variant() === 'default'
       ? 'ae-card'

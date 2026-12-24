@@ -660,3 +660,55 @@
   font-weight: var(--weight-bold);
   font-feature-settings: var(--numeric-tabular);
 }
+.ae-badge--count {
+  color: var(--on-danger);
+}
+.ae-control {
+  display: block;
+  width: 100%;
+}
+.ae-choices {
+  display: flex;
+  flex-direction: column;
+}
+.ae-check__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ae-check__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+.ae-check,
+.ae-switch,
+.ae-segment__item,
+.ae-file {
+  position: relative;
+}
+.ae-segment__item {
+  cursor: pointer;
+}
+.ae-segment__item.is-disabled,
+.ae-file.is-disabled {
+  opacity: var(--button-disabled-opacity);
+  pointer-events: none;
+}
+.ae-file {
+  cursor: pointer;
+}
+.ae-field__message:empty {
+  display: none;
+}
+.ae-inputgroup:has(.ae-inputgroup__trail > button) .ae-input {
+  padding-right: calc(var(--control-height-sm) + var(--space-2));
+}
+.ae-check > input:focus-visible ~ .ae-check__box,
+.ae-switch > input:focus-visible ~ .ae-switch__track,
+.ae-segment__item:has(input:focus-visible),
+.ae-file:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
