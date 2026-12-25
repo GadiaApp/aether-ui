@@ -74,6 +74,7 @@ export class AeToaster {
 /**
  * Where the messages appear. Place it once, at the root of the application. It is always
  * there, even empty: screen readers only announce what changes in a region they know.
+ * On a phone, they appear at the top: the buttons are at the bottom.
  */
 @Component({
   selector: 'ae-toaster',

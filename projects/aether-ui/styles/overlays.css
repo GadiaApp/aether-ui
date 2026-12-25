@@ -133,6 +133,10 @@ dialog.ae-panel {
   min-width: 0;
 }
 @media (max-width: 640px) {
+  .ae-toaster[popover] {
+    inset: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4)
+      auto auto;
+  }
   dialog.ae-modal {
     width: 100vw;
     max-width: 100vw;
