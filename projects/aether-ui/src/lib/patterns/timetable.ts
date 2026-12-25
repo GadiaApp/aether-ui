@@ -59,6 +59,8 @@ export type CourseSize = 'full' | 'compact' | 'tiny';
 export class AeCourse {
   readonly subject = input.required<string>();
   readonly code = input<string>();
+  /** Number of the colour, from 1 to 14, when the school has chosen one */
+  readonly color = input<number>();
   readonly room = input<string>();
   readonly teacher = input<string>();
   readonly start = input<string>();
@@ -71,7 +73,7 @@ export class AeCourse {
     return variant === 'normal' ? null : CHANGES[variant];
   });
   protected readonly classes = computed(() => {
-    const color = subjectClass(this.code() ?? this.subject());
+    const color = subjectClass(this.code() ?? this.subject(), this.color());
     return `ae-course ae-course--${this.size()} ae-course--${this.variant()} ${color}`;
   });
 }
@@ -85,9 +87,21 @@ export interface TimetableCourse {
   to: number;
   subject: string;
   code?: string;
+  /** Number of the colour, from 1 to 14, when the school has chosen one */
+  color?: number;
   room?: string;
   teacher?: string;
   variant?: CourseVariant;
+}
+
+/**
+ * Where a course being placed could go or, with a conflict, why it cannot.
+ */
+export interface TimetablePlace {
+  day: number;
+  from: number;
+  to: number;
+  conflict?: string;
 }
 
 export interface TimetableBreak {
@@ -142,11 +156,12 @@ const FULL_HEIGHT = 68;
 const COMPACT_HEIGHT = 34;
 
 /**
- * Week of a class, a teacher or a room.
+ * Week of a class, a teacher or a room. While a course is being placed, it also shows the places
+ * where the course can go, those where it cannot and why, and the course itself.
  */
 @Component({
   selector: 'ae-timetable',
-  imports: [AeCourse],
+  imports: [AeCourse, AeIcon],
   template: `
     <div class="ae-timetable__corner"></div>
     @for (day of days(); track $index) {
@@ -201,6 +216,7 @@ const COMPACT_HEIGHT = 34;
               class="ae-course--interactive"
               [subject]="item.course.subject"
               [code]="item.course.code"
+              [color]="item.course.color"
               [room]="item.course.room"
               [teacher]="item.course.teacher"
               [variant]="item.course.variant ?? 'normal'"
@@ -209,6 +225,61 @@ const COMPACT_HEIGHT = 34;
               [size]="sizeOf(item)"
               (click)="chosen.emit(item.course)"
             ></button>
+          </div>
+        }
+        @for (place of day.places; track $index) {
+          <div
+            class="ae-timetable__slot"
+            [style.top.px]="topOf(place.from)"
+            [style.height.px]="heightOf(place)"
+          >
+            @if (place.conflict) {
+              <p class="ae-timetable__conflict">
+                <ae-icon size="sm" name="prohibit" />
+                <span>
+                  <span class="ae-sr"
+                    >Impossible, {{ write(place.from) }}&nbsp;:</span
+                  >
+                  {{ place.conflict }}
+                </span>
+              </p>
+            } @else {
+              <button
+                type="button"
+                class="ae-timetable__place"
+                (click)="placed.emit(place)"
+                (dragover)="$event.preventDefault()"
+                (drop)="$event.preventDefault(); placed.emit(place)"
+              >
+                <ae-icon size="sm" weight="bold" name="check" />
+                <span
+                  >Place possible<span class="ae-sr"
+                    >, {{ day.name }}, {{ write(place.from) }}</span
+                  ></span
+                >
+              </button>
+            }
+          </div>
+        }
+        @if (day.held; as course) {
+          <div
+            class="ae-timetable__slot"
+            [style.top.px]="topOf(course.from)"
+            [style.height.px]="heightOf(course)"
+          >
+            <div class="ae-timetable__held">
+              <span class="ae-sr">Cours en main&nbsp;:</span>
+              <ae-course
+                size="compact"
+                [subject]="course.subject"
+                [code]="course.code"
+                [color]="course.color"
+                [room]="course.room"
+                [teacher]="course.teacher"
+                [start]="write(course.from)"
+                [end]="write(course.to)"
+              />
+            </div>
           </div>
         }
         @if (index === today() && isNowShown()) {
@@ -233,6 +304,9 @@ export class AeTimetable {
   readonly days = input.required<TimetableDayName[]>();
   readonly courses = input.required<TimetableCourse[]>();
   readonly breaks = input<TimetableBreak[]>([]);
+  readonly places = input<TimetablePlace[]>([]);
+  /** Course being placed, where it would go */
+  readonly held = input<TimetableCourse>();
   readonly startHour = input(8);
   readonly endHour = input(18);
   /** Pixels for one hour */
@@ -242,6 +316,7 @@ export class AeTimetable {
   /** Which day is today, from 0 */
   readonly today = input<number>();
   readonly chosen = output<TimetableCourse>();
+  readonly placed = output<TimetablePlace>();
 
   protected readonly write = formatHour;
   protected readonly height = computed(
@@ -257,6 +332,10 @@ export class AeTimetable {
     this.days().map(({ label, date }, index) => ({
       name: `${label} ${date}`,
       courses: placeCourses(this.courses().filter(({ day }) => day === index)),
+      places: this.places().filter(
+        (place) => place.day === index && !this.isTaken(place),
+      ),
+      held: this.held()?.day === index ? this.held() : undefined,
     })),
   );
   protected readonly isNowShown = computed(() => {
@@ -269,7 +348,7 @@ export class AeTimetable {
     return (hour - this.startHour()) * this.hourHeight();
   }
 
-  protected heightOf({ from, to }: TimetableCourse) {
+  protected heightOf({ from, to }: { from: number; to: number }) {
     return (to - from) * this.hourHeight();
   }
 
@@ -277,6 +356,59 @@ export class AeTimetable {
     const height = this.heightOf(course);
     if (height < COMPACT_HEIGHT || lanes > 2) return 'tiny';
     return height < FULL_HEIGHT || lanes > 1 ? 'compact' : 'full';
+  }
+
+  private isTaken(place: TimetablePlace) {
+    const held = this.held();
+    return held?.day === place.day && held.from === place.from;
+  }
+}
+
+/**
+ * Course that waits for a place, next to the timetable. It can be pressed, or dragged to a place.
+ */
+@Component({
+  selector: 'button[aeCourseToPlace]',
+  template: `
+    <span class="ae-toplace__text">
+      <span class="ae-ui ae-strong">{{ subject() }}</span>
+      @if (teacher()) {
+        &ngsp;<span class="ae-small ae-muted">{{ teacher() }}</span>
+      }
+    </span>
+    @if (length()) {
+      &ngsp;<span class="ae-small ae-num ae-strong">{{ length() }}</span>
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    type: 'button',
+    draggable: 'true',
+    '[class]': 'classes()',
+    '[attr.aria-pressed]': 'held()',
+    '(dragstart)': 'start($event)',
+  },
+})
+export class AeCourseToPlace {
+  readonly subject = input.required<string>();
+  readonly code = input<string>();
+  /** Number of the colour, from 1 to 14, when the school has chosen one */
+  readonly color = input<number>();
+  readonly teacher = input<string>();
+  /** Written as it is read, for example "1 h" */
+  readonly length = input<string>();
+  readonly held = input(false);
+  readonly dragged = output<void>();
+
+  protected readonly classes = computed(
+    () =>
+      `ae-toplace ${subjectClass(this.code() ?? this.subject(), this.color())}`,
+  );
+
+  /** Firefox only drags what carries some data */
+  protected start({ dataTransfer }: DragEvent) {
+    dataTransfer?.setData('text/plain', this.subject());
+    this.dragged.emit();
   }
 }
 
@@ -301,6 +433,7 @@ export class AeTimetable {
               size="compact"
               [subject]="course.subject"
               [code]="course.code"
+              [color]="course.color"
               [room]="course.room"
               [teacher]="course.teacher"
               [variant]="course.variant ?? 'normal'"

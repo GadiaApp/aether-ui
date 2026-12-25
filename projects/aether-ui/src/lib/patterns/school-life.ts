@@ -48,6 +48,8 @@ const attachmentsText = (count: number) =>
 export class AeHomeworkRow {
   readonly subject = input.required<string>();
   readonly subjectCode = input<string>();
+  /** Number of the colour, from 1 to 14, when the school has chosen one */
+  readonly color = input<number>();
   readonly text = input.required<string>();
   readonly due = input<string>();
   readonly dueSoon = input(false, { transform: booleanAttribute });
@@ -58,7 +60,8 @@ export class AeHomeworkRow {
     attachmentsText(this.attachments()),
   );
   protected readonly classes = computed(
-    () => `ae-homework ${subjectClass(this.subjectCode() ?? this.subject())}`,
+    () =>
+      `ae-homework ${subjectClass(this.subjectCode() ?? this.subject(), this.color())}`,
   );
 }
 

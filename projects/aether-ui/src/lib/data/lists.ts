@@ -27,11 +27,12 @@ import { nextId } from '../shared/ids';
         <span class="ae-actionbar__count" role="status">
           {{ count() }} {{ count() > 1 ? 'sélectionnés' : 'sélectionné' }}
         </span>
-        <ng-content />
+        <ng-content select="[aeHint]" />
         <span class="ae-spacer"></span>
         <button aeButton variant="quiet" size="sm" (click)="cleared.emit()">
           Tout désélectionner
         </button>
+        <ng-content />
       </div>
     }
   `,

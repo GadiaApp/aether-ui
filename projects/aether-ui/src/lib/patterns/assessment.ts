@@ -397,6 +397,8 @@ export interface AssessedSkill {
 export class AeAssessmentRow {
   readonly heading = input.required<string>();
   readonly subjectCode = input('');
+  /** Number of the colour, from 1 to 14, when the school has chosen one */
+  readonly color = input<number>();
   readonly date = input<string>();
   readonly coefficient = input<number>();
   readonly grade = input<number | null>();
@@ -418,7 +420,7 @@ export class AeAssessmentRow {
     () => typeof this.grade() === 'number' && this.skills().length > 0,
   );
   protected readonly classes = computed(
-    () => `ae-assess ${subjectClass(this.subjectCode())}`,
+    () => `ae-assess ${subjectClass(this.subjectCode(), this.color())}`,
   );
 }
 
@@ -498,6 +500,8 @@ const TRENDS: Record<
 export class AeSubjectSummary {
   readonly subject = input.required<string>();
   readonly code = input<string>();
+  /** Number of the colour, from 1 to 14, when the school has chosen one */
+  readonly color = input<number>();
   readonly teacher = input<string>();
   readonly average = input<number | null>();
   readonly scale = input(20);
@@ -519,6 +523,7 @@ export class AeSubjectSummary {
     })),
   );
   protected readonly classes = computed(
-    () => `ae-subjectcard ${subjectClass(this.code() ?? this.subject())}`,
+    () =>
+      `ae-subjectcard ${subjectClass(this.code() ?? this.subject(), this.color())}`,
   );
 }

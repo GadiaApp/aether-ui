@@ -80,10 +80,21 @@ const EDGES = [
   ]),
 ];
 
+/** A line is there to be seen: it never has the colour of the surface it is drawn on */
+const LINES = [
+  ["color-border", "color-surface"],
+  ["color-border", "color-surface-raised"],
+  ["color-border", "color-surface-overlay"],
+  ["card-border", "card-surface"],
+  ["table-row-border", "color-surface"],
+  ["color-border-strong", "color-surface-raised"],
+];
+
 for (const theme of themes) {
   for (const [pairs, least] of [
     [TEXTS, 4.5],
     [EDGES, 3],
+    [LINES, 1.2],
   ]) {
     for (const [front, back] of pairs) {
       test(`${theme}: ${front} on ${back} reaches ${least}:1`, () => {

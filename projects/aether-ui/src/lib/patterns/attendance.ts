@@ -53,7 +53,12 @@ export class AeAttendanceChip {
   protected readonly shown = computed(() => KINDS[this.kind()]);
 }
 
-export type AttendanceStatus = 'present' | 'absent' | 'late' | 'excluded';
+export type AttendanceStatus =
+  | 'present'
+  | 'absent'
+  | 'late'
+  | 'excluded'
+  | 'exempt';
 
 const STATUSES: {
   value: AttendanceStatus;
@@ -65,6 +70,7 @@ const STATUSES: {
   { value: 'absent', label: 'Absent', icon: 'x', key: 'a' },
   { value: 'late', label: 'Retard', icon: 'clock', key: 'r' },
   { value: 'excluded', label: 'Exclu', icon: 'sign-out', key: 'e' },
+  { value: 'exempt', label: 'Dispensé', icon: 'file-text', key: 'd' },
 ];
 
 const REASONS = [
@@ -75,8 +81,8 @@ const REASONS = [
 ];
 
 /**
- * One pupil of the roll call. Keys P, A, R and E choose the status, and a digit goes to the
- * minutes of a late arrival.
+ * One pupil of the roll call. Keys P, A, R, E and D choose the status, and a digit goes to
+ * the minutes of a late arrival. "Dispensé" only appears for a pupil who is exempt.
  */
 @Component({
   selector: 'ae-roll-call-row',
@@ -94,7 +100,7 @@ const REASONS = [
       role="radiogroup"
       [attr.aria-label]="'Présence de ' + student()"
     >
-      @for (option of statuses; track option.value) {
+      @for (option of statuses(); track option.value) {
         <label
           class="ae-rollcall__opt"
           [class.is-selected]="option.value === status()"
@@ -160,7 +166,11 @@ export class AeRollCallRow {
 
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly name = nextId('ae-rollcall');
-  protected readonly statuses = STATUSES;
+  protected readonly statuses = computed(() =>
+    STATUSES.filter(
+      ({ value }) => value !== 'exempt' || this.status() === 'exempt',
+    ),
+  );
 
   protected type(event: KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -184,7 +194,7 @@ export class AeRollCallRow {
 }
 
 /**
- * Roll call of a class: the up and down arrows go from one pupil to the other.
+ * Roll call of a class. On a computer, the up and down arrows go from one pupil to the other.
  */
 @Directive({
   selector: 'ae-roll-call',
@@ -204,9 +214,10 @@ export class AeRollCall {
     const step = steps[event.key];
     const target = event.target as HTMLElement;
     if (!step || target.tagName === 'SELECT') return;
-    event.preventDefault();
     const rows = [...this.element.querySelectorAll('ae-roll-call-row')];
     const current = rows.findIndex((row) => row.contains(target));
+    if (current === -1) return;
+    event.preventDefault();
     rows[current + step]
       ?.querySelector<HTMLElement>('input[type="radio"]:checked')
       ?.focus();

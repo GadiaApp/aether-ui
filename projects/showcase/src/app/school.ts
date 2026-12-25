@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 import {
   AeActions,
   AeAssessmentRow,
@@ -6,9 +11,12 @@ import {
   AeBadge,
   AeButton,
   AeCard,
+  AeChildPicker,
   AeCourse,
+  AeCourseToPlace,
   AeCrcnMeter,
   AeCycleReview,
+  AeDayPicker,
   AeGrade,
   AeHomeworkRow,
   AeInternshipCard,
@@ -21,6 +29,7 @@ import {
   AePoll,
   AeRollCall,
   AeRollCallRow,
+  AeRollCallTouchRow,
   AeSectionHeader,
   AeSettingRow,
   AeStudentCard,
@@ -31,6 +40,7 @@ import {
   AttendanceStatus,
   MasteryLevel,
   TimetableCourse,
+  TimetablePlace,
 } from '@gadia/aether-ui';
 
 @Component({
@@ -42,9 +52,12 @@ import {
     AeBadge,
     AeButton,
     AeCard,
+    AeChildPicker,
     AeCourse,
+    AeCourseToPlace,
     AeCrcnMeter,
     AeCycleReview,
+    AeDayPicker,
     AeGrade,
     AeHomeworkRow,
     AeInternshipCard,
@@ -57,6 +70,7 @@ import {
     AePoll,
     AeRollCall,
     AeRollCallRow,
+    AeRollCallTouchRow,
     AeSectionHeader,
     AeSettingRow,
     AeStudentCard,
@@ -90,7 +104,11 @@ import {
         />
       </div>
       <div class="ae-cols-2-even">
-        <ae-timetable-day [courses]="monday" [breaks]="breaks" />
+        <div class="show-block">
+          <ae-child-picker [children]="children" [(chosen)]="child" />
+          <ae-day-picker [days]="days" [today]="1" [(chosen)]="day" />
+          <ae-timetable-day [courses]="dayCourses()" [breaks]="breaks" />
+        </div>
         <div class="show-block">
           <ae-course
             subject="Mathématiques"
@@ -108,6 +126,42 @@ import {
           />
           <ae-course subject="Histoire" code="HIST" size="tiny" />
         </div>
+      </div>
+    </section>
+    <section class="show-block">
+      <ae-section-header heading="Construction de l’emploi du temps" />
+      <div class="show-line">
+        <button
+          aeCourseToPlace
+          subject="Anglais"
+          teacher="Mme Costa"
+          length="1 h"
+          [held]="true"
+        ></button>
+        <button
+          aeCourseToPlace
+          subject="Espagnol"
+          teacher="M. Gaillard"
+          length="1 h"
+        ></button>
+      </div>
+      <div
+        class="show-timetable"
+        role="region"
+        tabindex="0"
+        aria-label="Semaine à construire, à faire défiler"
+      >
+        <ae-timetable
+          label="Semaine à construire"
+          [days]="days"
+          [courses]="courses"
+          [breaks]="breaks"
+          [places]="places"
+          [held]="held()"
+          [startHour]="8"
+          [endHour]="14"
+          (placed)="place($event)"
+        />
       </div>
     </section>
     <section class="show-block">
@@ -173,6 +227,18 @@ import {
               [student]="pupil.name"
               [status]="pupil.status"
               [minutes]="pupil.minutes"
+            />
+          }
+        </ae-roll-call>
+      </ae-card>
+      <ae-card variant="flush" class="show-phone">
+        <ae-roll-call label="Appel de la 4e B, sur un téléphone">
+          @for (pupil of pupils; track pupil.name) {
+            <ae-roll-call-touch-row
+              [student]="pupil.name"
+              [status]="pupil.status"
+              [minutes]="pupil.minutes"
+              [elapsed]="14"
             />
           }
         </ae-roll-call>
@@ -371,7 +437,27 @@ export class SchoolPage {
       room: '30',
     },
   ];
-  protected readonly monday = this.courses.filter(({ day }) => day === 0);
+  protected readonly children = [
+    { id: 'lea', name: 'Léa Martin' },
+    { id: 'paul', name: 'Paul Martin' },
+  ];
+  protected readonly child = signal<string | null>(null);
+  protected readonly day = signal(0);
+  protected readonly dayCourses = computed(() =>
+    this.courses.filter(({ day }) => day === this.day()),
+  );
+  protected readonly places: TimetablePlace[] = [
+    { day: 3, from: 9, to: 10 },
+    { day: 4, from: 10.25, to: 11.25 },
+    { day: 0, from: 13, to: 14, conflict: 'Mme Costa a cours en 1re C' },
+    { day: 2, from: 13, to: 14, conflict: 'Mercredi après-midi fermé' },
+  ];
+  protected readonly held = signal<TimetableCourse>({
+    ...this.places[1],
+    subject: 'Anglais',
+    room: 'A108',
+    teacher: 'Mme Costa',
+  });
   protected readonly level = signal<MasteryLevel | null>(3);
   protected readonly levels = signal<(MasteryLevel | null)[]>([
     3, 2, 4, 3, 1, 3,
@@ -385,6 +471,7 @@ export class SchoolPage {
     { name: 'Zoé Garcia', status: 'late', minutes: 8 },
     { name: 'Tom Leroy', status: 'absent', minutes: null },
     { name: 'Inès Petit', status: 'excluded', minutes: null },
+    { name: 'Noé Diallo', status: 'exempt', minutes: null },
   ];
   protected readonly dates = [
     { label: 'Lundi 18 h', votes: 12 },
@@ -397,4 +484,8 @@ export class SchoolPage {
     { label: 'Dessert', items: ['Yaourt', 'Pomme'] },
   ];
   protected readonly warn = signal(true);
+
+  protected place({ day, from, to }: TimetablePlace) {
+    this.held.update((course) => ({ ...course, day, from, to }));
+  }
 }
