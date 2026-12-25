@@ -17,6 +17,9 @@
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
 }
+.ph.ph-arrow-clockwise::before {
+  content: "\e036";
+}
 .ph.ph-arrow-counter-clockwise::before {
   content: "\e038";
 }
@@ -26,6 +29,12 @@
 .ph.ph-arrow-right::before {
   content: "\e06c";
 }
+.ph.ph-arrow-u-up-left::before {
+  content: "\e08a";
+}
+.ph.ph-arrow-u-up-right::before {
+  content: "\e08c";
+}
 .ph.ph-arrows-left-right::before {
   content: "\e0a0";
 }
@@ -34,6 +43,9 @@
 }
 .ph.ph-bell::before {
   content: "\e0ce";
+}
+.ph.ph-bell-ringing::before {
+  content: "\e5e8";
 }
 .ph.ph-book-open::before {
   content: "\e0e6";
@@ -58,6 +70,9 @@
 }
 .ph.ph-calendar-dots::before {
   content: "\e7b4";
+}
+.ph.ph-calendar-plus::before {
+  content: "\e714";
 }
 .ph.ph-camera::before {
   content: "\e10e";
@@ -110,6 +125,9 @@
 .ph.ph-cloud-slash::before {
   content: "\e1b6";
 }
+.ph.ph-columns::before {
+  content: "\e546";
+}
 .ph.ph-confetti::before {
   content: "\e81a";
 }
@@ -146,6 +164,9 @@
 .ph.ph-file-pdf::before {
   content: "\e702";
 }
+.ph.ph-file-text::before {
+  content: "\e23a";
+}
 .ph.ph-first-aid::before {
   content: "\e56e";
 }
@@ -167,17 +188,26 @@
 .ph.ph-gear::before {
   content: "\e270";
 }
+.ph.ph-gear-six::before {
+  content: "\e272";
+}
 .ph.ph-globe::before {
   content: "\e288";
 }
 .ph.ph-graduation-cap::before {
   content: "\e62c";
 }
+.ph.ph-grid-four::before {
+  content: "\e296";
+}
 .ph.ph-handshake::before {
   content: "\e582";
 }
 .ph.ph-house::before {
   content: "\e2c2";
+}
+.ph.ph-identification-badge::before {
+  content: "\e6f6";
 }
 .ph.ph-identification-card::before {
   content: "\e2c8";
@@ -196,6 +226,9 @@
 }
 .ph.ph-list::before {
   content: "\e2f0";
+}
+.ph.ph-list-magnifying-glass::before {
+  content: "\ebe0";
 }
 .ph.ph-lock-key::before {
   content: "\e2fe";
@@ -217,6 +250,9 @@
 }
 .ph.ph-minus::before {
   content: "\e32a";
+}
+.ph.ph-minus-circle::before {
+  content: "\e32c";
 }
 .ph.ph-moon::before {
   content: "\e330";
@@ -359,6 +395,9 @@
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
 }
+.ph-bold.ph-arrow-clockwise::before {
+  content: "\e036";
+}
 .ph-bold.ph-arrow-counter-clockwise::before {
   content: "\e038";
 }
@@ -368,6 +407,12 @@
 .ph-bold.ph-arrow-right::before {
   content: "\e06c";
 }
+.ph-bold.ph-arrow-u-up-left::before {
+  content: "\e08a";
+}
+.ph-bold.ph-arrow-u-up-right::before {
+  content: "\e08c";
+}
 .ph-bold.ph-arrows-left-right::before {
   content: "\e0a0";
 }
@@ -376,6 +421,9 @@
 }
 .ph-bold.ph-bell::before {
   content: "\e0ce";
+}
+.ph-bold.ph-bell-ringing::before {
+  content: "\e5e8";
 }
 .ph-bold.ph-book-open::before {
   content: "\e0e6";
@@ -400,6 +448,9 @@
 }
 .ph-bold.ph-calendar-dots::before {
   content: "\e7b4";
+}
+.ph-bold.ph-calendar-plus::before {
+  content: "\e714";
 }
 .ph-bold.ph-camera::before {
   content: "\e10e";
@@ -452,6 +503,9 @@
 .ph-bold.ph-cloud-slash::before {
   content: "\e1b6";
 }
+.ph-bold.ph-columns::before {
+  content: "\e546";
+}
 .ph-bold.ph-confetti::before {
   content: "\e81a";
 }
@@ -488,6 +542,9 @@
 .ph-bold.ph-file-pdf::before {
   content: "\e702";
 }
+.ph-bold.ph-file-text::before {
+  content: "\e23a";
+}
 .ph-bold.ph-first-aid::before {
   content: "\e56e";
 }
@@ -509,17 +566,26 @@
 .ph-bold.ph-gear::before {
   content: "\e270";
 }
+.ph-bold.ph-gear-six::before {
+  content: "\e272";
+}
 .ph-bold.ph-globe::before {
   content: "\e288";
 }
 .ph-bold.ph-graduation-cap::before {
   content: "\e62c";
 }
+.ph-bold.ph-grid-four::before {
+  content: "\e296";
+}
 .ph-bold.ph-handshake::before {
   content: "\e582";
 }
 .ph-bold.ph-house::before {
   content: "\e2c2";
+}
+.ph-bold.ph-identification-badge::before {
+  content: "\e6f6";
 }
 .ph-bold.ph-identification-card::before {
   content: "\e2c8";
@@ -538,6 +604,9 @@
 }
 .ph-bold.ph-list::before {
   content: "\e2f0";
+}
+.ph-bold.ph-list-magnifying-glass::before {
+  content: "\ebe0";
 }
 .ph-bold.ph-lock-key::before {
   content: "\e2fe";
@@ -559,6 +628,9 @@
 }
 .ph-bold.ph-minus::before {
   content: "\e32a";
+}
+.ph-bold.ph-minus-circle::before {
+  content: "\e32c";
 }
 .ph-bold.ph-moon::before {
   content: "\e330";
@@ -701,6 +773,9 @@
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
 }
+.ph-fill.ph-arrow-clockwise::before {
+  content: "\e036";
+}
 .ph-fill.ph-arrow-counter-clockwise::before {
   content: "\e038";
 }
@@ -710,6 +785,12 @@
 .ph-fill.ph-arrow-right::before {
   content: "\e06c";
 }
+.ph-fill.ph-arrow-u-up-left::before {
+  content: "\e08a";
+}
+.ph-fill.ph-arrow-u-up-right::before {
+  content: "\e08c";
+}
 .ph-fill.ph-arrows-left-right::before {
   content: "\e0a0";
 }
@@ -718,6 +799,9 @@
 }
 .ph-fill.ph-bell::before {
   content: "\e0ce";
+}
+.ph-fill.ph-bell-ringing::before {
+  content: "\e5e8";
 }
 .ph-fill.ph-book-open::before {
   content: "\e0e6";
@@ -742,6 +826,9 @@
 }
 .ph-fill.ph-calendar-dots::before {
   content: "\e7b4";
+}
+.ph-fill.ph-calendar-plus::before {
+  content: "\e714";
 }
 .ph-fill.ph-camera::before {
   content: "\e10e";
@@ -794,6 +881,9 @@
 .ph-fill.ph-cloud-slash::before {
   content: "\e1b6";
 }
+.ph-fill.ph-columns::before {
+  content: "\e546";
+}
 .ph-fill.ph-confetti::before {
   content: "\e81a";
 }
@@ -830,6 +920,9 @@
 .ph-fill.ph-file-pdf::before {
   content: "\e702";
 }
+.ph-fill.ph-file-text::before {
+  content: "\e23a";
+}
 .ph-fill.ph-first-aid::before {
   content: "\e56e";
 }
@@ -851,17 +944,26 @@
 .ph-fill.ph-gear::before {
   content: "\e270";
 }
+.ph-fill.ph-gear-six::before {
+  content: "\e272";
+}
 .ph-fill.ph-globe::before {
   content: "\e288";
 }
 .ph-fill.ph-graduation-cap::before {
   content: "\e62c";
 }
+.ph-fill.ph-grid-four::before {
+  content: "\e296";
+}
 .ph-fill.ph-handshake::before {
   content: "\e582";
 }
 .ph-fill.ph-house::before {
   content: "\e2c2";
+}
+.ph-fill.ph-identification-badge::before {
+  content: "\e6f6";
 }
 .ph-fill.ph-identification-card::before {
   content: "\e2c8";
@@ -880,6 +982,9 @@
 }
 .ph-fill.ph-list::before {
   content: "\e2f0";
+}
+.ph-fill.ph-list-magnifying-glass::before {
+  content: "\ebe0";
 }
 .ph-fill.ph-lock-key::before {
   content: "\e2fe";
@@ -901,6 +1006,9 @@
 }
 .ph-fill.ph-minus::before {
   content: "\e32a";
+}
+.ph-fill.ph-minus-circle::before {
+  content: "\e32c";
 }
 .ph-fill.ph-moon::before {
   content: "\e330";
@@ -1043,6 +1151,14 @@
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
 }
+.ph-duotone.ph-arrow-clockwise::before {
+  content: "\e036";
+  opacity: 0.2;
+}
+.ph-duotone.ph-arrow-clockwise::after {
+  content: "\e037";
+  margin-left: -1em;
+}
 .ph-duotone.ph-arrow-counter-clockwise::before {
   content: "\e038";
   opacity: 0.2;
@@ -1067,6 +1183,22 @@
   content: "\e06d";
   margin-left: -1em;
 }
+.ph-duotone.ph-arrow-u-up-left::before {
+  content: "\e08a";
+  opacity: 0.2;
+}
+.ph-duotone.ph-arrow-u-up-left::after {
+  content: "\e08b";
+  margin-left: -1em;
+}
+.ph-duotone.ph-arrow-u-up-right::before {
+  content: "\e08c";
+  opacity: 0.2;
+}
+.ph-duotone.ph-arrow-u-up-right::after {
+  content: "\e08d";
+  margin-left: -1em;
+}
 .ph-duotone.ph-arrows-left-right::before {
   content: "\e0a0";
   opacity: 0.2;
@@ -1089,6 +1221,14 @@
 }
 .ph-duotone.ph-bell::after {
   content: "\e0cf";
+  margin-left: -1em;
+}
+.ph-duotone.ph-bell-ringing::before {
+  content: "\e5e8";
+  opacity: 0.2;
+}
+.ph-duotone.ph-bell-ringing::after {
+  content: "\e5e9";
   margin-left: -1em;
 }
 .ph-duotone.ph-book-open::before {
@@ -1153,6 +1293,14 @@
 }
 .ph-duotone.ph-calendar-dots::after {
   content: "\e7b5";
+  margin-left: -1em;
+}
+.ph-duotone.ph-calendar-plus::before {
+  content: "\e714";
+  opacity: 0.2;
+}
+.ph-duotone.ph-calendar-plus::after {
+  content: "\e715";
   margin-left: -1em;
 }
 .ph-duotone.ph-camera::before {
@@ -1291,6 +1439,14 @@
   content: "\e1b7";
   margin-left: -1em;
 }
+.ph-duotone.ph-columns::before {
+  content: "\e546";
+  opacity: 0.2;
+}
+.ph-duotone.ph-columns::after {
+  content: "\e547";
+  margin-left: -1em;
+}
 .ph-duotone.ph-confetti::before {
   content: "\e81a";
   opacity: 0.2;
@@ -1387,6 +1543,14 @@
   content: "\e703";
   margin-left: -1em;
 }
+.ph-duotone.ph-file-text::before {
+  content: "\e23a";
+  opacity: 0.2;
+}
+.ph-duotone.ph-file-text::after {
+  content: "\e23b";
+  margin-left: -1em;
+}
 .ph-duotone.ph-first-aid::before {
   content: "\e56e";
   opacity: 0.2;
@@ -1443,6 +1607,14 @@
   content: "\e271";
   margin-left: -1em;
 }
+.ph-duotone.ph-gear-six::before {
+  content: "\e272";
+  opacity: 0.2;
+}
+.ph-duotone.ph-gear-six::after {
+  content: "\e273";
+  margin-left: -1em;
+}
 .ph-duotone.ph-globe::before {
   content: "\e288";
   opacity: 0.2;
@@ -1459,6 +1631,14 @@
   content: "\e62d";
   margin-left: -1em;
 }
+.ph-duotone.ph-grid-four::before {
+  content: "\e296";
+  opacity: 0.2;
+}
+.ph-duotone.ph-grid-four::after {
+  content: "\e297";
+  margin-left: -1em;
+}
 .ph-duotone.ph-handshake::before {
   content: "\e582";
   opacity: 0.2;
@@ -1473,6 +1653,14 @@
 }
 .ph-duotone.ph-house::after {
   content: "\e2c3";
+  margin-left: -1em;
+}
+.ph-duotone.ph-identification-badge::before {
+  content: "\e6f6";
+  opacity: 0.2;
+}
+.ph-duotone.ph-identification-badge::after {
+  content: "\e6f7";
   margin-left: -1em;
 }
 .ph-duotone.ph-identification-card::before {
@@ -1521,6 +1709,14 @@
 }
 .ph-duotone.ph-list::after {
   content: "\e2f1";
+  margin-left: -1em;
+}
+.ph-duotone.ph-list-magnifying-glass::before {
+  content: "\ebe0";
+  opacity: 0.2;
+}
+.ph-duotone.ph-list-magnifying-glass::after {
+  content: "\ebe1";
   margin-left: -1em;
 }
 .ph-duotone.ph-lock-key::before {
@@ -1577,6 +1773,14 @@
 }
 .ph-duotone.ph-minus::after {
   content: "\e32b";
+  margin-left: -1em;
+}
+.ph-duotone.ph-minus-circle::before {
+  content: "\e32c";
+  opacity: 0.2;
+}
+.ph-duotone.ph-minus-circle::after {
+  content: "\e32d";
   margin-left: -1em;
 }
 .ph-duotone.ph-moon::before {

@@ -49,5 +49,19 @@
   "button-danger-label": {
     "value": "{on-danger}",
     "why": "White on the light red of the dark theme was at 2.77:1"
+  },
+  "color-border": {
+    "value": {
+      "light": "{neutral-200}",
+      "dark": "{neutral-700}"
+    },
+    "why": "In dark, it was the colour of the cards: their edges and the lines inside them could not be seen"
+  },
+  "color-border-strong": {
+    "value": {
+      "light": "{neutral-300}",
+      "dark": "{neutral-600}"
+    },
+    "why": "Stays stronger than color-border in dark"
   }
 }

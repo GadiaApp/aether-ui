@@ -426,8 +426,8 @@
     --color-content-muted: var(--neutral-300);
     --color-content-subtle: var(--neutral-400);
     --color-content-on-accent: var(--neutral-0);
-    --color-border: #3a3733;
-    --color-border-strong: #524e46;
+    --color-border: var(--neutral-700);
+    --color-border-strong: var(--neutral-600);
     --color-focus-ring: var(--violet-300);
     --color-focus-ring-offset: var(--neutral-900);
     --color-accent: var(--violet-500);
@@ -736,8 +736,8 @@
     --color-content-muted: var(--neutral-300);
     --color-content-subtle: var(--neutral-400);
     --color-content-on-accent: var(--neutral-0);
-    --color-border: #3a3733;
-    --color-border-strong: #524e46;
+    --color-border: var(--neutral-700);
+    --color-border-strong: var(--neutral-600);
     --color-focus-ring: var(--violet-300);
     --color-focus-ring-offset: var(--neutral-900);
     --color-accent: var(--violet-500);

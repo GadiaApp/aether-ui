@@ -40,6 +40,7 @@ interface Pupil {
       [count]="selected().length"
       (cleared)="selected.set([])"
     >
+      <span aeHint>Une seule fois.</span>
       <button>Écrire</button>
     </ae-bulk-action-bar>
     <ae-accordion single>
@@ -119,6 +120,11 @@ describe('data', () => {
     expect(host.selected()).toEqual(['a']);
     expect(every.indeterminate).toBeTrue();
     expect(find('ae-bulk-action-bar').textContent).toContain('1 sélectionné');
+    const buttons = all('ae-bulk-action-bar button');
+    expect(buttons.map((button) => button.textContent?.trim())).toEqual([
+      'Tout désélectionner',
+      'Écrire',
+    ]);
     every.click();
     await fixture.whenStable();
     expect(host.selected()).toEqual(['a', 'b']);

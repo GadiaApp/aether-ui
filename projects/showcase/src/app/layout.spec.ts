@@ -43,6 +43,37 @@ describe('layout', () => {
         .toBeLessThanOrEqual(name.clientHeight + 1);
   });
 
+  it('makes the roll call of a phone easy to press', async () => {
+    const page = await open('ecole');
+    for (const button of find(
+      page,
+      'ae-roll-call-touch-row .ae-touchrow__status',
+    ))
+      expect(button.offsetHeight).toBe(44);
+    for (const button of find(
+      page,
+      'ae-child-picker button, ae-day-picker button',
+    ))
+      expect(button.offsetHeight).toBeGreaterThanOrEqual(44);
+  });
+
+  it('writes the hour next to the name of the course, not on it', async () => {
+    const page = await open('ecole');
+    const [now] = find(page, '.ae-now');
+    const { left, width } = now.parentElement!.getBoundingClientRect();
+    const mark = now.getBoundingClientRect();
+    expect(mark.left).toBeGreaterThan(left + width / 3);
+    const [cap] = find(page, '.ae-now__cap');
+    expect(cap.getBoundingClientRect().right).toBeCloseTo(mark.right, 0);
+  });
+
+  it('gives the whole width of a day to a possible place', async () => {
+    for (const place of find(await open('ecole'), '.ae-timetable__place')) {
+      const day = place.closest<HTMLElement>('.ae-timetable__col')!;
+      expect(place.offsetWidth).toBeGreaterThan(day.clientWidth - 10);
+    }
+  });
+
   it('does not underline a link drawn as a button', async () => {
     const [link] = find(await open('bases'), 'a.ae-btn');
     expect(getComputedStyle(link).textDecorationLine).toBe('none');

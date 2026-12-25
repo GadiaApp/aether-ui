@@ -220,6 +220,38 @@ describe('patterns', () => {
     expect(subjectClass('')).toBe('subject-1');
   });
 
+  it('uses the colour planned for each common subject', () => {
+    const planned: [number, ...string[]][] = [
+      [1, 'MATH', 'Maths', 'Mathématiques'],
+      [2, 'FR', 'FRAN', 'Français'],
+      [3, 'SVT'],
+      [4, 'HIST', 'HG', 'Histoire', 'Histoire-géographie'],
+      [5, 'ANG', 'Anglais', 'Anglais LV1'],
+      [6, 'PHYS', 'PC', 'Physique-chimie'],
+      [7, 'ESP', 'Espagnol LV2'],
+      [8, 'EPS'],
+      [9, 'TECH', 'Technologie'],
+      [10, 'ARTS', 'Arts plastiques'],
+      [11, 'MUS', 'Éducation musicale'],
+      [12, 'ALL', 'Allemand'],
+      [13, 'EMC'],
+      [14, 'VDC', 'Vie de classe'],
+    ];
+    for (const [color, ...names] of planned)
+      for (const name of names)
+        expect(subjectClass(name)).withContext(name).toBe(`subject-${color}`);
+  });
+
+  it('lets the school choose the colour of a subject', () => {
+    expect(subjectClass('MATH', 12)).toBe('subject-12');
+    expect(subjectClass('MATH', 15)).toBe('subject-1');
+    expect(subjectClass('MATH', 0)).toBe('subject-14');
+  });
+
+  it('gives different colours to two names with the same letters', () => {
+    expect(subjectClass('NSI')).not.toBe(subjectClass('SIN'));
+  });
+
   it('writes a grade, or why there is none', () => {
     expect(text('#g1')).toBe('14,5/20');
     expect(find('#g1').classList).toContain('ae-grade--good');
