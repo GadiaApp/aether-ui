@@ -55,3 +55,20 @@
 
   --focus-ring-width: var(--stroke-medium);
 }
+
+/**
+ * Compact page whose controls and lines keep their usual height: only its texts are smaller.
+ */
+[data-density="compact"][data-controls="full"] {
+  --button-height: 44px;
+  --button-radius: var(--radius-lg);
+  --field-height: 44px;
+  --field-radius: 10px;
+  --card-radius: var(--radius-xl);
+  --table-cell-padding-x: var(--space-4);
+  --table-cell-padding-y: var(--space-3);
+  --sidebar-item-radius: var(--radius-lg);
+}
+[data-density="compact"][data-controls="full"] .ae-table td {
+  height: 53px;
+}

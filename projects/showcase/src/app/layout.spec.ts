@@ -270,4 +270,92 @@ describe('layout', () => {
     const { borderBottomColor } = getComputedStyle(button, '::after');
     expect(borderBottomColor).not.toBe('rgba(0, 0, 0, 0)');
   });
+
+  it('goes to the next line in a long button instead of leaving the screen', async () => {
+    const [button] = find(await open('bases'), '.ae-btn--md');
+    button.textContent = 'Inscrire toute la classe dans le groupe '.repeat(3);
+    button.parentElement!.style.width = '240px';
+    expect(button.offsetWidth).toBeLessThanOrEqual(240);
+    expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth + 1);
+  });
+
+  it('shows that a code is refused around each of its boxes', async () => {
+    const page = await open('outils');
+    const colors = (selector: string) =>
+      find(page, `${selector} [data-box]`).map(
+        (box) => getComputedStyle(box).borderTopColor,
+      );
+    const [usual] = colors('ae-code-input');
+    const refused = new Set(colors('.ae-field.is-invalid ae-code-input'));
+    expect(refused.size).toBe(1);
+    expect(refused).not.toContain(usual);
+  });
+
+  it('keeps the shape of a logo, inside its mark', async () => {
+    const [image] = find(await open('navigation'), '.ae-school__mark > img');
+    await (image as HTMLImageElement).decode();
+    expect([image.offsetWidth, image.offsetHeight]).toEqual([36, 18]);
+  });
+
+  it('leaves enough room to remove a tag', async () => {
+    for (const button of find(await open('bases'), '.ae-tag__remove')) {
+      expect(button.offsetWidth).toBeGreaterThanOrEqual(24);
+      expect(button.offsetHeight).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  it('puts choices drawn as cards side by side, when there is room', async () => {
+    const page = await open('formulaires');
+    const [group] = find(page, '.ae-choices--cards');
+    const tops = () =>
+      find(group, '.ae-check').map((choice) => choice.offsetTop);
+    group.style.width = '640px';
+    expect(new Set(tops()).size).toBe(1);
+    group.style.width = '240px';
+    expect(new Set(tops()).size).toBe(tops().length);
+  });
+
+  it('draws the name of a line like its other cells', async () => {
+    const [name] = find(await open('donnees'), '.ae-table tbody th');
+    const cell = name.nextElementSibling!;
+    const { position, fontSize } = getComputedStyle(name);
+    expect(position).toBe('static');
+    expect(fontSize).toBe(getComputedStyle(cell).fontSize);
+  });
+
+  it('keeps the size of the controls in a compact page that asks for it', async () => {
+    const page = await open('bases');
+    const [button] = find(page, '.ae-btn--md');
+    page.dataset['density'] = 'compact';
+    const { fontSize } = getComputedStyle(button);
+    const small = button.offsetHeight;
+    page.dataset['controls'] = 'full';
+    const full = button.offsetHeight;
+    const text = getComputedStyle(button).fontSize;
+    delete page.dataset['density'];
+    delete page.dataset['controls'];
+    expect([small, full]).toEqual([36, 44]);
+    expect(text).toBe(fontSize);
+  });
+
+  it('keeps the grouped actions in sight under a long list', async () => {
+    const [bar] = find(await open('donnees'), 'ae-bulk-action-bar');
+    expect(getComputedStyle(bar).position).toBe('sticky');
+  });
+
+  it('opens a window on the side over the whole height', async () => {
+    const page = await open('messages');
+    const [dialog] = find(page, 'dialog.ae-modal--side');
+    (dialog as HTMLDialogElement).showModal();
+    const { right, height } = dialog.getBoundingClientRect();
+    expect(height).toBe(innerHeight);
+    expect(Math.round(right)).toBe(document.documentElement.clientWidth);
+    (dialog as HTMLDialogElement).close();
+  });
+
+  it('scrolls a wide row editor inside itself, not the whole page', async () => {
+    const [area] = find(await open('outils'), '.ae-rowedit__scroll');
+    for (const hidden of find(area, '.ae-sr'))
+      expect(hidden.offsetParent!.closest('.ae-rowedit__scroll')).toBe(area);
+  });
 });

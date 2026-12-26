@@ -61,6 +61,9 @@ import {
     />
     <section class="show-line" aria-label="Fenêtres et menus">
       <button aeButton (click)="modal.set(true)">Ouvrir une fenêtre</button>
+      <button aeButton (click)="side.set(true)">
+        Ouvrir une fenêtre sur le côté
+      </button>
       <button aeButton (click)="panel.set(true)">Ouvrir un panneau</button>
       <button aeButton (click)="sheet.set(true)">Ouvrir une feuille</button>
       <button aeButton trailingIcon="caret-down" [aePanelTrigger]="menu">
@@ -108,6 +111,17 @@ import {
           Supprimer l’évaluation
         </button>
       </ng-container>
+    </ae-modal>
+    <ae-modal
+      heading="Modifier la salle"
+      description="Bâtiment A"
+      placement="side"
+      [(open)]="side"
+    >
+      <ae-field label="Nom"><input aeInput value="A 101" /></ae-field>
+      <button aeFooter aeButton variant="primary" (click)="side.set(false)">
+        Enregistrer
+      </button>
     </ae-modal>
     <ae-side-panel heading="Léa Martin" subtitle="4e B" [(open)]="panel">
       <p>La liste reste utilisable pendant que ce panneau est ouvert.</p>
@@ -173,6 +187,7 @@ import {
 export class MessagesPage {
   private readonly toaster = inject(AeToaster);
   readonly modal = signal(false);
+  readonly side = signal(false);
   readonly panel = signal(false);
   readonly sheet = signal(false);
 

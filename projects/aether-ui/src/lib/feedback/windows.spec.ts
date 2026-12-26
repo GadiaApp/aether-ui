@@ -40,6 +40,14 @@ import { AeActions, AeFooter } from '../shared/slots';
         <form><button type="button" aeFooter>Valider</button></form>
       </ae-modal>
     }
+    <ae-modal
+      id="side"
+      heading="Tiroir"
+      placement="side"
+      [(open)]="side"
+      [dismissible]="dismissible()"
+      >Contenu</ae-modal
+    >
     <ae-sheet heading="Feuille" [(open)]="sheet">Contenu</ae-sheet>
     <ae-side-panel heading="Panneau" [(open)]="panel">
       <button id="more" [aePanelTrigger]="menu">Plus</button>
@@ -66,6 +74,7 @@ class Host {
   readonly present = signal(true);
   readonly modal = signal(false);
   readonly dismissible = signal(true);
+  readonly side = signal(false);
   readonly sheet = signal(false);
   readonly panel = signal(false);
   readonly nested = signal(false);
@@ -174,6 +183,17 @@ describe('windows and messages together', () => {
     const dialog = find('ae-modal dialog');
     expect(dialog.getAttribute('closedby')).toBe('none');
     expect(escape(dialog).defaultPrevented).toBeTrue();
+  });
+
+  it('keeps the focus in a window on the side, as in one at the centre', async () => {
+    const dialog = find('#side dialog');
+    expect(dialog.classList).toContain('ae-modal--side');
+    expect(find('ae-modal:not(#side) dialog').classList).not.toContain(
+      'ae-modal--side',
+    );
+    host.side.set(true);
+    await settle();
+    expect(dialog.matches(':modal')).toBeTrue();
   });
 
   it('only closes a sheet from outside its edges', async () => {

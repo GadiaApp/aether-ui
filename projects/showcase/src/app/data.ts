@@ -79,6 +79,27 @@ interface Pupil {
         [columns]="columns"
         [rows]="[]"
       />
+      <table class="ae-table">
+        <caption class="ae-sr">
+          Choix à faire
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Information</th>
+            <th scope="col">Valeur</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Nom</th>
+            <td>Martin Léa</td>
+          </tr>
+          <tr>
+            <th scope="row">Née le</th>
+            <td>12 mars 2012</td>
+          </tr>
+        </tbody>
+      </table>
       <ae-accordion single>
         <ae-accordion-item
           [level]="2"

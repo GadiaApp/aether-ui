@@ -12,6 +12,7 @@ import {
   AeChecklist,
   AeChecklistItem,
   AeCodeInput,
+  AeField,
   AeInlineQuestion,
   AeMenuDrawer,
   AeNamePreview,
@@ -46,6 +47,7 @@ const NAMES = [
     AeChecklist,
     AeChecklistItem,
     AeCodeInput,
+    AeField,
     AeInlineQuestion,
     AeMenuDrawer,
     AeNamePreview,
@@ -134,6 +136,9 @@ const NAMES = [
       <div class="ae-cols-2-even">
         <ae-card heading="Code">
           <ae-code-input label="Code à six chiffres" [(value)]="code" />
+          <ae-field label="Code reçu" error="Ce code n’est pas le bon.">
+            <ae-code-input value="482913" />
+          </ae-field>
         </ae-card>
         <ae-card heading="Chercher un nom">
           <ae-result-picker

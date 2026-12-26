@@ -69,6 +69,10 @@ import {
           collapsible
           [(collapsed)]="collapsed"
         >
+          <ae-school
+            name="Lycée général et technologique Simone-Veil"
+            [logo]="logo"
+          />
           <ae-nav-group label="Quotidien">
             <a aeNavItem href="#" icon="house" label="Accueil" active></a>
             <a
@@ -130,6 +134,10 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavigationPage {
+  /** Twice as wide as tall */
+  protected readonly logo = `data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="80" height="40" fill="#1f6f5c"/></svg>',
+  )}`;
   protected readonly path = [
     { label: 'Accueil', link: '/' },
     { label: 'Classes', link: '/navigation' },

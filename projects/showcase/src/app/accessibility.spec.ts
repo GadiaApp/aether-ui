@@ -68,7 +68,7 @@ describe('accessibility', () => {
         const harness = await open('messages');
         const page = harness.routeDebugElement!
           .componentInstance as MessagesPage;
-        for (const window of [page.modal, page.panel, page.sheet]) {
+        for (const window of [page.modal, page.side, page.panel, page.sheet]) {
           window.set(true);
           harness.detectChanges();
           await harness.fixture.whenStable();

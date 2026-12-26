@@ -176,6 +176,7 @@ export interface ChoiceOption<T = string> {
   providers: [provideValueAccessor(() => AeRadioGroup)],
   host: {
     class: 'ae-choices',
+    '[class.ae-choices--cards]': "layout() === 'cards'",
     role: 'radiogroup',
     '[attr.aria-label]': 'label()',
     '[attr.aria-labelledby]': 'label() ? null : field?.labelId',
@@ -185,6 +186,8 @@ export interface ChoiceOption<T = string> {
   },
 })
 export class AeRadioGroup<T = string> extends ValueControl<T | null> {
+  /** Cards are side by side when there is room */
+  readonly layout = input<'list' | 'cards'>('list');
   readonly value = model<T | null>(null);
   readonly options = input.required<ChoiceOption<T>[]>();
   readonly label = input<string>();

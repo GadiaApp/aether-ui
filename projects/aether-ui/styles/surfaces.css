@@ -303,6 +303,19 @@ a.ae-card {
   height: 100%;
   object-fit: contain;
 }
+/** The image takes its own shape inside the mark, and its corners are cut in the same way */
+.ae-school__mark:not(.ae-school__mark--wide):has(> img) {
+  grid-template: 100% / 100%;
+  border-radius: 0;
+  background: none;
+}
+.ae-school__mark:not(.ae-school__mark--wide) > img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--radius-md);
+}
 .ae-school__mark--wide {
   width: auto;
   min-width: 36px;
@@ -315,6 +328,9 @@ a.ae-card {
   font-size: var(--text-ui-size);
   line-height: 1.2;
   letter-spacing: var(--tracking-snug);
+  overflow-wrap: anywhere;
+}
+.ae-topbar .ae-school__name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -680,6 +696,16 @@ a.ae-card {
 .ae-table tbody tr.is-selected {
   background: var(--table-row-surface-selected);
 }
+/** The name of a line looks like its other cells */
+.ae-table tbody th {
+  position: static;
+  padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
+  color: var(--color-content);
+  font-size: inherit;
+  letter-spacing: 0;
+  background: transparent;
+  border-bottom: var(--stroke-hairline) solid var(--table-row-border);
+}
 .ae-table td.is-num,
 .ae-table th.is-num {
   text-align: right;
@@ -848,4 +874,14 @@ ae-pagination {
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
+
+/** Stays in sight under a long list, without hiding the line that has the focus */
+ae-bulk-action-bar {
+  position: sticky;
+  bottom: var(--space-3);
+  z-index: 5;
+}
+html:has(.ae-actionbar) {
+  scroll-padding-bottom: 6rem;
 }
