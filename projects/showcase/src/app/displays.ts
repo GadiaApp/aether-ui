@@ -733,6 +733,13 @@ const poster = (width: number, height: number, title: string) =>
         <ae-display-preview label="fin de l’alerte">
           <ae-alert-screen kind="over" text="Suivez les adultes du lycée." />
         </ae-display-preview>
+        <ae-display-preview label="consigne écrite par l’école">
+          <ae-alert-screen
+            kind="shelter"
+            heading="Rejoignez la salle la plus proche et restez-y"
+            text="Un adulte viendra vous chercher."
+          />
+        </ae-display-preview>
         <ae-display-preview label="évacuation, en portrait">
           <ae-alert-screen kind="evacuate" orientation="portrait" />
         </ae-display-preview>
@@ -803,7 +810,15 @@ export class DisplaysPage {
     ...change,
     id: String(index),
   }));
-  protected readonly changes = displayPages(signal(this.day), 7);
+  protected readonly changes = displayPages(
+    signal([
+      ...this.day,
+      ...this.day
+        .slice(0, 3)
+        .map((change) => ({ ...change, id: `later-${change.id}` })),
+    ]),
+    7,
+  );
   protected readonly rooms: BoardRoom[] = [
     {
       room: 'B201',

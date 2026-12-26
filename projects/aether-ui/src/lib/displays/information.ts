@@ -367,7 +367,8 @@ const WIDE = 1.2;
       #image
       [src]="src()"
       [alt]="alt()"
-      (load)="ratio.set(image.naturalWidth / image.naturalHeight || 1)"
+      (load)="show(image)"
+      (error)="ready.set(true)"
     />
     @if (heading()) {
       <div class="ae-screenposter__text">
@@ -385,6 +386,7 @@ const WIDE = 1.2;
   host: {
     class: 'ae-screenposter',
     '[class.is-wide]': 'wide()',
+    '[class.is-ready]': 'ready()',
     '[style.--poster-ratio]': 'ratio()',
   },
 })
@@ -398,5 +400,12 @@ export class AePoster {
   readonly until = input<string>();
 
   protected readonly ratio = signal(1);
+  /** Also after an error: the browser then writes what the picture says */
+  protected readonly ready = signal(false);
   protected readonly wide = computed(() => this.ratio() > WIDE);
+
+  protected show({ naturalWidth, naturalHeight }: HTMLImageElement) {
+    this.ratio.set(naturalWidth / naturalHeight || 1);
+    this.ready.set(true);
+  }
 }

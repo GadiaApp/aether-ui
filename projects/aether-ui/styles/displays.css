@@ -1309,6 +1309,13 @@
 .ae-screenalert .ae-screendrill h1 {
   font-size: calc(116 * var(--display-unit));
 }
+.ae-screenalert h1.is-long {
+  font-size: calc(120 * var(--display-unit));
+}
+.ae-screenalert .ae-screendrill h1.is-long,
+.ae-screenalert.ae-screen--portrait h1.is-long {
+  font-size: calc(92 * var(--display-unit));
+}
 .ae-screen--portrait .ae-screendrill__top {
   font-size: calc(160 * var(--display-unit));
 }
@@ -1710,6 +1717,57 @@
 .ae-layouts__drawing > span {
   background: var(--color-border-strong);
   border-radius: 4px;
+}
+
+/**
+ * What is new on a screen comes in once, then stays still. The orders of an alert are never hidden:
+ * only the icon moves.
+ */
+.ae-screen,
+.ae-door {
+  --display-motion: calc(2 * var(--duration-slow));
+}
+.ae-screenhead__next,
+.ae-screenhead__moment > .ae-icon,
+.ae-screenhead__stale,
+.ae-door__stale,
+.ae-screenpanel__empty,
+.ae-screenpanel__body > *,
+.ae-screenboard tbody tr,
+.ae-door__now > *,
+.ae-door__rest li {
+  animation: ae-screen-in var(--display-motion) var(--ease-standard) backwards;
+}
+.ae-door__now,
+.ae-screenopening__state {
+  transition:
+    color var(--display-motion) var(--ease-standard),
+    background var(--display-motion) var(--ease-standard);
+}
+.ae-screenposter > img {
+  opacity: 0;
+  transition: opacity var(--display-motion) var(--ease-standard);
+}
+.ae-screenposter.is-ready > img {
+  opacity: 1;
+}
+.ae-screenurgent__label > .ae-icon,
+.ae-screenalert__inner > .ae-icon {
+  animation: ae-screen-alert var(--display-motion) var(--ease-standard);
+}
+:is(.ae-screenpreview--thin, .ae-panels__preview) :is(.ae-screen, .ae-door) {
+  --display-motion: 0ms;
+}
+@keyframes ae-screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+@keyframes ae-screen-alert {
+  from {
+    transform: scale(0.8);
+  }
 }
 
 .ae-panelslot {

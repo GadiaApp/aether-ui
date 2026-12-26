@@ -9,9 +9,12 @@ import { routes } from './routes';
  */
 describe('layout', () => {
   beforeEach(() => {
+    document.documentElement.dataset['motion'] = 'none';
     localStorage.clear();
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
   });
+
+  afterEach(() => delete document.documentElement.dataset['motion']);
 
   const open = async (path: string) => {
     const harness = await RouterTestingHarness.create(`/${path}`);
@@ -125,6 +128,20 @@ describe('layout', () => {
           .withContext(text.textContent!)
           .toBeGreaterThanOrEqual(35.9);
     }
+  });
+
+  it('never moves without end, and shows an order at once', async () => {
+    const page = await open('ecrans');
+    const moves = (element: Element) =>
+      getComputedStyle(element).animationName !== 'none';
+    const moving = find(page, '.ae-screen *, .ae-door *').filter(moves);
+    expect(moving.length).toBeGreaterThan(0);
+    for (const element of moving)
+      expect(getComputedStyle(element).animationIterationCount)
+        .withContext(element.className)
+        .toBe('1');
+    for (const order of find(page, '.ae-screenalert h1, .ae-screenalert p'))
+      expect(moves(order)).withContext(order.textContent).toBe(false);
   });
 
   it('keeps the screen of a door whole, and readable from one metre', async () => {

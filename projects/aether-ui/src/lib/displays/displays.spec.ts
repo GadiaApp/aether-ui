@@ -340,4 +340,18 @@ describe('AeAlertScreen', () => {
     expect(page.textContent!.match(/EXERCICE/g)?.length).toBe(2);
     expect(page.textContent).toContain('Ceci n’est pas une vraie alerte.');
   });
+
+  it('writes the order of the school, but never an empty one', async () => {
+    const fixture = TestBed.createComponent(AeAlertScreen);
+    fixture.componentRef.setInput('kind', 'shelter');
+    fixture.componentRef.setInput('heading', 'Restez en classe');
+    fixture.componentRef.setInput('text', '');
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.textContent!.trim()).toBe('Restez en classe');
+    fixture.componentRef.setInput('heading', ' ');
+    await fixture.whenStable();
+    expect(page.textContent!.trim()).toBe('Mettez-vous à l’abri');
+  });
 });

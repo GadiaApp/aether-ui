@@ -11,6 +11,8 @@ import { IconName } from '../core/icon-name';
 
 export type AlertKind = 'evacuate' | 'shelter' | 'intrusion' | 'over';
 
+const SHORT_HEADING = 40;
+
 const ALERTS: Record<
   AlertKind,
   { icon: IconName; heading: string; text?: string }
@@ -50,7 +52,7 @@ const ALERTS: Record<
         <strong class="ae-screendrill__top">EXERCICE</strong>
         <div class="ae-screendrill__body">
           <strong>Ceci n’est pas une vraie alerte.</strong>
-          <h1>{{ alert().heading }}</h1>
+          <h1 [class.is-long]="long()">{{ title() }}</h1>
         </div>
         <strong class="ae-screendrill__bottom">EXERCICE</strong>
       </div>
@@ -58,9 +60,9 @@ const ALERTS: Record<
       <div class="ae-screenalert__inner" role="alert">
         <ae-icon weight="fill" [name]="alert().icon" />
         <div class="ae-screenalert__text">
-          <h1>{{ alert().heading }}</h1>
-          @if (text() ?? alert().text; as line) {
-            <p>{{ line }}</p>
+          <h1 [class.is-long]="long()">{{ title() }}</h1>
+          @if (line()) {
+            <p>{{ line() }}</p>
           }
         </div>
       </div>
@@ -75,13 +77,20 @@ const ALERTS: Record<
 })
 export class AeAlertScreen {
   readonly kind = input.required<AlertKind>();
-  /** Says twice, in very large, that it is not a real alert */
+  /** Says twice, in very large, that it is not a real alert. A school cannot change these words */
   readonly drill = input(false, { transform: booleanAttribute });
-  /** Instead of the usual line, for example "Suivez les adultes du lycée." */
+  /** Order of the school, instead of the usual one. Short: it is read while leaving */
+  readonly heading = input<string>();
+  /** Second line of the school, instead of the usual one. Empty, there is none */
   readonly text = input<string>();
   readonly orientation = input<'landscape' | 'portrait'>('landscape');
 
   protected readonly alert = computed(() => ALERTS[this.kind()]);
+  protected readonly title = computed(
+    () => this.heading()?.trim() || this.alert().heading,
+  );
+  protected readonly line = computed(() => this.text() ?? this.alert().text);
+  protected readonly long = computed(() => this.title().length > SHORT_HEADING);
 }
 
 /**

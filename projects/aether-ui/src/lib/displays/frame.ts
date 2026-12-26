@@ -17,7 +17,8 @@ export type DisplayLayout = 'one' | 'two' | 'three';
 
 /**
  * Whole screen of a hall or a corridor, read from several metres and never touched. Its sizes follow
- * its own width: the same one, in a small box, is a faithful preview. Nothing scrolls or moves.
+ * its own width: the same one, in a small box, is a faithful preview. Nothing scrolls. What is new
+ * comes in once, then stays still.
  */
 @Component({
   selector: 'ae-display-frame',
@@ -78,11 +79,11 @@ const MOMENTS: Record<
         &ngsp;<span class="ae-screenhead__week">Semaine {{ week() }}</span>
       }
     </span>
-    @if (shown()) {
+    @if (shown().length) {
       <span class="ae-screenhead__line"></span>
     }
     <span class="ae-screenhead__moment">
-      @if (shown(); as moment) {
+      @for (moment of shown(); track moment.title) {
         <ae-icon weight="bold" [name]="moment.icon" />
         <span class="ae-screenhead__next">
           <strong>{{ moment.title }}</strong>
@@ -130,23 +131,18 @@ export class AeDisplayHeader {
   /** Hour of the last answer, only when the network is down */
   readonly staleSince = input<string>();
 
+  /** One at most. A list, so that another title is a new element, which comes in */
   protected readonly shown = computed(() => {
     const { icon, title, before } = MOMENTS[this.moment()];
     const next = this.next();
     const place = this.place();
-    if (this.moment() === 'lessons' && !next)
-      return (
-        place && {
-          icon: 'map-pin' as IconName,
-          title: place,
-          detail: undefined,
-        }
-      );
-    return {
-      icon,
-      title: this.title() ?? title,
-      detail: next && before + next,
-    };
+    if (this.moment() !== 'lessons' || next)
+      return [
+        { icon, title: this.title() ?? title, detail: next && before + next },
+      ];
+    return place
+      ? [{ icon: 'map-pin' as IconName, title: place, detail: undefined }]
+      : [];
   });
 }
 
