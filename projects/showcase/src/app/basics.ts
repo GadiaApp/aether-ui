@@ -77,6 +77,7 @@ import {
         <button aeIconButton icon="funnel" label="Filtrer" outlined></button>
         <a aeLink href="#">Mot de passe oublié</a>
         <a aeLink quiet href="#">Mentions légales</a>
+        <button aeLink>Utiliser un code de secours</button>
       </div>
     </section>
     <section class="show-block">

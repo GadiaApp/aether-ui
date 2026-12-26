@@ -71,6 +71,12 @@ Trimestre sérieux, participation en progrès.</textarea>
         <ae-field label="Rôle"
           ><ae-radio-group [options]="roles" [(value)]="role"
         /></ae-field>
+        <ae-radio-group
+          label="Que voulez-vous créer ?"
+          layout="cards"
+          [options]="kinds"
+          [(value)]="kind"
+        />
         <div>
           <ae-checkbox
             label="Prévenir les responsables"
@@ -106,6 +112,15 @@ export class FormsPage {
   protected readonly warn = signal(true);
   protected readonly notify = signal(true);
   protected readonly view = signal<string | null>('week');
+  protected readonly kind = signal<string | null>('class');
+  protected readonly kinds: ChoiceOption[] = [
+    { value: 'class', label: 'Une classe', hint: 'Un élève n’en a qu’une' },
+    {
+      value: 'group',
+      label: 'Un groupe',
+      hint: 'Un élève peut en avoir trois',
+    },
+  ];
   protected readonly roles: ChoiceOption[] = [
     {
       value: 'teacher',

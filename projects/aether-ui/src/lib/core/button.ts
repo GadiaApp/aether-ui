@@ -9,7 +9,7 @@ import {
 
 import { AeIcon, IconWeight } from './icon';
 import { IconName } from './icon-name';
-import { Pressable } from './pressable';
+import { buttonType, Pressable } from './pressable';
 
 /**
  * Button whose label is a verb and its object: "Enregistrer la note".
@@ -94,12 +94,18 @@ export class AeIconButton extends Pressable {
 export class AeButtonGroup {}
 
 /**
- * Link inside a text.
+ * Link inside a text, or a button that looks like one because it stays on the page.
  */
 @Directive({
-  selector: 'a[aeLink]',
-  host: { class: 'ae-link', '[class.ae-link--quiet]': 'quiet()' },
+  selector: 'a[aeLink], button[aeLink]',
+  host: {
+    class: 'ae-link',
+    '[class.ae-link--quiet]': 'quiet()',
+    '[attr.type]': 'type',
+  },
 })
 export class AeLink {
   readonly quiet = input(false, { transform: booleanAttribute });
+
+  protected readonly type = buttonType();
 }

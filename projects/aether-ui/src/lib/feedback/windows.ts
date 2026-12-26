@@ -123,7 +123,8 @@ export abstract class DialogWindow {
 }
 
 /**
- * Window that waits for an answer. On a phone, it comes from the bottom.
+ * Window that waits for an answer. On a phone, it comes from the bottom. On the side, it takes the
+ * whole height, for a long form next to its list, and the whole page of a phone.
  */
 @Component({
   selector: 'ae-modal',
@@ -132,6 +133,7 @@ export abstract class DialogWindow {
     <dialog
       #dialog
       class="ae-modal"
+      [class.ae-modal--side]="placement() === 'side'"
       [style.--ae-modal-width]="width()"
       [attr.aria-labelledby]="titleId"
       [attr.aria-describedby]="description() ? titleId + '-text' : null"
@@ -172,6 +174,7 @@ export abstract class DialogWindow {
 export class AeModal extends DialogWindow {
   readonly description = input<string>();
   readonly width = input<string>();
+  readonly placement = input<'center' | 'side'>('center');
 }
 
 /**

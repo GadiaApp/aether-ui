@@ -149,6 +149,19 @@ dialog.ae-panel {
     width: 100vw;
   }
 }
+dialog.ae-modal.ae-modal--side {
+  width: min(var(--ae-modal-width, 30rem), 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  border-width: 0 0 0 var(--stroke-hairline);
+  border-radius: 0;
+  animation-name: ae-panel-in;
+}
+.ae-modal--side > .ae-modal__body {
+  flex: 1;
+}
 @media (prefers-reduced-motion: reduce) {
   .ae-modal,
   .ae-panel,
