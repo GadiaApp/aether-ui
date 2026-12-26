@@ -1,5 +1,6 @@
 export * from './choices';
 export * from './field';
+export * from './icon-picker';
 export * from './file-drop';
 export * from './input';
 export * from './step-form';

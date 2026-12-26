@@ -146,8 +146,26 @@
 .ph.ph-clock-user::before {
   content: "\edec";
 }
+.ph.ph-cloud::before {
+  content: "\e1aa";
+}
+.ph.ph-cloud-fog::before {
+  content: "\e53c";
+}
+.ph.ph-cloud-lightning::before {
+  content: "\e1b2";
+}
+.ph.ph-cloud-rain::before {
+  content: "\e1b4";
+}
 .ph.ph-cloud-slash::before {
   content: "\e1b6";
+}
+.ph.ph-cloud-snow::before {
+  content: "\e1b8";
+}
+.ph.ph-cloud-sun::before {
+  content: "\e540";
 }
 .ph.ph-cloud-warning::before {
   content: "\ea98";
@@ -205,6 +223,9 @@
 }
 .ph.ph-file-text::before {
   content: "\e23a";
+}
+.ph.ph-fire::before {
+  content: "\e242";
 }
 .ph.ph-first-aid::before {
   content: "\e56e";
@@ -266,6 +287,9 @@
 .ph.ph-laptop::before {
   content: "\e586";
 }
+.ph.ph-leaf::before {
+  content: "\e2da";
+}
 .ph.ph-link::before {
   content: "\e2e2";
 }
@@ -274,6 +298,9 @@
 }
 .ph.ph-list-magnifying-glass::before {
   content: "\ebe0";
+}
+.ph.ph-lock::before {
+  content: "\e2fa";
 }
 .ph.ph-lock-key::before {
   content: "\e2fe";
@@ -319,6 +346,9 @@
 }
 .ph.ph-pencil-simple::before {
   content: "\e3b4";
+}
+.ph.ph-person-simple-run::before {
+  content: "\e730";
 }
 .ph.ph-phone::before {
   content: "\e3b8";
@@ -430,6 +460,9 @@
 }
 .ph.ph-wifi-slash::before {
   content: "\e4f2";
+}
+.ph.ph-wind::before {
+  content: "\e5d2";
 }
 .ph.ph-x::before {
   content: "\e4f6";
@@ -581,8 +614,26 @@
 .ph-bold.ph-clock-user::before {
   content: "\edec";
 }
+.ph-bold.ph-cloud::before {
+  content: "\e1aa";
+}
+.ph-bold.ph-cloud-fog::before {
+  content: "\e53c";
+}
+.ph-bold.ph-cloud-lightning::before {
+  content: "\e1b2";
+}
+.ph-bold.ph-cloud-rain::before {
+  content: "\e1b4";
+}
 .ph-bold.ph-cloud-slash::before {
   content: "\e1b6";
+}
+.ph-bold.ph-cloud-snow::before {
+  content: "\e1b8";
+}
+.ph-bold.ph-cloud-sun::before {
+  content: "\e540";
 }
 .ph-bold.ph-cloud-warning::before {
   content: "\ea98";
@@ -640,6 +691,9 @@
 }
 .ph-bold.ph-file-text::before {
   content: "\e23a";
+}
+.ph-bold.ph-fire::before {
+  content: "\e242";
 }
 .ph-bold.ph-first-aid::before {
   content: "\e56e";
@@ -701,6 +755,9 @@
 .ph-bold.ph-laptop::before {
   content: "\e586";
 }
+.ph-bold.ph-leaf::before {
+  content: "\e2da";
+}
 .ph-bold.ph-link::before {
   content: "\e2e2";
 }
@@ -709,6 +766,9 @@
 }
 .ph-bold.ph-list-magnifying-glass::before {
   content: "\ebe0";
+}
+.ph-bold.ph-lock::before {
+  content: "\e2fa";
 }
 .ph-bold.ph-lock-key::before {
   content: "\e2fe";
@@ -754,6 +814,9 @@
 }
 .ph-bold.ph-pencil-simple::before {
   content: "\e3b4";
+}
+.ph-bold.ph-person-simple-run::before {
+  content: "\e730";
 }
 .ph-bold.ph-phone::before {
   content: "\e3b8";
@@ -865,6 +928,9 @@
 }
 .ph-bold.ph-wifi-slash::before {
   content: "\e4f2";
+}
+.ph-bold.ph-wind::before {
+  content: "\e5d2";
 }
 .ph-bold.ph-x::before {
   content: "\e4f6";
@@ -1016,8 +1082,26 @@
 .ph-fill.ph-clock-user::before {
   content: "\edec";
 }
+.ph-fill.ph-cloud::before {
+  content: "\e1aa";
+}
+.ph-fill.ph-cloud-fog::before {
+  content: "\e53c";
+}
+.ph-fill.ph-cloud-lightning::before {
+  content: "\e1b2";
+}
+.ph-fill.ph-cloud-rain::before {
+  content: "\e1b4";
+}
 .ph-fill.ph-cloud-slash::before {
   content: "\e1b6";
+}
+.ph-fill.ph-cloud-snow::before {
+  content: "\e1b8";
+}
+.ph-fill.ph-cloud-sun::before {
+  content: "\e540";
 }
 .ph-fill.ph-cloud-warning::before {
   content: "\ea98";
@@ -1075,6 +1159,9 @@
 }
 .ph-fill.ph-file-text::before {
   content: "\e23a";
+}
+.ph-fill.ph-fire::before {
+  content: "\e242";
 }
 .ph-fill.ph-first-aid::before {
   content: "\e56e";
@@ -1136,6 +1223,9 @@
 .ph-fill.ph-laptop::before {
   content: "\e586";
 }
+.ph-fill.ph-leaf::before {
+  content: "\e2da";
+}
 .ph-fill.ph-link::before {
   content: "\e2e2";
 }
@@ -1144,6 +1234,9 @@
 }
 .ph-fill.ph-list-magnifying-glass::before {
   content: "\ebe0";
+}
+.ph-fill.ph-lock::before {
+  content: "\e2fa";
 }
 .ph-fill.ph-lock-key::before {
   content: "\e2fe";
@@ -1189,6 +1282,9 @@
 }
 .ph-fill.ph-pencil-simple::before {
   content: "\e3b4";
+}
+.ph-fill.ph-person-simple-run::before {
+  content: "\e730";
 }
 .ph-fill.ph-phone::before {
   content: "\e3b8";
@@ -1300,6 +1396,9 @@
 }
 .ph-fill.ph-wifi-slash::before {
   content: "\e4f2";
+}
+.ph-fill.ph-wind::before {
+  content: "\e5d2";
 }
 .ph-fill.ph-x::before {
   content: "\e4f6";
@@ -1666,12 +1765,60 @@
   content: "\eded";
   margin-left: -1em;
 }
+.ph-duotone.ph-cloud::before {
+  content: "\e1aa";
+  opacity: 0.2;
+}
+.ph-duotone.ph-cloud::after {
+  content: "\e1ab";
+  margin-left: -1em;
+}
+.ph-duotone.ph-cloud-fog::before {
+  content: "\e53c";
+  opacity: 0.2;
+}
+.ph-duotone.ph-cloud-fog::after {
+  content: "\e53d";
+  margin-left: -1em;
+}
+.ph-duotone.ph-cloud-lightning::before {
+  content: "\e1b2";
+  opacity: 0.2;
+}
+.ph-duotone.ph-cloud-lightning::after {
+  content: "\e1b3";
+  margin-left: -1em;
+}
+.ph-duotone.ph-cloud-rain::before {
+  content: "\e1b4";
+  opacity: 0.2;
+}
+.ph-duotone.ph-cloud-rain::after {
+  content: "\e1b5";
+  margin-left: -1em;
+}
 .ph-duotone.ph-cloud-slash::before {
   content: "\e1b6";
   opacity: 0.2;
 }
 .ph-duotone.ph-cloud-slash::after {
   content: "\e1b7";
+  margin-left: -1em;
+}
+.ph-duotone.ph-cloud-snow::before {
+  content: "\e1b8";
+  opacity: 0.2;
+}
+.ph-duotone.ph-cloud-snow::after {
+  content: "\e1b9";
+  margin-left: -1em;
+}
+.ph-duotone.ph-cloud-sun::before {
+  content: "\e540";
+  opacity: 0.2;
+}
+.ph-duotone.ph-cloud-sun::after {
+  content: "\e541";
   margin-left: -1em;
 }
 .ph-duotone.ph-cloud-warning::before {
@@ -1824,6 +1971,14 @@
 }
 .ph-duotone.ph-file-text::after {
   content: "\e23b";
+  margin-left: -1em;
+}
+.ph-duotone.ph-fire::before {
+  content: "\e242";
+  opacity: 0.2;
+}
+.ph-duotone.ph-fire::after {
+  content: "\e243";
   margin-left: -1em;
 }
 .ph-duotone.ph-first-aid::before {
@@ -1986,6 +2141,14 @@
   content: "\e587";
   margin-left: -1em;
 }
+.ph-duotone.ph-leaf::before {
+  content: "\e2da";
+  opacity: 0.2;
+}
+.ph-duotone.ph-leaf::after {
+  content: "\e2db";
+  margin-left: -1em;
+}
 .ph-duotone.ph-link::before {
   content: "\e2e2";
   opacity: 0.2;
@@ -2008,6 +2171,14 @@
 }
 .ph-duotone.ph-list-magnifying-glass::after {
   content: "\ebe1";
+  margin-left: -1em;
+}
+.ph-duotone.ph-lock::before {
+  content: "\e2fa";
+  opacity: 0.2;
+}
+.ph-duotone.ph-lock::after {
+  content: "\e2fb";
   margin-left: -1em;
 }
 .ph-duotone.ph-lock-key::before {
@@ -2128,6 +2299,14 @@
 }
 .ph-duotone.ph-pencil-simple::after {
   content: "\e3b5";
+  margin-left: -1em;
+}
+.ph-duotone.ph-person-simple-run::before {
+  content: "\e730";
+  opacity: 0.2;
+}
+.ph-duotone.ph-person-simple-run::after {
+  content: "\e731";
   margin-left: -1em;
 }
 .ph-duotone.ph-phone::before {
@@ -2424,6 +2603,14 @@
 }
 .ph-duotone.ph-wifi-slash::after {
   content: "\e4f3";
+  margin-left: -1em;
+}
+.ph-duotone.ph-wind::before {
+  content: "\e5d2";
+  opacity: 0.2;
+}
+.ph-duotone.ph-wind::after {
+  content: "\e5d3";
   margin-left: -1em;
 }
 .ph-duotone.ph-x::before {

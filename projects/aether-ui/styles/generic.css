@@ -446,3 +446,92 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 }
+
+.ae-holdfield {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ae-holdfield > p {
+  margin: 0;
+}
+.ae-hold {
+  position: relative;
+  min-height: 64px;
+  padding: 8px 20px;
+  overflow: hidden;
+  font: inherit;
+  font-size: 18px;
+  font-weight: var(--weight-bold);
+  color: var(--color-surface);
+  background: var(--color-danger-content);
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.ae-hold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-danger);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.ae-hold.is-holding::before {
+  transform: scaleX(1);
+  transition: transform var(--hold-time) linear;
+}
+.ae-hold:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ae-hold:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.ae-hold__label {
+  position: relative;
+}
+
+.ae-iconpicker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ae-iconpicker__icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+}
+.ae-iconpicker__one {
+  position: relative;
+  display: grid;
+  height: 52px;
+  place-items: center;
+  background: var(--color-surface);
+  border: var(--stroke-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.ae-iconpicker__one > .ae-icon {
+  font-size: 28px;
+}
+.ae-iconpicker__one:hover {
+  background: var(--color-surface-hover);
+}
+.ae-iconpicker__one.is-selected {
+  background: var(--color-accent-subtle);
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+.ae-iconpicker__one.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.ae-iconpicker__one:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

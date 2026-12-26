@@ -9,9 +9,12 @@ import { routes } from './routes';
  */
 describe('layout', () => {
   beforeEach(() => {
+    document.documentElement.dataset['motion'] = 'none';
     localStorage.clear();
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
   });
+
+  afterEach(() => delete document.documentElement.dataset['motion']);
 
   const open = async (path: string) => {
     const harness = await RouterTestingHarness.create(`/${path}`);
@@ -107,7 +110,7 @@ describe('layout', () => {
         screen,
         screen.firstElementChild as HTMLElement,
         ...screen.querySelectorAll<HTMLElement>(
-          '.ae-screenhead, .ae-screenpanel, .ae-screenpanel__body, .ae-screenchange',
+          '.ae-screenhead, .ae-screenpanel, .ae-screenpanel__body, .ae-screenpanel__body > *, .ae-screenmenu > dl > div, .ae-screennext li, .ae-screenposter, .ae-screennotice, .ae-screenalert__text, .ae-screendrill__top, .ae-screendrill__body',
         ),
       ]) {
         const name = `${part.className}: ${part.textContent?.slice(0, 60)}`;
@@ -119,11 +122,94 @@ describe('layout', () => {
           .toBeLessThanOrEqual(part.clientWidth + 1);
       }
       for (const text of screen.querySelectorAll(
-        'span, strong, p, th, td, h1, h2, h3',
+        'span, strong, p, th, td, dt, dd, h1, h2, h3',
       ))
         expect(parseFloat(getComputedStyle(text).fontSize))
           .withContext(text.textContent!)
           .toBeGreaterThanOrEqual(35.9);
+    }
+  });
+
+  it('never moves an alert or an urgent message', async () => {
+    delete document.documentElement.dataset['motion'];
+    const page = await open('ecrans');
+    const moves = (element: Element) =>
+      getComputedStyle(element).animationName !== 'none';
+    expect(find(page, '.ae-screen__panels > *').some(moves)).toBe(true);
+    for (const part of find(page, '.ae-screenalert *, .ae-screenurgent *'))
+      expect(moves(part)).withContext(part.className).toBe(false);
+  });
+
+  it('slides the other lines when a change comes in', async () => {
+    delete document.documentElement.dataset['motion'];
+    const harness = await RouterTestingHarness.create('/ecrans');
+    const page = harness.routeNativeElement!;
+    const button = find(page, 'button').find(({ textContent }) =>
+      textContent!.includes('Ajouter un changement'),
+    )!;
+    const list = button.closest('section')!;
+    const [first, second] = find(list, '.ae-screenchange');
+    await new Promise((done) => setTimeout(done, 50));
+    button.click();
+    harness.detectChanges();
+    await new Promise((done) => setTimeout(done));
+    const added = find(list, '.ae-screenchange')[1];
+    expect(added.textContent).toContain('Nouveau');
+    expect(added.getAnimations().length).withContext('added').toBe(1);
+    expect(second.getAnimations().length).withContext('pushed').toBe(1);
+    expect(first.offsetTop).toBeLessThan(added.offsetTop);
+  });
+
+  it('stops every movement of a screen when it is asked to', async () => {
+    const page = await open('ecrans');
+    for (const part of find(page, '.ae-screen *, .ae-door *'))
+      expect(getComputedStyle(part).animationName)
+        .withContext(part.className)
+        .toBe('none');
+  });
+
+  it('keeps the screen of a door whole, and readable from one metre', async () => {
+    const page = await open('ecrans');
+    for (const door of find(page, '.ae-door')) {
+      const landscape = door.classList.contains('ae-door--landscape');
+      const [width, height] = landscape ? [1280, 800] : [800, 1280];
+      door.style.cssText = `width: ${width}px; height: ${height}px`;
+      for (const part of [
+        door,
+        ...door.querySelectorAll<HTMLElement>(
+          'h1, .ae-door__clock, .ae-door__now, .ae-door__next, .ae-door__rest',
+        ),
+      ]) {
+        const name = `${part.className}: ${part.textContent?.slice(0, 60)}`;
+        expect(part.scrollHeight)
+          .withContext(name)
+          .toBeLessThanOrEqual(part.clientHeight + 1);
+        expect(part.scrollWidth)
+          .withContext(name)
+          .toBeLessThanOrEqual(part.clientWidth + 1);
+      }
+      for (const text of door.querySelectorAll('span, strong, p, h1, h2'))
+        expect(parseFloat(getComputedStyle(text).fontSize))
+          .withContext(text.textContent!)
+          .toBeGreaterThanOrEqual(25.9);
+    }
+  });
+
+  it('shows a poster whole, in its own proportions', async () => {
+    const harness = await RouterTestingHarness.create('/ecrans');
+    const pictures = find(
+      harness.routeNativeElement!,
+      '.ae-screenposter > img',
+    ) as HTMLImageElement[];
+    await Promise.all(pictures.map((picture) => picture.decode()));
+    await new Promise((done) => setTimeout(done));
+    harness.detectChanges();
+    for (const picture of pictures) {
+      const { width, height } = picture.getBoundingClientRect();
+      expect(width / height).toBeCloseTo(
+        picture.naturalWidth / picture.naturalHeight,
+        1,
+      );
     }
   });
 

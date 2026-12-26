@@ -10,6 +10,9 @@ import { AeIcon } from '../core/icon';
 import { IconName } from '../core/icon-name';
 import { COURSE_CHANGES, CourseChange } from '../patterns/course-change';
 import { subjectClass } from '../patterns/subject';
+import { flowChanges } from './flow';
+
+const SHORT_TEXT = 140;
 
 const TAG_ICONS: Record<CourseChange, IconName> = {
   cancelled: 'prohibit',
@@ -48,14 +51,22 @@ export class AeChangeTag {
   template: `
     <strong class="ae-screenchange__time">{{ time() }}</strong>
     <strong class="ae-screenchange__class">{{ classroom() }}</strong>
-    <span class="ae-screenchange__subject">{{ subject() }}</span>
+    <span class="ae-screenchange__subject">
+      <span>{{ subject() }}</span>
+      @if (fresh()) {
+        &ngsp;<strong class="ae-screenchange__fresh">Nouveau</strong>
+      }
+    </span>
     <strong class="ae-screenchange__room">{{ room() }}</strong>
-    <ae-change-tag [change]="change()" [text]="text()" />
+    @for (tag of tags(); track tag.key) {
+      <ae-change-tag [change]="tag.change" [text]="tag.text" />
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ae-screenchange',
     '[class.is-cancelled]': "change() === 'cancelled'",
+    '[class.is-fresh]': 'fresh()',
   },
 })
 export class AeChangeRow {
@@ -65,8 +76,17 @@ export class AeChangeRow {
   readonly change = input.required<CourseChange>();
   /** Where the lesson takes place now. Without one when it is cancelled */
   readonly room = input<string>();
+  /** Has just arrived: for ten minutes, for example */
+  readonly fresh = input(false, { transform: booleanAttribute });
   /** More than the word alone, for example "Déplacé à 16 h" */
   readonly text = input<string>();
+
+  /** Always one. A list, so that another change is a new tag, which comes in */
+  protected readonly tags = computed(() => {
+    const change = this.change();
+    const text = this.text();
+    return [{ key: `${change} ${text}`, change, text }];
+  });
 }
 
 export interface BoardLesson {
@@ -108,8 +128,8 @@ export interface BoardRoom {
         @for (line of shown(); track line.room) {
           <tr>
             <th scope="row">{{ line.room }}</th>
-            @for (cell of line.cells; track $index) {
-              @if (cell; as lesson) {
+            @for (cell of line.cells; track cell.key) {
+              @if (cell.lesson; as lesson) {
                 <td
                   [class]="lesson.color"
                   [class.is-cancelled]="lesson.cancelled"
@@ -145,18 +165,23 @@ export class AeRoomBoard {
   readonly hours = input.required<string[]>();
   readonly rooms = input.required<BoardRoom[]>();
 
+  /** Another lesson at the same hour is a new cell, which comes in */
   protected readonly shown = computed(() =>
     this.rooms().map(({ room, lessons }) => ({
       room,
-      cells: lessons.map(
-        (lesson) =>
-          lesson && {
-            ...lesson,
-            color: subjectClass(lesson.code ?? lesson.subject, lesson.color),
-          },
-      ),
+      cells: lessons.map((lesson, hour) => ({
+        key: `${hour} ${JSON.stringify(lesson)}`,
+        lesson: lesson && {
+          ...lesson,
+          color: subjectClass(lesson.code ?? lesson.subject, lesson.color),
+        },
+      })),
     })),
   );
+
+  constructor() {
+    flowChanges();
+  }
 }
 
 export interface FreeRoomGroup {
@@ -246,4 +271,27 @@ export class AeDisplayMessage {
   readonly heading = input.required<string>();
   readonly text = input.required<string>();
   readonly quiet = input(false, { transform: booleanAttribute });
+}
+
+/**
+ * Message alone on a page, that comes after the other pages of the screen.
+ */
+@Component({
+  selector: 'ae-message-page',
+  imports: [AeIcon],
+  template: `
+    <ae-icon weight="fill" name="megaphone" />
+    <div class="ae-screennotice__text">
+      <h2>{{ heading() }}</h2>
+      <p [class.is-long]="long()">{{ text() }}</p>
+    </div>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'ae-screenpanel ae-screennotice' },
+})
+export class AeMessagePage {
+  readonly heading = input.required<string>();
+  readonly text = input.required<string>();
+
+  protected readonly long = computed(() => this.text().length > SHORT_TEXT);
 }
