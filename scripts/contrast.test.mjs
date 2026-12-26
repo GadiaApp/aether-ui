@@ -24,6 +24,7 @@ const TEXTS = [
     "surface-hover",
     "accent-subtle",
   ].map((surface) => ["color-accent-content", `color-${surface}`]),
+  ["color-content-muted", "color-accent-subtle"],
   ...["accent", "accent-hover", "accent-pressed"].map((surface) => [
     "color-content-on-accent",
     `color-${surface}`,

@@ -253,3 +253,64 @@ export class AeSegmentedControl<T = string> extends ValueControl<T | null> {
     });
   }
 }
+
+/**
+ * One answer among a few, on full lines that are easy to press. Use the hint to say why an answer
+ * comes first.
+ */
+@Component({
+  selector: 'ae-choice-list',
+  imports: [AeIcon],
+  template: `
+    @for (option of options(); track option.value) {
+      <label
+        class="ae-choicelist__item"
+        [class.is-selected]="option.value === value()"
+        [class.is-disabled]="isDisabled() || option.disabled"
+      >
+        <input
+          #control
+          type="radio"
+          class="ae-sr"
+          [name]="name"
+          [checked]="option.value === value()"
+          [disabled]="isDisabled() || option.disabled"
+          (change)="change(option.value)"
+        />
+        @if (option.icon; as icon) {
+          <ae-icon [name]="icon" />
+        }
+        <span class="ae-choicelist__text">
+          <span class="ae-ui ae-strong">{{ option.label }}</span>
+          @if (option.hint) {
+            &ngsp;<span class="ae-small ae-muted">{{ option.hint }}</span>
+          }
+        </span>
+        @if (option.value === value()) {
+          <ae-icon weight="bold" name="check" />
+        }
+      </label>
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideValueAccessor(() => AeChoiceList)],
+  host: {
+    class: 'ae-choicelist',
+    role: 'radiogroup',
+    '[attr.aria-label]': 'label()',
+  },
+})
+export class AeChoiceList<T = string> extends ValueControl<T | null> {
+  readonly value = model<T | null>(null);
+  readonly options = input.required<ChoiceOption<T>[]>();
+  readonly label = input.required<string>();
+
+  protected readonly name = nextId('ae-choicelist');
+
+  constructor() {
+    super();
+    this.mirror((control, index) => {
+      control.checked = this.options()[index]?.value === this.value();
+    });
+  }
+}

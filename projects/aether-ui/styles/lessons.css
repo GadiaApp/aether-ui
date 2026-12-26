@@ -1,0 +1,280 @@
+/**
+ * Timetable of every day: one lesson, its changes, every class, and replacements.
+ */
+
+.ae-lesson {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--gap-md);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  overflow: hidden;
+  color: var(--color-content);
+  background: var(--subject-surface, var(--color-surface-sunken));
+  text-align: left;
+  text-decoration: none;
+  border-radius: var(--course-radius);
+}
+.ae-lesson::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--course-spine-width);
+  background: var(--subject, var(--color-border-strong));
+}
+.ae-lesson__time {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-small-size);
+  color: var(--color-content-muted);
+  font-feature-settings: var(--numeric-tabular);
+  white-space: nowrap;
+}
+.ae-lesson__time strong,
+.ae-lesson__room {
+  font-family: var(--font-display);
+  font-size: var(--text-subheading-size);
+  line-height: var(--text-subheading-line);
+  font-weight: var(--weight-bold);
+  color: var(--color-content);
+}
+.ae-lesson__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ae-lesson__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--gap-sm);
+}
+.ae-lesson__moment,
+.ae-lesson__change {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--text-small-size);
+  font-weight: var(--weight-semibold);
+}
+.ae-lesson__change {
+  min-height: 24px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-content);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--color-border-strong);
+  white-space: nowrap;
+}
+.ae-lesson.is-now::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: var(--stroke-medium) solid var(--color-accent);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ae-lesson.is-past {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--color-border);
+}
+.ae-lesson.is-past .ae-lesson__time strong,
+.ae-lesson.is-past .ae-lesson__room {
+  color: var(--color-content-muted);
+}
+.ae-lesson.is-cancelled {
+  background: var(--color-surface-sunken);
+}
+.ae-lesson.is-cancelled .ae-lesson__time strong,
+.ae-lesson.is-cancelled .ae-lesson__room {
+  color: var(--color-content-muted);
+  text-decoration: line-through;
+}
+
+.ae-daynav {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2xs);
+}
+.ae-daynav__day {
+  font-family: var(--font-display);
+  font-size: var(--text-subheading-size);
+  font-weight: var(--weight-bold);
+}
+.ae-daynav > .ae-btn {
+  margin-left: auto;
+}
+
+.ae-changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-lg);
+}
+.ae-changes__day {
+  padding-bottom: var(--space-1);
+  font-size: var(--text-ui-size);
+  font-weight: var(--weight-semibold);
+  color: var(--color-content-muted);
+}
+.ae-changes__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ae-changes__one {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gap-2xs) var(--gap-md);
+  padding: var(--space-2) 0;
+  border-top: var(--stroke-hairline) solid var(--color-border);
+}
+.ae-changes__time,
+.ae-tofix__time {
+  min-width: 68px;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-feature-settings: var(--numeric-tabular);
+  white-space: nowrap;
+}
+.ae-changes__text {
+  display: flex;
+  flex: 1 1 120px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ae-overview {
+  display: block;
+  max-height: 80dvh;
+  overflow: auto;
+  background: var(--color-surface);
+  border: var(--stroke-hairline) solid var(--color-border);
+  border-radius: var(--card-radius);
+}
+.ae-overview__table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.ae-overview__table th {
+  position: sticky;
+  z-index: 3;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-sunken);
+  font-size: var(--text-small-size);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  white-space: nowrap;
+}
+.ae-overview__table thead th {
+  top: 0;
+  border-bottom: var(--stroke-hairline) solid var(--color-border);
+}
+.ae-overview__table tbody th {
+  left: 0;
+  border-right: var(--stroke-hairline) solid var(--color-border);
+}
+.ae-overview__table thead th:first-child {
+  left: 0;
+  z-index: 4;
+}
+.ae-overview__table tbody th > span {
+  display: block;
+  font-weight: var(--weight-regular);
+}
+.ae-overview__table td {
+  min-width: 132px;
+  max-width: 220px;
+  padding: 3px;
+  vertical-align: top;
+  border-bottom: var(--stroke-hairline) solid var(--color-border);
+}
+.ae-overview__table td > .ae-course {
+  width: 100%;
+  min-height: 40px;
+}
+.ae-overview__table td > .ae-course + .ae-course {
+  margin-top: 3px;
+}
+.ae-overview__free {
+  display: grid;
+  min-height: 40px;
+  place-items: center;
+  font-size: var(--text-small-size);
+  color: var(--color-content-subtle);
+}
+
+.ae-printsheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  color: #000;
+  background: #fff;
+}
+.ae-printsheet__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.ae-printsheet .ae-course {
+  --subject: #000;
+  --subject-surface: #fff;
+  color: #000;
+  border: 1px solid #000;
+  border-radius: 0;
+}
+.ae-printsheet .ae-course :is(.ae-course__meta, .ae-course__time) {
+  color: #000;
+}
+.ae-printsheet :is(.ae-course__flag, .ae-course__marks) {
+  color: #000;
+  background: #fff;
+  box-shadow: 0 0 0 1px #000;
+}
+.ae-printsheet .ae-now {
+  display: none;
+}
+.ae-printsheet :is(.ae-timetable, .ae-overview) {
+  max-height: none;
+  overflow: visible;
+  border-radius: 0;
+}
+.ae-printsheet .ae-timetable__day.is-today {
+  color: inherit;
+  background: var(--color-surface-sunken);
+}
+
+.ae-tofix {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-sm) var(--gap-md);
+  padding: var(--space-3) var(--pad-cell-x);
+  border-bottom: var(--stroke-hairline) solid var(--color-border);
+}
+.ae-tofix__main {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ae-notify {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-control);
+}
+.ae-notify__groups {
+  gap: var(--gap-2xs);
+  font-size: var(--text-ui-size);
+}

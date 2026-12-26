@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -12,9 +13,13 @@ import {
 import { AeAvatar } from '../core/avatar';
 import { AeIcon } from '../core/icon';
 import { IconName } from '../core/icon-name';
-import { AeInput, AeInputGroup } from '../forms/input';
-import { nextId } from '../shared/ids';
+import { AeInput } from '../forms/input';
 import { digitOf } from '../shared/keyboard';
+import {
+  AeAttendanceSwitch,
+  AeMinuteStepper,
+  AttendanceStatus,
+} from './attendance-switch';
 
 const KINDS = {
   absence: { label: 'Absence', icon: 'x-circle' },
@@ -22,6 +27,7 @@ const KINDS = {
   late: { label: 'Retard', icon: 'clock-user' },
   excluded: { label: 'Exclusion', icon: 'sign-out' },
   present: { label: 'Présence', icon: 'check' },
+  left: { label: 'Sorti du cours', icon: 'sign-out' },
 } satisfies Record<string, { label: string; icon: IconName }>;
 
 export type AttendanceKind = keyof typeof KINDS;
@@ -53,25 +59,37 @@ export class AeAttendanceChip {
   protected readonly shown = computed(() => KINDS[this.kind()]);
 }
 
-export type AttendanceStatus =
-  | 'present'
-  | 'absent'
-  | 'late'
-  | 'excluded'
-  | 'exempt';
+const FILE_STATES = {
+  'to-justify': { label: 'À justifier', icon: 'clock', look: 'absence' },
+  sent: { label: 'Envoyée', icon: 'paper-plane-tilt', look: 'neutral' },
+  justified: { label: 'Justifiée', icon: 'check', look: 'neutral' },
+  accepted: { label: 'Acceptée', icon: 'check', look: 'present' },
+  refused: { label: 'Refusée', icon: 'x', look: 'absence' },
+  incomplete: { label: 'Complément demandé', icon: 'clock', look: 'late' },
+  announced: { label: 'Absence annoncée', icon: 'check', look: 'neutral' },
+} satisfies Record<string, { label: string; icon: IconName; look: string }>;
 
-const STATUSES: {
-  value: AttendanceStatus;
-  label: string;
-  icon: IconName;
-  key: string;
-}[] = [
-  { value: 'present', label: 'Présent', icon: 'check', key: 'p' },
-  { value: 'absent', label: 'Absent', icon: 'x', key: 'a' },
-  { value: 'late', label: 'Retard', icon: 'clock', key: 'r' },
-  { value: 'excluded', label: 'Exclu', icon: 'sign-out', key: 'e' },
-  { value: 'exempt', label: 'Dispensé', icon: 'file-text', key: 'd' },
-];
+export type AbsenceFileState = keyof typeof FILE_STATES;
+
+/**
+ * Where the explanation of an absence stands, between the family and the school. What happened
+ * during the roll call is an ae-attendance-chip.
+ */
+@Component({
+  selector: 'ae-absence-file-chip',
+  imports: [AeIcon],
+  template: `
+    <ae-icon size="sm" [name]="shown().icon" />
+    {{ shown().label }}
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class]': "'ae-attend ae-attend--' + shown().look" },
+})
+export class AeAbsenceFileChip {
+  readonly state = input.required<AbsenceFileState>();
+
+  protected readonly shown = computed(() => FILE_STATES[this.state()]);
+}
 
 const REASONS = [
   'Non justifié',
@@ -81,61 +99,38 @@ const REASONS = [
 ];
 
 /**
- * One pupil of the roll call. Keys P, A, R, E and D choose the status, and a digit goes to
- * the minutes of a late arrival. "Dispensé" only appears for a pupil who is exempt.
+ * One pupil of the roll call. Keys P, A and R choose the status, and a digit goes to the minutes of
+ * a late arrival. A teacher never sees why a pupil is absent: the reason needs "showReason".
  */
 @Component({
   selector: 'ae-roll-call-row',
-  imports: [AeAvatar, AeIcon, AeInput, AeInputGroup],
+  imports: [AeAttendanceSwitch, AeAvatar, AeInput, AeMinuteStepper],
   template: `
-    <ae-avatar decorative square size="sm" [name]="student()" [src]="photo()" />
+    @if (!compact()) {
+      <ae-avatar
+        decorative
+        square
+        size="sm"
+        [name]="student()"
+        [src]="photo()"
+      />
+    }
     <div class="ae-rollcall__who">
       <div class="ae-rollcall__name">{{ student() }}</div>
       @if (detail()) {
         <div class="ae-rollcall__sub">{{ detail() }}</div>
       }
     </div>
-    <div
-      class="ae-rollcall__status"
-      role="radiogroup"
-      [attr.aria-label]="'Présence de ' + student()"
-    >
-      @for (option of statuses(); track option.value) {
-        <label
-          class="ae-rollcall__opt"
-          [class.is-selected]="option.value === status()"
-          [attr.data-status]="option.value"
-        >
-          <input
-            type="radio"
-            class="ae-sr"
-            [name]="name"
-            [checked]="option.value === status()"
-            [attr.aria-keyshortcuts]="option.key"
-            (change)="status.set(option.value)"
-          />
-          <ae-icon size="sm" [name]="option.icon" />
-          <span>{{ option.label }}</span>
-        </label>
-      }
-    </div>
+    <ae-attendance-switch
+      [student]="student()"
+      [size]="compact() ? 'touch' : 'compact'"
+      [excludable]="excludable() && !compact()"
+      [(value)]="status"
+    />
     <div class="ae-rollcall__more">
       @if (status() === 'late') {
-        <ae-input-group class="ae-rollcall__minutes">
-          <input
-            #late
-            aeInput
-            type="number"
-            min="1"
-            max="600"
-            inputmode="numeric"
-            [value]="minutes() ?? ''"
-            [attr.aria-label]="'Retard de ' + student() + ', en minutes'"
-            (input)="minutes.set(late.value ? late.valueAsNumber : null)"
-          />
-          <span class="ae-rollcall__unit" aria-hidden="true">min</span>
-        </ae-input-group>
-      } @else if (status() !== 'present') {
+        <ae-minute-stepper [student]="student()" [(minutes)]="minutes" />
+      } @else if (showReason() && status() !== 'present') {
         <select
           #motive
           aeInput
@@ -153,36 +148,32 @@ const REASONS = [
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-rollcall', '(keydown)': 'type($event)' },
+  host: {
+    class: 'ae-rollcall',
+    '[class.ae-rollcall--compact]': 'compact()',
+    '(keydown)': 'type($event)',
+  },
 })
 export class AeRollCallRow {
   readonly student = input.required<string>();
   readonly photo = input<string>();
   readonly detail = input<string>();
+  /** For a phone: no picture, and the icon of each status above its word */
+  readonly compact = input(false, { transform: booleanAttribute });
+  /** Offers "Exclu", except on a phone */
+  readonly excludable = input(true, { transform: booleanAttribute });
+  /** Only for the school life office */
+  readonly showReason = input(false, { transform: booleanAttribute });
   readonly reasons = input(REASONS);
   readonly status = model<AttendanceStatus>('present');
   readonly minutes = model<number | null>(null);
   readonly reason = model<string>();
 
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
-  protected readonly name = nextId('ae-rollcall');
-  protected readonly statuses = computed(() =>
-    STATUSES.filter(
-      ({ value }) => value !== 'exempt' || this.status() === 'exempt',
-    ),
-  );
 
   protected type(event: KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    const { type } = event.target as HTMLInputElement;
-    if (type !== 'radio') return;
-    const key = event.key.toLowerCase();
-    const chosen = STATUSES.find((status) => status.key === key);
-    if (chosen) {
-      event.preventDefault();
-      this.status.set(chosen.value);
-      return;
-    }
+    if ((event.target as HTMLInputElement).type !== 'radio') return;
     const digit = digitOf(event);
     if (digit === undefined || this.status() !== 'late') return;
     event.preventDefault();
@@ -194,19 +185,22 @@ export class AeRollCallRow {
 }
 
 /**
- * Roll call of a class. On a computer, the up and down arrows go from one pupil to the other.
+ * Roll call of a class. On a computer, the up and down arrows go from one pupil to the other. With
+ * "twoColumns", a whole class is seen without scrolling when the screen is wide enough.
  */
 @Directive({
   selector: 'ae-roll-call',
   host: {
     class: 'ae-rollcalls',
     role: 'group',
+    '[class.ae-rollcalls--two]': 'twoColumns()',
     '[attr.aria-label]': 'label()',
     '(keydown)': 'move($event)',
   },
 })
 export class AeRollCall {
   readonly label = input.required<string>();
+  readonly twoColumns = input(false, { transform: booleanAttribute });
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
 
   protected move(event: KeyboardEvent) {
@@ -222,6 +216,26 @@ export class AeRollCall {
       ?.querySelector<HTMLElement>('input[type="radio"]:checked')
       ?.focus();
   }
+}
+
+/**
+ * Pupils of a roll call that go together, such as those to check first.
+ */
+@Component({
+  selector: 'ae-roll-call-group',
+  template: `
+    <div class="ae-rollgroup__title" aria-hidden="true">{{ heading() }}</div>
+    <div class="ae-rollgroup__rows"><ng-content /></div>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'ae-rollgroup',
+    role: 'group',
+    '[attr.aria-label]': 'heading()',
+  },
+})
+export class AeRollCallGroup {
+  readonly heading = input.required<string>();
 }
 
 /**
