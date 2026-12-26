@@ -269,9 +269,9 @@
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  gap: calc(12 * var(--display-unit));
-  padding: calc(6 * var(--display-unit)) calc(18 * var(--display-unit));
-  font-weight: var(--weight-extrabold);
+  gap: calc(10 * var(--display-unit));
+  padding: calc(6 * var(--display-unit)) calc(16 * var(--display-unit));
+  font-weight: var(--weight-bold);
   white-space: nowrap;
   border-radius: calc(14 * var(--display-unit));
 }
@@ -297,10 +297,10 @@
   grid-template-columns:
     calc(150 * var(--display-unit)) calc(124 * var(--display-unit))
     minmax(0, 1fr) calc(116 * var(--display-unit)) calc(
-      388 * var(--display-unit)
+      408 * var(--display-unit)
     );
   align-items: center;
-  gap: calc(24 * var(--display-unit));
+  gap: calc(20 * var(--display-unit));
   max-height: calc(116 * var(--display-unit));
   padding: 0 calc(36 * var(--display-unit));
   font-size: calc(40 * var(--display-unit));
@@ -553,6 +553,9 @@
   letter-spacing: var(--tracking-tight);
   line-height: 1.2;
   text-wrap: balance;
+}
+.ae-screen[data-layout="three"] .ae-screenmessage {
+  padding-block: calc(16 * var(--display-unit));
 }
 .ae-screenmessage.is-quiet > p {
   color: var(--color-content-muted);
