@@ -17,6 +17,7 @@
 @import "./patterns.css" layer(components);
 @import "./attendance.css" layer(components);
 @import "./lessons.css" layer(components);
+@import "./displays.css" layer(components);
 @import "./states.css" layer(components);
 @import "./overlays.css" layer(components);
 @import "./print.css";

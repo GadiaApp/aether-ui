@@ -70,6 +70,42 @@ describe('layout', () => {
       expect(option.offsetHeight).toBeGreaterThanOrEqual(44);
   });
 
+  it('draws the frame of the current lesson above the bar of its subject', async () => {
+    const [lesson] = find(await open('journee'), '.ae-lesson.is-now');
+    const layer = (part: string) =>
+      Number(getComputedStyle(lesson, part).zIndex) || 0;
+    expect(getComputedStyle(lesson, '::after').borderLeftStyle).toBe('solid');
+    expect(layer('::after')).toBeGreaterThan(layer('::before'));
+  });
+
+  it('keeps the screens of a hall readable from far away, and whole', async () => {
+    const page = await open('ecrans');
+    for (const screen of find(page, '.ae-screen')) {
+      const portrait = screen.classList.contains('ae-screen--portrait');
+      const [width, height] = portrait ? [1080, 1920] : [1920, 1080];
+      screen.style.cssText = `width: ${width}px; height: ${height}px`;
+      for (const part of [
+        screen,
+        ...find(screen, '.ae-screen > *'),
+        ...screen.querySelectorAll<HTMLElement>(
+          '.ae-screenpanel, .ae-screenpanel__body',
+        ),
+      ]) {
+        const name = `${part.className}: ${part.textContent?.slice(0, 60)}`;
+        expect(part.scrollHeight)
+          .withContext(name)
+          .toBeLessThanOrEqual(part.clientHeight + 1);
+        expect(part.scrollWidth)
+          .withContext(name)
+          .toBeLessThanOrEqual(part.clientWidth + 1);
+      }
+      for (const text of screen.querySelectorAll('span, p, h2, h3'))
+        expect(parseFloat(getComputedStyle(text).fontSize))
+          .withContext(text.textContent!)
+          .toBeGreaterThanOrEqual(35.9);
+    }
+  });
+
   it('writes the hour next to the name of the course, not on it', async () => {
     const page = await open('ecole');
     const [now] = find(page, '.ae-now');

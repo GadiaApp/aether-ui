@@ -148,9 +148,16 @@
   color: var(--on-course-exam);
 }
 
-.ae-course.is-conflict {
-  outline: var(--stroke-medium) solid var(--color-danger-content);
-  outline-offset: -2px;
+.ae-course.is-conflict::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: auto;
+  background: none;
+  border: var(--stroke-medium) solid var(--color-danger-content);
+  border-radius: inherit;
+  pointer-events: none;
 }
 .ae-course__marks {
   position: absolute;

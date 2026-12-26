@@ -3,7 +3,7 @@
 The design system of [Gadia](https://github.com/GadiaApp), as Angular components.
 
 - `projects/aether-ui`: the library, `@gadia/aether-ui`. See its [README](projects/aether-ui/README.md) to use it.
-- `projects/showcase`: every component on seven pages, in both themes and both densities.
+- `projects/showcase`: every component on eight pages, in both themes and both densities.
 - `design-system`: the values of the design system, the corrections made to them and why, and the list of icons.
 
 ## Work on it

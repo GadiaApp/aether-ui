@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { BasicsPage } from './basics';
 import { DataPage } from './data';
+import { DisplaysPage } from './displays';
 import { FormsPage } from './forms';
 import { MessagesPage } from './messages';
 import { NavigationPage } from './navigation';
@@ -16,5 +17,6 @@ export const routes: Routes = [
   { path: 'donnees', title: 'Données', component: DataPage },
   { path: 'ecole', title: 'École', component: SchoolPage },
   { path: 'journee', title: 'Journée', component: SchoolDayPage },
+  { path: 'ecrans', title: 'Écrans', component: DisplaysPage },
   { path: '**', redirectTo: 'bases' },
 ];
