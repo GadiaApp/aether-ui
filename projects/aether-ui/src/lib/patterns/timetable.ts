@@ -9,16 +9,34 @@ import {
 import { AeIcon } from '../core/icon';
 import { IconName } from '../core/icon-name';
 import { formatHour } from '../shared/french';
+import { COURSE_CHANGES } from './course-change';
+import { PLACE_STATES } from './place-state';
 import { subjectClass } from './subject';
 
-const CHANGES = {
-  cancelled: { label: 'Annulé', icon: 'prohibit' },
-  moved: { label: 'Déplacé', icon: 'arrows-left-right' },
-  substitute: { label: 'Remplacé', icon: 'user-switch' },
+const VARIANTS = {
+  ...COURSE_CHANGES,
   exam: { label: 'Évaluation', icon: 'target' },
 } satisfies Record<string, { label: string; icon: IconName }>;
 
-export type CourseVariant = 'normal' | keyof typeof CHANGES;
+export type CourseVariant = 'normal' | keyof typeof VARIANTS;
+
+const MARKS = {
+  locked: { label: 'Verrouillé', icon: 'lock-simple', written: false },
+  linked: { label: 'En barrette', icon: 'stack', written: false },
+  moving: { label: 'Change de place', icon: 'swap', written: false },
+  added: { label: 'Nouvelle', icon: 'plus', written: false },
+  conflict: { label: 'Conflit', icon: 'warning-circle', written: true },
+  colleague: {
+    label: 'Déplacé par un collègue',
+    icon: 'user-switch',
+    written: true,
+  },
+} satisfies Record<string, { label: string; icon: IconName; written: boolean }>;
+
+/**
+ * What to know about a course while the timetable is being built.
+ */
+export type CourseMark = keyof typeof MARKS;
 export type CourseSize = 'full' | 'compact' | 'tiny';
 
 /**
@@ -34,7 +52,7 @@ export type CourseSize = 'full' | 'compact' | 'tiny';
         <span [class.ae-sr]="size() !== 'full'">{{ flag.label }}</span>
       </span>
     }
-    <span class="ae-course__subject">
+    <span class="ae-course__subject" [attr.title]="subject()">
       {{ size() === 'tiny' ? (code() ?? subject()) : subject() }}
     </span>
     @if (size() !== 'tiny' && (room() || teacher())) {
@@ -52,6 +70,21 @@ export type CourseSize = 'full' | 'compact' | 'tiny';
         {{ start() }} – {{ end() }}
       </span>
     }
+    @for (mark of shownMarks(); track mark.label) {
+      <span
+        class="ae-course__mark"
+        [class.ae-course__mark--written]="mark.written"
+        [attr.title]="mark.label"
+      >
+        <ae-icon size="sm" weight="fill" [name]="mark.icon" />
+        &ngsp;<span [class.ae-sr]="!mark.written">{{ mark.label }}</span>
+      </span>
+    }
+    @if (week()) {
+      <span class="ae-course__week"
+        ><span class="ae-sr">Semaine </span>{{ week() }}</span
+      >
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class]': 'classes()' },
@@ -67,14 +100,22 @@ export class AeCourse {
   readonly end = input<string>();
   readonly size = input<CourseSize>('full');
   readonly variant = input<CourseVariant>('normal');
+  readonly marks = input<CourseMark[]>([]);
+  /** When the course only takes place one week out of two */
+  readonly week = input<'A' | 'B'>();
 
+  protected readonly shownMarks = computed(() =>
+    this.marks().map((mark) => MARKS[mark]),
+  );
   protected readonly change = computed(() => {
     const variant = this.variant();
-    return variant === 'normal' ? null : CHANGES[variant];
+    return variant === 'normal' ? null : VARIANTS[variant];
   });
   protected readonly classes = computed(() => {
     const color = subjectClass(this.code() ?? this.subject(), this.color());
-    return `ae-course ae-course--${this.size()} ae-course--${this.variant()} ${color}`;
+    const marks = this.marks().map((mark) => ` is-${mark}`);
+    if (this.week()) marks.push(' has-week');
+    return `ae-course ae-course--${this.size()} ae-course--${this.variant()} ${color}${marks.join('')}`;
   });
 }
 
@@ -92,16 +133,23 @@ export interface TimetableCourse {
   room?: string;
   teacher?: string;
   variant?: CourseVariant;
+  marks?: CourseMark[];
+  /** When the course only takes place one week out of two */
+  week?: 'A' | 'B';
 }
 
 /**
- * Where a course being placed could go or, with a conflict, why it cannot.
+ * Where a course being placed could go. With "discouraged", it can but should not. With a conflict,
+ * it cannot. Both say why.
  */
 export interface TimetablePlace {
   day: number;
   from: number;
   to: number;
   conflict?: string;
+  discouraged?: string;
+  /** Free room for this place */
+  room?: string;
 }
 
 export interface TimetableBreak {
@@ -119,10 +167,21 @@ interface PlacedCourse {
   course: TimetableCourse;
   lane: number;
   lanes: number;
+  /** Two courses that take turns, week A then week B, share one place: A above, B below */
+  half?: 'top' | 'bottom';
 }
 
-const byHour = (first: { from: number; to: number }, second: typeof first) =>
+const byHour = (first: TimetableCourse, second: TimetableCourse) =>
   first.from - second.from || second.to - first.to;
+
+const takeTurns = (first: TimetableCourse, second: TimetableCourse) =>
+  first.week === 'A' &&
+  second.week === 'B' &&
+  first.from === second.from &&
+  first.to === second.to;
+
+const byWeek = (first: TimetableCourse, second: TimetableCourse) =>
+  (first.week ?? '').localeCompare(second.week ?? '');
 
 /**
  * Shares the width between the courses that overlap: each takes the first free lane, and all
@@ -138,7 +197,15 @@ export function placeCourses(courses: TimetableCourse[]): PlacedCourse[] {
     group = [];
     ends = [];
   };
-  for (const course of [...courses].sort(byHour)) {
+  for (const course of [...courses].sort(
+    (first, second) => byHour(first, second) || byWeek(first, second),
+  )) {
+    const other = group.find((item) => takeTurns(item.course, course));
+    if (other) {
+      other.half = 'top';
+      group.push({ course, lane: other.lane, lanes: 1, half: 'bottom' });
+      continue;
+    }
     if (ends.every((end) => end <= course.from)) closeGroup();
     const free = ends.findIndex((end) => end <= course.from);
     const lane = free === -1 ? ends.length : free;
@@ -205,8 +272,8 @@ const COMPACT_HEIGHT = 34;
         @for (item of day.courses; track $index) {
           <div
             class="ae-timetable__slot"
-            [style.top.px]="topOf(item.course.from)"
-            [style.height.px]="heightOf(item.course)"
+            [style.top.px]="placeTop(item)"
+            [style.height.px]="placeHeight(item)"
             [style.left.%]="(100 * item.lane) / item.lanes"
             [style.width.%]="100 / item.lanes"
           >
@@ -220,6 +287,8 @@ const COMPACT_HEIGHT = 34;
               [room]="item.course.room"
               [teacher]="item.course.teacher"
               [variant]="item.course.variant ?? 'normal'"
+              [marks]="item.course.marks ?? []"
+              [week]="item.course.week"
               [start]="write(item.course.from)"
               [end]="write(item.course.to)"
               [size]="sizeOf(item)"
@@ -235,28 +304,38 @@ const COMPACT_HEIGHT = 34;
           >
             @if (place.conflict) {
               <p class="ae-timetable__conflict">
-                <ae-icon size="sm" name="prohibit" />
-                <span>
-                  <span class="ae-sr"
-                    >Impossible, {{ write(place.from) }}&nbsp;:</span
-                  >
-                  {{ place.conflict }}
-                </span>
+                <strong>
+                  <ae-icon size="sm" weight="bold" name="prohibit" />{{
+                    states.impossible.label
+                  }}<span class="ae-sr">, {{ write(place.from) }}</span>
+                </strong>
+                &ngsp;<span>{{ place.conflict }}</span>
               </p>
             } @else {
               <button
                 type="button"
                 class="ae-timetable__place"
+                [class.is-discouraged]="place.discouraged"
                 (click)="placed.emit(place)"
                 (dragover)="$event.preventDefault()"
                 (drop)="$event.preventDefault(); placed.emit(place)"
               >
-                <ae-icon size="sm" weight="bold" name="check" />
-                <span
-                  >Place possible<span class="ae-sr"
+                <strong>
+                  <ae-icon
+                    size="sm"
+                    weight="fill"
+                    [name]="place.discouraged ? 'warning' : 'check-circle'"
+                  />{{
+                    place.discouraged
+                      ? states.discouraged.label
+                      : states.free.label
+                  }}<span class="ae-sr"
                     >, {{ day.name }}, {{ write(place.from) }}</span
-                  ></span
-                >
+                  >
+                </strong>
+                @if (place.discouraged ?? place.room; as detail) {
+                  &ngsp;<span>{{ detail }}</span>
+                }
               </button>
             }
           </div>
@@ -319,6 +398,7 @@ export class AeTimetable {
   readonly placed = output<TimetablePlace>();
 
   protected readonly write = formatHour;
+  protected readonly states = PLACE_STATES;
   protected readonly height = computed(
     () => (this.endHour() - this.startHour()) * this.hourHeight(),
   );
@@ -352,8 +432,18 @@ export class AeTimetable {
     return (to - from) * this.hourHeight();
   }
 
-  protected sizeOf({ course, lanes }: PlacedCourse): CourseSize {
-    const height = this.heightOf(course);
+  protected placeHeight({ course, half }: PlacedCourse) {
+    return this.heightOf(course) / (half ? 2 : 1);
+  }
+
+  protected placeTop(item: PlacedCourse) {
+    const below = item.half === 'bottom' ? this.placeHeight(item) : 0;
+    return this.topOf(item.course.from) + below;
+  }
+
+  protected sizeOf(item: PlacedCourse): CourseSize {
+    const { lanes } = item;
+    const height = this.placeHeight(item);
     if (height < COMPACT_HEIGHT || lanes > 2) return 'tiny';
     return height < FULL_HEIGHT || lanes > 1 ? 'compact' : 'full';
   }
@@ -437,6 +527,8 @@ export class AeCourseToPlace {
               [room]="course.room"
               [teacher]="course.teacher"
               [variant]="course.variant ?? 'normal'"
+              [marks]="course.marks ?? []"
+              [week]="course.week"
               (click)="chosen.emit(course)"
             ></button>
           } @else {

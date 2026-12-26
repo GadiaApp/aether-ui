@@ -57,6 +57,76 @@ describe('layout', () => {
       expect(button.offsetHeight).toBeGreaterThanOrEqual(44);
   });
 
+  it('gives a finger enough room in the roll call of a phone', async () => {
+    const page = await open('journee');
+    for (const option of find(
+      page,
+      '.ae-rollcall--compact .ae-rollcall__opt, .ae-choicelist__item',
+    ))
+      expect(option.offsetHeight).toBeGreaterThanOrEqual(44);
+    for (const name of find(page, '.ae-rollcall--compact .ae-rollcall__name'))
+      expect(name.offsetWidth)
+        .withContext(name.textContent)
+        .toBeGreaterThan(100);
+  });
+
+  it('keeps the names of the pupils readable on two columns', async () => {
+    const page = await open('journee');
+    const [call] = find(page, '.ae-rollcalls--two');
+    call.style.width = '1104px';
+    for (const name of find(call, '.ae-rollcall__name'))
+      expect(name.offsetWidth)
+        .withContext(name.textContent)
+        .toBeGreaterThan(80);
+    const [first, last] = [
+      ...call.querySelectorAll<HTMLElement>('.ae-rollcall'),
+    ].filter((_, index, rows) => index === 0 || index === rows.length - 1);
+    expect(last.offsetLeft).toBeGreaterThan(first.offsetLeft);
+  });
+
+  it('draws the frame of the current lesson above everything in it', async () => {
+    const page = await open('journee');
+    const [card] = find(page, '.ae-lesson__card.is-now');
+    const [strip] = find(card, '.ae-lesson__strip');
+    const layer = (element: Element, part?: string) =>
+      Number(getComputedStyle(element, part).zIndex) || 0;
+    const frame = layer(card, '::after');
+    expect(getComputedStyle(card, '::after').borderLeftStyle).toBe('solid');
+    expect(frame).toBeGreaterThan(layer(card, '::before'));
+    expect(frame).toBeGreaterThan(layer(strip));
+    expect(layer(strip)).toBeGreaterThan(layer(card, '::before'));
+  });
+
+  it('keeps the screens of a hall readable from far away, and whole', async () => {
+    const page = await open('ecrans');
+    for (const screen of find(page, '.ae-screen')) {
+      const portrait = screen.classList.contains('ae-screen--portrait');
+      const [width, height] = portrait ? [1080, 1920] : [1920, 1080];
+      screen.style.cssText = `width: ${width}px; height: ${height}px`;
+      for (const part of [
+        screen,
+        screen.firstElementChild as HTMLElement,
+        ...screen.querySelectorAll<HTMLElement>(
+          '.ae-screenhead, .ae-screenpanel, .ae-screenpanel__body, .ae-screenchange',
+        ),
+      ]) {
+        const name = `${part.className}: ${part.textContent?.slice(0, 60)}`;
+        expect(part.scrollHeight)
+          .withContext(name)
+          .toBeLessThanOrEqual(part.clientHeight + 1);
+        expect(part.scrollWidth)
+          .withContext(name)
+          .toBeLessThanOrEqual(part.clientWidth + 1);
+      }
+      for (const text of screen.querySelectorAll(
+        'span, strong, p, th, td, h1, h2, h3',
+      ))
+        expect(parseFloat(getComputedStyle(text).fontSize))
+          .withContext(text.textContent!)
+          .toBeGreaterThanOrEqual(35.9);
+    }
+  });
+
   it('writes the hour next to the name of the course, not on it', async () => {
     const page = await open('ecole');
     const [now] = find(page, '.ae-now');

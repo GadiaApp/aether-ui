@@ -224,6 +224,7 @@ import {
         <ae-roll-call label="Appel de la 4e B, 10 h">
           @for (pupil of pupils; track pupil.name) {
             <ae-roll-call-row
+              showReason
               [student]="pupil.name"
               [status]="pupil.status"
               [minutes]="pupil.minutes"
@@ -249,6 +250,7 @@ import {
         <ae-attendance-chip kind="late" duration="8 min" />
         <ae-attendance-chip kind="excluded" />
         <ae-attendance-chip kind="present" />
+        <ae-attendance-chip kind="left" duration="10 h 20" />
       </div>
       <ae-student-card name="Léa Martin" classroom="4e B" [age]="13">
         <ae-badge tone="info">Demi-pensionnaire</ae-badge
@@ -417,6 +419,31 @@ export class SchoolPage {
       code: 'SVT',
       room: 'Labo 1',
       variant: 'moved',
+      marks: ['locked', 'linked'],
+    },
+    {
+      day: 3,
+      from: 10.25,
+      to: 11.25,
+      subject: 'Italien',
+      room: 'A110',
+      week: 'A',
+    },
+    {
+      day: 3,
+      from: 10.25,
+      to: 11.25,
+      subject: 'Chinois',
+      room: 'A112',
+      week: 'B',
+    },
+    {
+      day: 3,
+      from: 11.25,
+      to: 12.25,
+      subject: 'Philosophie',
+      room: 'B204',
+      marks: ['conflict', 'colleague'],
     },
     { day: 3, from: 13, to: 13.4, subject: 'Vie de classe', code: 'VDC' },
     {

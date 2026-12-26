@@ -182,3 +182,25 @@ export class AePagination {
     shownPages(this.page(), this.pages()),
   );
 }
+
+/**
+ * Part of a page of settings: its title and what it is for on the left, its card on the right.
+ */
+@Component({
+  selector: 'ae-page-section',
+  template: `
+    <div>
+      <h2 class="ae-subheading">{{ heading() }}</h2>
+      @if (detail()) {
+        <p class="ae-muted">{{ detail() }}</p>
+      }
+    </div>
+    <div class="ae-card"><ng-content /></div>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'ae-pagesection' },
+})
+export class AePageSection {
+  readonly heading = input.required<string>();
+  readonly detail = input<string>();
+}

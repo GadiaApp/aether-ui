@@ -263,4 +263,23 @@ describe('feedback', () => {
       jasmine.clock().uninstall();
     }
   });
+
+  it('leaves at least 8 seconds to undo, and waits under the pointer', () => {
+    jasmine.clock().install();
+    try {
+      const undo = { label: 'Annuler', run: () => undefined };
+      host.toaster.show('Absent', { action: undo, duration: 1000 });
+      const left = () => host.toaster.toasts().length;
+      jasmine.clock().tick(7_900);
+      expect(left()).toBe(1);
+      host.toaster.pause();
+      jasmine.clock().tick(20_000);
+      expect(left()).toBe(1);
+      host.toaster.resume();
+      jasmine.clock().tick(8_000);
+      expect(left()).toBe(0);
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
 });

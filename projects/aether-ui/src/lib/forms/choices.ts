@@ -133,6 +133,8 @@ export interface ChoiceOption<T = string> {
   value: T;
   label: string;
   hint?: string;
+  /** Short text on the right, in a list only */
+  aside?: string;
   icon?: IconName;
   disabled?: boolean;
 }
@@ -245,6 +247,73 @@ export class AeSegmentedControl<T = string> extends ValueControl<T | null> {
   readonly label = input.required<string>();
 
   protected readonly name = nextId('ae-segment');
+
+  constructor() {
+    super();
+    this.mirror((control, index) => {
+      control.checked = this.options()[index]?.value === this.value();
+    });
+  }
+}
+
+/**
+ * One answer among a few, on full lines that are easy to press. Use the hint to say why an answer
+ * comes first.
+ */
+@Component({
+  selector: 'ae-choice-list',
+  imports: [AeIcon],
+  template: `
+    @for (option of options(); track option.value) {
+      <label
+        class="ae-choicelist__item"
+        [class.is-selected]="option.value === value()"
+        [class.is-disabled]="isDisabled() || option.disabled"
+      >
+        <input
+          #control
+          type="radio"
+          class="ae-sr"
+          [name]="name"
+          [checked]="option.value === value()"
+          [disabled]="isDisabled() || option.disabled"
+          (change)="change(option.value)"
+        />
+        @if (option.icon; as icon) {
+          <ae-icon [name]="icon" />
+        }
+        <span class="ae-choicelist__text">
+          <span class="ae-body">{{ option.label }}</span>
+          @if (option.hint) {
+            &ngsp;<span class="ae-small ae-muted">{{ option.hint }}</span>
+          }
+        </span>
+        @if (option.aside) {
+          &ngsp;<span class="ae-small ae-num">{{ option.aside }}</span>
+        }
+        @if (option.value === value()) {
+          <ae-icon weight="fill" name="check-circle" />
+        }
+      </label>
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideValueAccessor(() => AeChoiceList)],
+  host: {
+    class: 'ae-choicelist',
+    '[class.ae-choicelist--cards]': 'cards()',
+    role: 'radiogroup',
+    '[attr.aria-label]': 'label()',
+  },
+})
+export class AeChoiceList<T = string> extends ValueControl<T | null> {
+  readonly value = model<T | null>(null);
+  readonly options = input.required<ChoiceOption<T>[]>();
+  readonly label = input.required<string>();
+  /** Separate cards, for people or things to compare */
+  readonly cards = input(false, { transform: booleanAttribute });
+
+  protected readonly name = nextId('ae-choicelist');
 
   constructor() {
     super();
