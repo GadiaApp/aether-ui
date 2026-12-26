@@ -1293,35 +1293,70 @@
   left: 0;
   right: 0;
 }
-.ae-timetable__place {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  color: var(--color-success-content);
-  background: var(--color-success-subtle);
-  font-size: var(--text-caption-size);
-  font-weight: var(--weight-semibold);
-  border: 2px dashed var(--color-success);
-  border-radius: 8px;
-  cursor: pointer;
-}
-.ae-timetable__place:hover {
-  border-style: solid;
-}
+.ae-timetable__place,
 .ae-timetable__conflict {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: 2px;
+  padding: 6px 9px;
   overflow: hidden;
-  color: var(--color-danger-content);
-  background: var(--color-danger-subtle);
   font-size: var(--text-caption-size);
   font-weight: var(--weight-medium);
   line-height: var(--text-caption-line);
-  border: var(--stroke-hairline) solid var(--color-danger-border);
+  text-align: left;
   border-radius: 8px;
+}
+:is(.ae-timetable__place, .ae-timetable__conflict) > strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-small-size);
+  font-weight: var(--weight-bold);
+}
+.ae-timetable__place {
+  color: var(--color-success-content);
+  background: var(--color-success-subtle);
+  border: var(--stroke-medium) solid var(--color-success);
+  cursor: pointer;
+}
+.ae-timetable__place.is-discouraged {
+  padding-right: 16px;
+  color: var(--color-warning-content);
+  background:
+    repeating-linear-gradient(
+        135deg,
+        var(--color-warning) 0 2px,
+        transparent 2px 6px
+      )
+      right / 9px 100% no-repeat,
+    var(--color-warning-subtle);
+  border: var(--stroke-thin) dashed var(--color-warning-content);
+}
+.ae-timetable__place:hover {
+  box-shadow: var(--shadow-menu);
+}
+.ae-timetable__conflict {
+  color: var(--color-content-muted);
+  background:
+    radial-gradient(var(--color-border-strong) 1px, transparent 1.4px) 0 0 / 9px
+      9px,
+    var(--color-surface-sunken);
+  border: var(--stroke-hairline) solid var(--color-border);
+}
+.ae-course:is(.is-moving, .is-added)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: auto;
+  background: none;
+  border: var(--stroke-medium) solid var(--color-content);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ae-course:is(.is-moving, .is-added) .ae-course__subject {
+  padding-right: 20px;
 }
 .ae-timetable__slot:has(> .ae-timetable__held) {
   z-index: 4;

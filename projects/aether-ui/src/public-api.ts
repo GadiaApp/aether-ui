@@ -1,6 +1,7 @@
 /**
  * Everything an application can import from the library.
  */
+export * from './lib/building';
 export * from './lib/core';
 export * from './lib/data';
 export * from './lib/displays';

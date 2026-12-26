@@ -71,7 +71,7 @@ class Host {
   ];
   readonly places: TimetablePlace[] = [
     { day: 0, from: 9, to: 10 },
-    { day: 1, from: 8.5, to: 9.5 },
+    { day: 1, from: 8.5, to: 9.5, discouraged: 'Deuxième heure' },
     { day: 1, from: 10, to: 11, conflict: 'Mme Costa a cours en 1re C' },
   ];
   placed?: TimetablePlace;
@@ -200,8 +200,9 @@ describe('patterns made for a finger', () => {
 
     it('offers each possible place as a button', async () => {
       const [first, second] = fixture.nativeElement.querySelectorAll(PLACE);
-      expect(nameOf(first)).toContain('Place possible, Lundi 8, 9 h');
-      expect(nameOf(second)).toContain('Mardi 9, 8 h 30');
+      expect(nameOf(first)).toContain('Libre, Lundi 8, 9 h');
+      expect(nameOf(second)).toContain('Déconseillé, Mardi 9, 8 h 30');
+      expect(nameOf(second)).toContain('Deuxième heure');
       second.click();
       expect(host.placed).toBe(host.places[1]);
     });

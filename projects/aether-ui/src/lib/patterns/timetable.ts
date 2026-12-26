@@ -10,6 +10,7 @@ import { AeIcon } from '../core/icon';
 import { IconName } from '../core/icon-name';
 import { formatHour } from '../shared/french';
 import { COURSE_CHANGES } from './course-change';
+import { PLACE_STATES } from './place-state';
 import { subjectClass } from './subject';
 
 const VARIANTS = {
@@ -22,6 +23,8 @@ export type CourseVariant = 'normal' | keyof typeof VARIANTS;
 const MARKS = {
   locked: { label: 'Verrouillé', icon: 'lock-simple', written: false },
   linked: { label: 'En barrette', icon: 'stack', written: false },
+  moving: { label: 'Change de place', icon: 'swap', written: false },
+  added: { label: 'Nouvelle', icon: 'plus', written: false },
   conflict: { label: 'Conflit', icon: 'warning-circle', written: true },
   colleague: {
     label: 'Déplacé par un collègue',
@@ -136,13 +139,17 @@ export interface TimetableCourse {
 }
 
 /**
- * Where a course being placed could go or, with a conflict, why it cannot.
+ * Where a course being placed could go. With "discouraged", it can but should not. With a conflict,
+ * it cannot. Both say why.
  */
 export interface TimetablePlace {
   day: number;
   from: number;
   to: number;
   conflict?: string;
+  discouraged?: string;
+  /** Free room for this place */
+  room?: string;
 }
 
 export interface TimetableBreak {
@@ -297,28 +304,38 @@ const COMPACT_HEIGHT = 34;
           >
             @if (place.conflict) {
               <p class="ae-timetable__conflict">
-                <ae-icon size="sm" name="prohibit" />
-                <span>
-                  <span class="ae-sr"
-                    >Impossible, {{ write(place.from) }}&nbsp;:</span
-                  >
-                  {{ place.conflict }}
-                </span>
+                <strong>
+                  <ae-icon size="sm" weight="bold" name="prohibit" />{{
+                    states.impossible.label
+                  }}<span class="ae-sr">, {{ write(place.from) }}</span>
+                </strong>
+                &ngsp;<span>{{ place.conflict }}</span>
               </p>
             } @else {
               <button
                 type="button"
                 class="ae-timetable__place"
+                [class.is-discouraged]="place.discouraged"
                 (click)="placed.emit(place)"
                 (dragover)="$event.preventDefault()"
                 (drop)="$event.preventDefault(); placed.emit(place)"
               >
-                <ae-icon size="sm" weight="bold" name="check" />
-                <span
-                  >Place possible<span class="ae-sr"
+                <strong>
+                  <ae-icon
+                    size="sm"
+                    weight="fill"
+                    [name]="place.discouraged ? 'warning' : 'check-circle'"
+                  />{{
+                    place.discouraged
+                      ? states.discouraged.label
+                      : states.free.label
+                  }}<span class="ae-sr"
                     >, {{ day.name }}, {{ write(place.from) }}</span
-                  ></span
-                >
+                  >
+                </strong>
+                @if (place.discouraged ?? place.room; as detail) {
+                  &ngsp;<span>{{ detail }}</span>
+                }
               </button>
             }
           </div>
@@ -381,6 +398,7 @@ export class AeTimetable {
   readonly placed = output<TimetablePlace>();
 
   protected readonly write = formatHour;
+  protected readonly states = PLACE_STATES;
   protected readonly height = computed(
     () => (this.endHour() - this.startHour()) * this.hourHeight(),
   );

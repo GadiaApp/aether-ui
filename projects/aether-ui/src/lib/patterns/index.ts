@@ -7,6 +7,7 @@ export * from './course-change';
 export * from './follow-up';
 export * from './lessons';
 export * from './overview';
+export * from './place-state';
 export * from './replacement';
 export * from './roll-call-touch';
 export * from './school-life';
