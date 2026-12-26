@@ -112,6 +112,7 @@ export type IconName =
   | 'paperclip'
   | 'password'
   | 'pencil-simple'
+  | 'person-simple-run'
   | 'phone'
   | 'plugs'
   | 'plus'

@@ -344,6 +344,9 @@
 .ph.ph-pencil-simple::before {
   content: "\e3b4";
 }
+.ph.ph-person-simple-run::before {
+  content: "\e730";
+}
 .ph.ph-phone::before {
   content: "\e3b8";
 }
@@ -806,6 +809,9 @@
 .ph-bold.ph-pencil-simple::before {
   content: "\e3b4";
 }
+.ph-bold.ph-person-simple-run::before {
+  content: "\e730";
+}
 .ph-bold.ph-phone::before {
   content: "\e3b8";
 }
@@ -1267,6 +1273,9 @@
 }
 .ph-fill.ph-pencil-simple::before {
   content: "\e3b4";
+}
+.ph-fill.ph-person-simple-run::before {
+  content: "\e730";
 }
 .ph-fill.ph-phone::before {
   content: "\e3b8";
@@ -2273,6 +2282,14 @@
 }
 .ph-duotone.ph-pencil-simple::after {
   content: "\e3b5";
+  margin-left: -1em;
+}
+.ph-duotone.ph-person-simple-run::before {
+  content: "\e730";
+  opacity: 0.2;
+}
+.ph-duotone.ph-person-simple-run::after {
+  content: "\e731";
   margin-left: -1em;
 }
 .ph-duotone.ph-phone::before {

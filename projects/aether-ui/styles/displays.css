@@ -1208,6 +1208,115 @@
   font-size: calc(52 * var(--display-unit));
   line-height: 1.4;
 }
+.ae-screenalert {
+  color: #fff;
+  background: var(--color-danger-content);
+}
+.ae-screenalert--shelter {
+  background: var(--color-info-content);
+}
+.ae-screenalert--intrusion {
+  background: var(--color-content);
+}
+.ae-screenalert--over {
+  background: var(--color-success-content);
+}
+.ae-screenalert__inner {
+  display: flex;
+  align-items: center;
+  gap: calc(90 * var(--display-unit));
+  padding: 0 calc(110 * var(--display-unit));
+}
+.ae-screenalert__inner > .ae-icon {
+  flex: none;
+  font-size: calc(420 * var(--display-unit));
+}
+.ae-screenalert__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(40 * var(--display-unit));
+  min-width: 0;
+}
+.ae-screenalert h1 {
+  font-family: var(--font-display);
+  font-size: calc(188 * var(--display-unit));
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.ae-screenalert--evacuate h1 {
+  font-size: calc(172 * var(--display-unit));
+}
+.ae-screenalert--over h1 {
+  font-size: calc(200 * var(--display-unit));
+}
+.ae-screenalert p {
+  font-size: calc(76 * var(--display-unit));
+  font-weight: var(--weight-semibold);
+  line-height: 1.26;
+}
+.ae-screen--portrait > .ae-screenalert__inner {
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 calc(64 * var(--display-unit));
+  text-align: center;
+}
+.ae-screen--portrait .ae-screenalert__text {
+  flex: none;
+}
+.ae-screenalert.ae-screen--portrait h1 {
+  font-size: calc(140 * var(--display-unit));
+}
+.ae-screenalert:has(> .ae-screendrill) {
+  color: var(--color-content);
+  background: #fff;
+}
+.ae-screendrill {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+.ae-screendrill__top,
+.ae-screendrill__bottom {
+  flex: none;
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-surface);
+  background: var(--color-content);
+}
+.ae-screendrill__top {
+  font-size: calc(236 * var(--display-unit));
+  line-height: 1.27;
+}
+.ae-screendrill__bottom {
+  font-size: calc(110 * var(--display-unit));
+  line-height: 1.45;
+}
+.ae-screendrill__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(24 * var(--display-unit));
+  min-height: 0;
+  padding: 0 calc(100 * var(--display-unit));
+}
+.ae-screendrill__body > strong {
+  font-size: calc(72 * var(--display-unit));
+  font-weight: var(--weight-bold);
+}
+.ae-screenalert .ae-screendrill h1 {
+  font-size: calc(116 * var(--display-unit));
+}
+.ae-screen--portrait .ae-screendrill__top {
+  font-size: calc(160 * var(--display-unit));
+}
+.ae-screen--portrait .ae-screendrill__body {
+  gap: calc(60 * var(--display-unit));
+  padding: 0 calc(64 * var(--display-unit));
+}
+
 .ae-screenpair {
   align-items: center;
   gap: calc(40 * var(--display-unit));
@@ -1507,6 +1616,10 @@
   border: 6px solid #111;
   border-radius: 12px;
 }
+.ae-screenpreview--thin {
+  border: var(--stroke-hairline) solid var(--color-border-strong);
+  border-radius: 10px;
+}
 .ae-screenpreview .ae-screen {
   height: auto;
   aspect-ratio: 16 / 9;
@@ -1666,4 +1779,58 @@
 }
 .ae-panels__preview > .ae-screen {
   height: 100%;
+}
+
+.ae-alertcard {
+  flex-flow: row wrap;
+  gap: 18px;
+  align-items: center;
+  padding: 18px;
+}
+.ae-alertcard > .ae-screenpreview {
+  flex: 0 1 220px;
+}
+.ae-alertcard__text {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ae-alertcard :is(h2, p),
+.ae-delivery :is(p, ul) {
+  margin: 0;
+  padding: 0;
+}
+.ae-delivery {
+  gap: 14px;
+  padding: 24px;
+}
+.ae-delivery__heading {
+  font-size: 40px;
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.2;
+  font-feature-settings: var(--numeric-tabular);
+}
+.ae-delivery > p:empty {
+  display: none;
+}
+.ae-delivery > ul {
+  list-style: none;
+}
+.ae-delivery li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  border-top: var(--stroke-hairline) solid var(--color-border);
+}
+.ae-delivery li > .ae-icon {
+  color: var(--color-warning-content);
+}
+.ae-delivery__device {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }

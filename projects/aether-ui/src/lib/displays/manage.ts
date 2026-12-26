@@ -119,12 +119,15 @@ export class AeLayoutPicker extends ValueControl<DisplayLayout> {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ae-screenpreview',
+    '[class.ae-screenpreview--thin]': 'thin()',
     role: 'img',
     '[attr.aria-label]': "'Aperçu : ' + label()",
   },
 })
 export class AeDisplayPreview {
   readonly label = input.required<string>();
+  /** Small picture in a card, without the frame of a real screen */
+  readonly thin = input(false, { transform: booleanAttribute });
 }
 
 /**

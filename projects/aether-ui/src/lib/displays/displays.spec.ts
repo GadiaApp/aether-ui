@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
+  AeAlertScreen,
   AeCountdownDate,
   AeDepartureRow,
   AeDisplayHeader,
@@ -323,5 +324,20 @@ describe('displayPages', () => {
     expect(page()).toBe(2);
     items.set([7]);
     expect([page(), shown()]).toEqual([1, [7]]);
+  });
+});
+
+describe('AeAlertScreen', () => {
+  it('never lets a drill look like a real alert', async () => {
+    const fixture = TestBed.createComponent(AeAlertScreen);
+    fixture.componentRef.setInput('kind', 'evacuate');
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.textContent).not.toContain('EXERCICE');
+    fixture.componentRef.setInput('drill', true);
+    await fixture.whenStable();
+    expect(page.textContent!.match(/EXERCICE/g)?.length).toBe(2);
+    expect(page.textContent).toContain('Ceci n’est pas une vraie alerte.');
   });
 });

@@ -8,12 +8,16 @@ import {
 } from '@angular/core';
 import {
   AeActions,
+  AeAlertCard,
+  AeAlertScreen,
+  AeBanner,
   AeButton,
   AeCard,
   AeChangeRow,
   AeCountdownDate,
   AeCoverRow,
   AeDayMenu,
+  AeDeliveryReport,
   AeDepartureRow,
   AeDeviceRow,
   AeDisplayFrame,
@@ -24,6 +28,7 @@ import {
   AeDoorScreen,
   AeEventList,
   AeFreeRoomList,
+  AeHoldButton,
   AeLayoutPicker,
   AeNewsItem,
   AeNextMenus,
@@ -37,6 +42,7 @@ import {
   AeSectionHeader,
   AeUrgentScreen,
   AeWeather,
+  AlertKind,
   BoardRoom,
   CourseChange,
   DisplayEventGroup,
@@ -136,12 +142,16 @@ const poster = (width: number, height: number, title: string) =>
   selector: 'show-displays',
   imports: [
     AeActions,
+    AeAlertCard,
+    AeAlertScreen,
+    AeBanner,
     AeButton,
     AeCard,
     AeChangeRow,
     AeCountdownDate,
     AeCoverRow,
     AeDayMenu,
+    AeDeliveryReport,
     AeDepartureRow,
     AeDeviceRow,
     AeDisplayFrame,
@@ -152,6 +162,7 @@ const poster = (width: number, height: number, title: string) =>
     AeDoorScreen,
     AeEventList,
     AeFreeRoomList,
+    AeHoldButton,
     AeLayoutPicker,
     AeNewsItem,
     AeNextMenus,
@@ -684,6 +695,53 @@ const poster = (width: number, height: number, title: string) =>
       </div>
     </section>
     <section class="show-block">
+      <ae-section-header heading="Alerte de sécurité" />
+      <ae-banner
+        heading="Cela complète les moyens officiels du lycée, sans les remplacer"
+      >
+        Un écran éteint ou sans réseau ne reçoit rien. La sirène et les
+        consignes de sécurité restent la règle.
+      </ae-banner>
+      <div class="ae-cols-2-even">
+        @for (alert of alerts; track alert.heading) {
+          <ae-alert-card
+            [heading]="alert.heading"
+            [reach]="alert.reach"
+            [detail]="alert.detail"
+          >
+            <ae-display-preview thin [label]="alert.heading">
+              <ae-alert-screen
+                [kind]="alert.kind"
+                [drill]="alert.drill ?? false"
+              />
+            </ae-display-preview>
+            <button aeActions aeButton>Préparer</button>
+          </ae-alert-card>
+        }
+      </div>
+      <ae-hold-button action="déclencher" (held)="sent.set(true)" />
+      @if (sent()) {
+        <ae-delivery-report
+          heading="9 écrans sur 11 ont reçu l’alerte"
+          [unreached]="unreached"
+        >
+          <strong>Prévenez ces deux endroits autrement.</strong> Leur écran
+          n’affiche rien de nouveau.
+        </ae-delivery-report>
+      }
+      <div class="ae-cols-3">
+        <ae-display-preview label="fin de l’alerte">
+          <ae-alert-screen kind="over" text="Suivez les adultes du lycée." />
+        </ae-display-preview>
+        <ae-display-preview label="évacuation, en portrait">
+          <ae-alert-screen kind="evacuate" orientation="portrait" />
+        </ae-display-preview>
+        <ae-display-preview label="exercice, en portrait">
+          <ae-alert-screen kind="shelter" drill orientation="portrait" />
+        </ae-display-preview>
+      </div>
+    </section>
+    <section class="show-block">
       <ae-section-header heading="Gestion des écrans" />
       <ae-card variant="flush">
         <ae-device-row
@@ -1059,4 +1117,46 @@ export class DisplaysPage {
         .flatMap(({ options }) => options)
         .find(({ value }) => value === this.panel())?.label ?? 'Aucun',
   );
+  protected readonly sent = signal(false);
+  protected readonly alerts: {
+    heading: string;
+    kind: AlertKind;
+    drill?: boolean;
+    reach: string;
+    detail: string;
+  }[] = [
+    {
+      heading: 'Évacuer',
+      kind: 'evacuate',
+      reach: '11 écrans.',
+      detail: 'Tous les écrans du lycée',
+    },
+    {
+      heading: 'Se mettre à l’abri',
+      kind: 'shelter',
+      reach: '11 écrans.',
+      detail: 'Tous les écrans du lycée',
+    },
+    {
+      heading: 'Intrusion',
+      kind: 'intrusion',
+      reach: '1 écran.',
+      detail:
+        'Salle des professeurs seulement. Les écrans publics ne changent pas.',
+    },
+    {
+      heading: 'Exercice',
+      kind: 'evacuate',
+      drill: true,
+      reach: '11 écrans.',
+      detail: 'Tous les écrans du lycée',
+    },
+  ];
+  protected readonly unreached = [
+    {
+      name: 'Annexe des sports',
+      detail: 'Hors ligne depuis lundi 8 mars à 17 h 42',
+    },
+    { name: 'CDI', detail: 'Hors ligne depuis 8 h 10' },
+  ];
 }

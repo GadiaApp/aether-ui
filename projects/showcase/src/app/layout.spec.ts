@@ -107,7 +107,7 @@ describe('layout', () => {
         screen,
         screen.firstElementChild as HTMLElement,
         ...screen.querySelectorAll<HTMLElement>(
-          '.ae-screenhead, .ae-screenpanel, .ae-screenpanel__body, .ae-screenpanel__body > *, .ae-screenmenu > dl > div, .ae-screennext li, .ae-screenposter',
+          '.ae-screenhead, .ae-screenpanel, .ae-screenpanel__body, .ae-screenpanel__body > *, .ae-screenmenu > dl > div, .ae-screennext li, .ae-screenposter, .ae-screenalert__text, .ae-screendrill__top, .ae-screendrill__body',
         ),
       ]) {
         const name = `${part.className}: ${part.textContent?.slice(0, 60)}`;
