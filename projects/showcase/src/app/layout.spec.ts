@@ -57,6 +57,19 @@ describe('layout', () => {
       expect(button.offsetHeight).toBeGreaterThanOrEqual(44);
   });
 
+  it('leaves room for the names in the roll call', async () => {
+    const page = await open('journee');
+    for (const name of find(page, '.ae-rollcall__name'))
+      expect(name.scrollWidth)
+        .withContext(name.textContent)
+        .toBeLessThanOrEqual(name.clientWidth);
+    for (const option of find(
+      page,
+      '.ae-rollcall--compact .ae-rollcall__opt, .ae-choicelist__item',
+    ))
+      expect(option.offsetHeight).toBeGreaterThanOrEqual(44);
+  });
+
   it('writes the hour next to the name of the course, not on it', async () => {
     const page = await open('ecole');
     const [now] = find(page, '.ae-now');

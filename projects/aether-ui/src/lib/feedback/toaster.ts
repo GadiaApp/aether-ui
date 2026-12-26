@@ -15,23 +15,34 @@ import { openWindows } from '../shared/open-windows';
 import { MessageTone, TONE_ICONS } from './messages';
 
 const VISIBLE_MS = 6000;
+const LEAST_WITH_ACTION_MS = 8000;
 
 export interface ToastOptions {
   tone?: MessageTone;
-  /** Usually a way to undo. The message then stays until it is closed. */
+  /** Usually a way to undo. Without a duration, the message then stays until it is closed. */
   action?: { label: string; run: () => void };
+  /** In milliseconds. Never under 8 seconds with an action: there must be time to press it. */
+  duration?: number;
 }
 
-interface Toast extends ToastOptions {
+interface Toast extends Omit<ToastOptions, 'duration'> {
   id: number;
   text: string;
   tone: MessageTone;
+  /** Undefined when the message stays until it is closed */
+  leavesAfter?: number;
   timer?: ReturnType<typeof setTimeout>;
 }
 
+function visibleTime({ tone, action, duration }: ToastOptions) {
+  if (tone === 'danger') return undefined;
+  if (!action) return duration ?? VISIBLE_MS;
+  return duration && Math.max(duration, LEAST_WITH_ACTION_MS);
+}
+
 /**
- * Short messages about what has just been done. A danger or a message with an action does
- * not leave by itself.
+ * Short messages about what has just been done. A danger does not leave by itself, nor does a
+ * message with an action and no duration.
  */
 @Injectable({ providedIn: 'root' })
 export class AeToaster {
@@ -40,8 +51,17 @@ export class AeToaster {
   private last = 0;
   private paused = false;
 
-  show(text: string, { tone = 'success', action }: ToastOptions = {}) {
-    const toast: Toast = { id: ++this.last, text, tone, action };
+  show(
+    text: string,
+    { tone = 'success', action, duration }: ToastOptions = {},
+  ) {
+    const toast: Toast = {
+      id: ++this.last,
+      text,
+      tone,
+      action,
+      leavesAfter: visibleTime({ tone, action, duration }),
+    };
     this.list.update((toasts) => [...toasts, toast]);
     if (!this.paused) this.resume();
   }
@@ -64,9 +84,8 @@ export class AeToaster {
   resume() {
     this.paused = false;
     for (const toast of this.list()) {
-      const stays = toast.action || toast.tone === 'danger' || toast.timer;
-      if (stays) continue;
-      toast.timer = setTimeout(() => this.dismiss(toast.id), VISIBLE_MS);
+      if (!toast.leavesAfter || toast.timer) continue;
+      toast.timer = setTimeout(() => this.dismiss(toast.id), toast.leavesAfter);
     }
   }
 }

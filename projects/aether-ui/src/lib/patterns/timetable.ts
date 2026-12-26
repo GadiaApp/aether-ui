@@ -9,16 +9,27 @@ import {
 import { AeIcon } from '../core/icon';
 import { IconName } from '../core/icon-name';
 import { formatHour } from '../shared/french';
+import { COURSE_CHANGES } from './course-change';
 import { subjectClass } from './subject';
 
-const CHANGES = {
-  cancelled: { label: 'Annulé', icon: 'prohibit' },
-  moved: { label: 'Déplacé', icon: 'arrows-left-right' },
-  substitute: { label: 'Remplacé', icon: 'user-switch' },
+const VARIANTS = {
+  ...COURSE_CHANGES,
   exam: { label: 'Évaluation', icon: 'target' },
 } satisfies Record<string, { label: string; icon: IconName }>;
 
-export type CourseVariant = 'normal' | keyof typeof CHANGES;
+export type CourseVariant = 'normal' | keyof typeof VARIANTS;
+
+const MARKS = {
+  locked: { label: 'Verrouillé', icon: 'lock-simple' },
+  linked: { label: 'En barrette', icon: 'link' },
+  conflict: { label: 'En conflit', icon: 'warning' },
+  colleague: { label: 'Déplacé par un collègue', icon: 'user-circle' },
+} satisfies Record<string, { label: string; icon: IconName }>;
+
+/**
+ * What to know about a course while the timetable is being built.
+ */
+export type CourseMark = keyof typeof MARKS;
 export type CourseSize = 'full' | 'compact' | 'tiny';
 
 /**
@@ -34,7 +45,7 @@ export type CourseSize = 'full' | 'compact' | 'tiny';
         <span [class.ae-sr]="size() !== 'full'">{{ flag.label }}</span>
       </span>
     }
-    <span class="ae-course__subject">
+    <span class="ae-course__subject" [attr.title]="subject()">
       {{ size() === 'tiny' ? (code() ?? subject()) : subject() }}
     </span>
     @if (size() !== 'tiny' && (room() || teacher())) {
@@ -52,6 +63,21 @@ export type CourseSize = 'full' | 'compact' | 'tiny';
         {{ start() }} – {{ end() }}
       </span>
     }
+    @if (week() || marks().length > 0) {
+      <span class="ae-course__marks">
+        @if (week()) {
+          &ngsp;<span class="ae-sr">Semaine</span>&ngsp;<span>{{
+            week()
+          }}</span>
+        }
+        @for (mark of shownMarks(); track mark.label) {
+          <span [attr.title]="mark.label">
+            <ae-icon size="sm" weight="fill" [name]="mark.icon" />
+            &ngsp;<span class="ae-sr">{{ mark.label }}</span>
+          </span>
+        }
+      </span>
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class]': 'classes()' },
@@ -67,14 +93,21 @@ export class AeCourse {
   readonly end = input<string>();
   readonly size = input<CourseSize>('full');
   readonly variant = input<CourseVariant>('normal');
+  readonly marks = input<CourseMark[]>([]);
+  /** When the course only takes place one week out of two */
+  readonly week = input<'A' | 'B'>();
 
+  protected readonly shownMarks = computed(() =>
+    this.marks().map((mark) => MARKS[mark]),
+  );
   protected readonly change = computed(() => {
     const variant = this.variant();
-    return variant === 'normal' ? null : CHANGES[variant];
+    return variant === 'normal' ? null : VARIANTS[variant];
   });
   protected readonly classes = computed(() => {
     const color = subjectClass(this.code() ?? this.subject(), this.color());
-    return `ae-course ae-course--${this.size()} ae-course--${this.variant()} ${color}`;
+    const conflict = this.marks().includes('conflict') ? ' is-conflict' : '';
+    return `ae-course ae-course--${this.size()} ae-course--${this.variant()} ${color}${conflict}`;
   });
 }
 
@@ -92,6 +125,9 @@ export interface TimetableCourse {
   room?: string;
   teacher?: string;
   variant?: CourseVariant;
+  marks?: CourseMark[];
+  /** When the course only takes place one week out of two */
+  week?: 'A' | 'B';
 }
 
 /**
@@ -121,12 +157,15 @@ interface PlacedCourse {
   lanes: number;
 }
 
-const byHour = (first: { from: number; to: number }, second: typeof first) =>
+const byHour = (first: TimetableCourse, second: TimetableCourse) =>
   first.from - second.from || second.to - first.to;
+
+const byWeek = (first: TimetableCourse, second: TimetableCourse) =>
+  (first.week ?? '').localeCompare(second.week ?? '');
 
 /**
  * Shares the width between the courses that overlap: each takes the first free lane, and all
- * those of the same group have the same width.
+ * those of the same group have the same width. Week A is on the left of week B.
  */
 export function placeCourses(courses: TimetableCourse[]): PlacedCourse[] {
   const placed: PlacedCourse[] = [];
@@ -138,7 +177,9 @@ export function placeCourses(courses: TimetableCourse[]): PlacedCourse[] {
     group = [];
     ends = [];
   };
-  for (const course of [...courses].sort(byHour)) {
+  for (const course of [...courses].sort(
+    (first, second) => byHour(first, second) || byWeek(first, second),
+  )) {
     if (ends.every((end) => end <= course.from)) closeGroup();
     const free = ends.findIndex((end) => end <= course.from);
     const lane = free === -1 ? ends.length : free;
@@ -220,6 +261,8 @@ const COMPACT_HEIGHT = 34;
               [room]="item.course.room"
               [teacher]="item.course.teacher"
               [variant]="item.course.variant ?? 'normal'"
+              [marks]="item.course.marks ?? []"
+              [week]="item.course.week"
               [start]="write(item.course.from)"
               [end]="write(item.course.to)"
               [size]="sizeOf(item)"
@@ -437,6 +480,8 @@ export class AeCourseToPlace {
               [room]="course.room"
               [teacher]="course.teacher"
               [variant]="course.variant ?? 'normal'"
+              [marks]="course.marks ?? []"
+              [week]="course.week"
               (click)="chosen.emit(course)"
             ></button>
           } @else {

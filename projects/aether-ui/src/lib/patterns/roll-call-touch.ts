@@ -11,7 +11,7 @@ import { AeIconButton } from '../core/button';
 import { AeIcon } from '../core/icon';
 import { AeSheet } from '../feedback/windows';
 import { plural } from '../shared/french';
-import { AttendanceStatus } from './attendance';
+import { AttendanceStatus } from './attendance-switch';
 
 const WRITTEN: Partial<Record<AttendanceStatus, string>> = {
   absent: 'Absent',

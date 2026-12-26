@@ -86,7 +86,7 @@ import { formatHour, formatNumber, plural } from '../shared/french';
     <ae-attendance-chip kind="late" duration="8 min" reason="Transport" />
     <ae-roll-call label="Appel de 4e B">
       <ae-roll-call-row student="Ada" [(status)]="ada" [(minutes)]="minutes" />
-      <ae-roll-call-row student="Bob" [(status)]="bob" />
+      <ae-roll-call-row student="Bob" showReason [(status)]="bob" />
     </ae-roll-call>
     <ae-student-card name="Léa" classroom="4e B" [age]="13" />
 
@@ -298,6 +298,15 @@ describe('patterns', () => {
     expect(document.activeElement).toBe(
       row.querySelector('input[type="number"]'),
     );
+  });
+
+  it('hides the reasons, unless they are asked for', async () => {
+    host.ada.set('absent');
+    host.bob.set('absent');
+    await fixture.whenStable();
+    const [ada, bob] = all('ae-roll-call-row');
+    expect(ada.querySelector('select')).toBeNull();
+    expect(bob.querySelector('select')).not.toBeNull();
   });
 
   it('does not show a reason that nobody chose', async () => {
