@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 
 import { AeButton, AeIconButton } from '../core/button';
-import { AeIcon } from '../core/icon';
+import { AeBanner } from '../feedback/messages';
 
 /**
  * Short form on the whole screen of a phone, one question at a time. The page owns the answers and
@@ -19,33 +19,32 @@ import { AeIcon } from '../core/icon';
  */
 @Component({
   selector: 'ae-step-form',
-  imports: [AeButton, AeIcon, AeIconButton],
+  imports: [AeBanner, AeButton, AeIconButton],
   template: `
     <div class="ae-stepform__head">
       <button
         aeIconButton
-        [icon]="step() > 1 ? 'arrow-left' : 'x'"
-        [label]="step() > 1 ? 'Étape précédente' : 'Fermer'"
+        icon="arrow-left"
+        [label]="step() > 1 ? 'Étape précédente' : 'Revenir'"
         (click)="step() > 1 ? back.emit() : closed.emit()"
       ></button>
-      <div class="ae-stepform__about">
-        <span class="ae-ui ae-strong">{{ about() }}</span>
-        <span class="ae-small ae-muted">
-          Étape {{ step() }} sur {{ steps() }}
-        </span>
-      </div>
+      <h2 class="ae-subheading">{{ heading() }}</h2>
     </div>
     <form class="ae-stepform__form" (submit)="submit($event)">
       <div class="ae-stepform__body">
-        <h1 #title class="ae-heading" tabindex="-1">{{ heading() }}</h1>
-        <ng-content />
         @if (error()) {
-          <p class="ae-stepform__error" role="alert">
-            <ae-icon size="sm" weight="fill" name="warning-octagon" />{{
-              error()
-            }}
-          </p>
+          <ae-banner tone="warning" [heading]="error()">
+            Votre texte est gardé. Vérifiez le réseau, puis réessayez.
+          </ae-banner>
         }
+        <p class="ae-stepform__about">{{ about() }}</p>
+        <div>
+          <span class="ae-small ae-muted"
+            >Étape {{ step() }} sur {{ steps() }}</span
+          >
+          <h3 #title class="ae-heading" tabindex="-1">{{ question() }}</h3>
+        </div>
+        <ng-content />
       </div>
       <div class="ae-stepform__foot">
         <button
@@ -66,19 +65,20 @@ import { AeIcon } from '../core/icon';
   host: { class: 'ae-stepform' },
 })
 export class AeStepForm {
-  /** What the form is about, for example "Absence du 9 mars, Zoé" */
-  readonly about = input.required<string>();
-  /** Question of the current step */
+  /** For example "Justifier une absence" */
   readonly heading = input.required<string>();
+  /** What the form is about, for example "Émile, jeudi 4 mars, de 10 h 05 à 11 h 55" */
+  readonly about = input.required<string>();
+  readonly question = input.required<string>();
   /** From 1 */
   readonly step = input.required<number>();
   readonly steps = input.required<number>();
-  /** Verb of the button: "Continuer", then "Envoyer" */
+  /** "Continuer", then "Envoyer au lycée". Before an answer: "Choisissez un motif" */
   readonly action = input('Continuer');
   /** Whether the current step has its answer */
   readonly ready = input(true, { transform: booleanAttribute });
   readonly sending = input(false, { transform: booleanAttribute });
-  /** Why the sending failed, for example "Pas de réseau. Votre texte est gardé." */
+  /** After a sending that failed, for example "Le justificatif n’est pas parti" */
   readonly error = input<string>();
   readonly next = output<void>();
   readonly back = output<void>();

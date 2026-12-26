@@ -6,7 +6,7 @@ import { IconName } from '../core/icon-name';
 export const COURSE_CHANGES = {
   cancelled: { label: 'Annulé', icon: 'prohibit' },
   moved: { label: 'Déplacé', icon: 'arrows-left-right' },
-  room: { label: 'Salle changée', icon: 'door-open' },
+  room: { label: 'Salle changée', icon: 'swap' },
   substitute: { label: 'Remplacé', icon: 'user-switch' },
 } satisfies Record<string, { label: string; icon: IconName }>;
 

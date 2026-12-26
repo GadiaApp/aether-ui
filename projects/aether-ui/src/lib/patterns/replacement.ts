@@ -6,100 +6,95 @@ import {
   model,
 } from '@angular/core';
 
-import { AeBadge, BadgeTone } from '../core/badge';
-import { IconName } from '../core/icon-name';
+import { AeBadge } from '../core/badge';
+import { AeIcon } from '../core/icon';
 import { AeCheckbox } from '../forms/choices';
-import { plural } from '../shared/french';
-import { COURSE_CHANGES } from './course-change';
-
-const { cancelled, moved, substitute } = COURSE_CHANGES;
-
-const OUTCOMES = {
-  todo: { label: 'À régler', icon: 'warning', tone: 'warning' },
-  substitute: { ...substitute, tone: 'success' },
-  cancelled: { ...cancelled, tone: 'neutral' },
-  moved: { ...moved, tone: 'success' },
-} satisfies Record<string, { label: string; icon: IconName; tone: BadgeTone }>;
-
-export type LessonOutcome = keyof typeof OUTCOMES;
+import { subjectClass } from './subject';
 
 /**
- * Lesson without its teacher, and what was decided. The possible answers go in aeActions.
+ * Lesson without its teacher or its room. Once decided, it says what was chosen and by whom. The
+ * possible answers go in aeActions.
  */
 @Component({
   selector: 'ae-lesson-to-fix',
   imports: [AeBadge],
   template: `
-    <span class="ae-tofix__time">{{ time() }}</span>
-    <div class="ae-tofix__main">
-      <span class="ae-ui ae-strong">{{ classroom() }} · {{ subject() }}</span>
-      <span class="ae-small ae-muted">
-        {{ teacher() }}
-        @if (room()) {
-          · {{ room() }}
+    <span class="ae-tofix__time">
+      <strong>{{ time() }}</strong>
+      @if (end()) {
+        &ngsp;<span class="ae-small ae-muted">{{ end() }}</span>
+      }
+    </span>
+    @if (!decision()) {
+      <span class="ae-tofix__bar"></span>
+    }
+    <span class="ae-tofix__main">
+      <span class="ae-ui">
+        <strong>{{ subject() }}, {{ classroom() }}</strong>
+        @if (decision()) {
+          <span>&nbsp;: {{ decision() }}</span>
         }
       </span>
-      @if (decision()) {
-        <span class="ae-small">{{ decision() }}</span>
+      @if (detail()) {
+        &ngsp;<span class="ae-small ae-muted">{{ detail() }}</span>
       }
-    </div>
-    <ae-badge [tone]="shown().tone" [icon]="shown().icon">{{
-      shown().label
-    }}</ae-badge>
+    </span>
+    @if (urgency() && !decision()) {
+      <ae-badge tone="warning" icon="clock">{{ urgency() }}</ae-badge>
+    }
     <ng-content select="[aeActions]" />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-tofix' },
+  host: { '[class]': 'classes()' },
 })
 export class AeLessonToFix {
   /** For example "10 h 05" */
   readonly time = input.required<string>();
-  readonly classroom = input.required<string>();
+  readonly end = input<string>();
   readonly subject = input.required<string>();
-  readonly room = input<string>();
-  /** The one who is not there */
-  readonly teacher = input.required<string>();
-  readonly outcome = input<LessonOutcome>('todo');
-  /** What was decided, for example "Hélène Faure" or "Jeudi 11 mars, 14 h" */
+  readonly code = input<string>();
+  /** Number of the colour, from 1 to 14, when the school has chosen one */
+  readonly color = input<number>();
+  readonly classroom = input.required<string>();
+  /** Room and number of pupils or, once decided, who did it and when */
+  readonly detail = input<string>();
+  /** For example "Dans 20 minutes" */
+  readonly urgency = input<string>();
+  /** For example "Remplacé par Hélène Faure" */
   readonly decision = input<string>();
 
-  protected readonly shown = computed(() => OUTCOMES[this.outcome()]);
-}
-
-export interface NotifiedGroup {
-  /** For example "Élèves de 2de B" */
-  label: string;
-  count: number;
+  protected readonly classes = computed(
+    () =>
+      `ae-tofix ${subjectClass(this.code() ?? this.subject(), this.color())}`,
+  );
 }
 
 /**
- * Who will be told about a change. During the quiet hours, the messages wait, unless it is urgent.
+ * Who will be told about a change. During the quiet hours, families see it later, unless it is
+ * urgent.
  */
 @Component({
   selector: 'ae-notify-block',
-  imports: [AeCheckbox],
+  imports: [AeCheckbox, AeIcon],
   template: `
-    <span class="ae-ui ae-strong">Seront prévenus</span>
-    <ul class="ae-notify__groups">
-      @for (group of groups(); track group.label) {
-        <li>
-          {{ group.label }}
-          <span class="ae-small ae-subtle">{{ people(group.count) }}</span>
-        </li>
-      } @empty {
-        <li>Personne</li>
-      }
-    </ul>
-    @if (sentAt() && groups().length > 0) {
-      <p class="ae-small ae-muted" role="status">
-        @if (urgent()) {
-          Les messages partent tout de suite.
-        } @else {
-          Les messages partiront {{ sentAt() }}.
-        }
-      </p>
+    <span class="ae-notify__line">
+      <ae-icon size="sm" name="users-three" />
+      <span>Seront prévenus&nbsp;: <strong>{{ people() }}</strong>.</span>
+    </span>
+    @if (seenAt()) {
+      <span class="ae-notify__line" role="status">
+        <ae-icon size="sm" name="moon" />
+        <span>
+          @if (urgent()) {
+            <strong>Les familles verront ce changement tout de suite.</strong>
+          } @else {
+            <strong>Les familles verront ce changement {{ seenAt() }}.</strong>
+            Le soir et le week-end, chacun a droit à la déconnexion.
+          }
+        </span>
+      </span>
       <ae-checkbox
-        label="C’est urgent, prévenir maintenant"
+        label="Urgent, le montrer tout de suite"
         [(value)]="urgent"
       />
     }
@@ -108,12 +103,9 @@ export interface NotifiedGroup {
   host: { class: 'ae-notify' },
 })
 export class AeNotifyBlock {
-  readonly groups = input.required<NotifiedGroup[]>();
-  /** During the quiet hours only: when the messages leave, for example "demain à 7 h" */
-  readonly sentAt = input<string>();
+  /** Written as it is read, for example "30 élèves et 51 responsables" */
+  readonly people = input.required<string>();
+  /** During the quiet hours only, for example "lundi à 7 h" */
+  readonly seenAt = input<string>();
   readonly urgent = model(false);
-
-  protected people(count: number) {
-    return plural(count, 'personne');
-  }
 }

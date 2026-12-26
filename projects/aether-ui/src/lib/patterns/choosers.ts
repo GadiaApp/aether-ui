@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 
 import { AeAvatar } from '../core/avatar';
-import { AeButton, AeIconButton } from '../core/button';
+import { AeIconButton } from '../core/button';
 import { AeIcon } from '../core/icon';
 import { TimetableDayName } from './timetable';
 
@@ -58,7 +58,10 @@ export interface FamilyChild {
         <ae-avatar decorative [name]="child.name" [src]="child.photo" />
         <span class="ae-picker__name">{{ child.firstName }}</span>
         @if (child.classroom) {
-          &ngsp;<span class="ae-caption">{{ child.classroom }}</span>
+          &ngsp;<span class="ae-picker__class">{{ child.classroom }}</span>
+        }
+        @if (!withAll() && child.id === chosen()) {
+          <ae-icon size="lg" weight="fill" name="check-circle" />
         }
       </button>
     }
@@ -67,6 +70,7 @@ export interface FamilyChild {
   host: {
     class: 'ae-picker ae-picker--children',
     role: 'group',
+    '[class.ae-picker--cards]': '!withAll()',
     '[attr.aria-label]': 'label()',
   },
 })
@@ -123,39 +127,35 @@ export class AeDayPicker {
 }
 
 /**
- * Goes from one day to another. A swipe can do the same, never alone: the buttons are always there.
+ * Goes from one day to another, around an ae-day-picker. A swipe can do the same, never alone: the
+ * buttons are always there.
  */
 @Component({
   selector: 'ae-day-nav',
-  imports: [AeButton, AeIconButton],
+  imports: [AeIconButton],
   template: `
     <button
       aeIconButton
       icon="caret-left"
       label="Jour précédent"
+      [disabled]="first()"
       (click)="moved.emit(-1)"
     ></button>
-    <span class="ae-daynav__day" role="status">{{ day() }}</span>
+    <ng-content />
     <button
       aeIconButton
       icon="caret-right"
       label="Jour suivant"
+      [disabled]="last()"
       (click)="moved.emit(1)"
     ></button>
-    @if (!isToday()) {
-      <button aeButton size="sm" (click)="todayAsked.emit()">
-        Aujourd’hui
-      </button>
-    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-daynav', role: 'group', 'aria-label': 'Changer de jour' },
+  host: { class: 'ae-daynav' },
 })
 export class AeDayNav {
-  /** Written as it is read, for example "Mardi 9 mars" */
-  readonly day = input.required<string>();
-  readonly isToday = input(false, { transform: booleanAttribute });
+  readonly first = input(false, { transform: booleanAttribute });
+  readonly last = input(false, { transform: booleanAttribute });
   /** One day back, or one day forward */
   readonly moved = output<-1 | 1>();
-  readonly todayAsked = output<void>();
 }

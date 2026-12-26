@@ -19,6 +19,7 @@ import {
   AeTaskTile,
   AttendanceStatus,
   Fact,
+  LessonChange,
   placeCourses,
   Recipient,
   SyncState,
@@ -55,7 +56,7 @@ const people = (count: number): Recipient[] =>
     <ae-minute-stepper student="Zoé" [(minutes)]="minutes" />
     <ae-sync-status time="10 h 14" [state]="sync()" />
     <ae-freshness time="10 h 21" [stale]="stale()" />
-    <ae-task-tile heading="Appels" done="Tout est fait" [count]="count()">
+    <ae-task-tile heading="Appels" [done]="done()">
       <li>2de B</li>
     </ae-task-tile>
     <ae-recipients-summary [people]="people()" />
@@ -65,32 +66,31 @@ const people = (count: number): Recipient[] =>
       subject="Anglais"
       room="A112"
       change="room"
-      before="B201"
+      changeText="Salle changée : A112"
       moment="next"
+      startsIn="15 minutes"
       [from]="10.0834"
       [to]="11"
     />
-    <ae-change-list [days]="[]" />
+    <ae-change-list [changes]="changes()" (chosen)="change = $event" />
     <ae-child-picker [withAll]="false" [children]="children" />
-    <ae-day-nav
-      day="Mardi 9 mars"
-      [isToday]="today()"
-      (moved)="moves.push($event)"
-    />
+    <ae-day-nav [last]="true" (moved)="moves.push($event)" />
     <ae-overview-table
       label="Classes"
       rowLabel="Classe"
       [hours]="['8 h', '9 h', '10 h']"
       [rows]="rows"
+      [(freeAt)]="freeAt"
     />
     <ae-notify-block
-      sentAt="demain à 7 h"
-      [groups]="groups"
+      people="30 élèves"
+      [seenAt]="seenAt()"
       [(urgent)]="urgent"
     />
     <ae-step-form
-      about="Absence"
-      heading="Pourquoi ?"
+      heading="Justifier une absence"
+      about="Émile, jeudi 4 mars"
+      question="Quel est le motif ?"
       [step]="step()"
       [steps]="3"
       [ready]="motive() !== null"
@@ -107,9 +107,11 @@ class Host {
   readonly minutes = signal<number | null>(null);
   readonly sync = signal<SyncState>('received');
   readonly stale = signal(false);
-  readonly count = signal(1);
+  readonly done = signal<string | undefined>(undefined);
   readonly people = signal(people(2));
-  readonly today = signal(true);
+  readonly freeAt = signal<number | null>(null);
+  readonly seenAt = signal<string | undefined>('lundi à 7 h');
+  readonly changes = signal<LessonChange[]>([]);
   readonly urgent = signal(false);
   readonly step = signal(1);
   readonly motive = signal<string | null>(null);
@@ -134,13 +136,13 @@ class Host {
       slots: [{ courses: [{ subject: 'Maths' }], columns: 2 }, { courses: [] }],
     },
   ];
-  readonly groups = [{ label: 'Élèves', count: 30 }];
   readonly motives = [
     { value: 'ill', label: 'Maladie' },
     { value: 'other', label: 'Autre' },
   ];
   readonly moves: number[] = [];
   kept?: Fact;
+  change?: LessonChange;
   closed = false;
 }
 
@@ -200,7 +202,7 @@ describe('school day', () => {
     host.sync.set('kept');
     await fixture.whenStable();
     expect(text('ae-sync-status')).toBe(
-      'Gardé sur ce téléphone, pas encore reçu',
+      'Gardé sur cet appareil, pas encore reçu',
     );
   });
 
@@ -213,7 +215,7 @@ describe('school day', () => {
 
   it('has no line left once a task is done', async () => {
     expect(all('ae-task-tile li').length).toBe(1);
-    host.count.set(0);
+    host.done.set('Tout est fait');
     await fixture.whenStable();
     expect(all('ae-task-tile li').length).toBe(0);
     expect(text('ae-task-tile')).toContain('Tout est fait');
@@ -249,44 +251,68 @@ describe('school day', () => {
   });
 
   it('writes when, where and what changed in a lesson', () => {
-    const lesson = text('ae-lesson-row');
-    expect(lesson).toContain('10 h 05');
-    expect(lesson).toContain('A112 Prochain cours Salle changée');
-    expect(lesson).toContain('Au lieu de B201');
+    expect(text('ae-lesson-row')).toBe(
+      '10 h 05 à 11 h Prochain cours, dans 15 minutes Anglais Salle A112 Salle changée : A112',
+    );
   });
 
-  it('says when nothing changes', () => {
-    expect(text('ae-change-list')).toBe('Aucun changement à venir');
+  it('counts the changes, and opens the one that is pressed', async () => {
+    expect(text('ae-change-list')).toContain('Aucun changement');
+    const change: LessonChange = {
+      id: '1',
+      when: 'Jeudi, 11 h',
+      subject: 'Français',
+      change: 'cancelled',
+      text: 'Annulé',
+    };
+    host.changes.set([change]);
+    await fixture.whenStable();
+    const [head, line] = all('ae-change-list button');
+    expect(head.textContent).toContain('1\u00a0changement');
+    expect(find('ae-change-list ul').hidden).toBe(true);
+    head.click();
+    await fixture.whenStable();
+    expect(head.getAttribute('aria-expanded')).toBe('true');
+    expect(find('ae-change-list ul').hidden).toBe(false);
+    line.click();
+    expect(host.change).toBe(change);
   });
 
   it('can leave out the choice of all the children', () => {
     expect(all('ae-child-picker button').length).toBe(1);
-    expect(text('ae-child-picker .ae-caption')).toBe('2de B');
+    expect(text('ae-child-picker .ae-picker__class')).toBe('2de B');
   });
 
-  it('goes back to today only from another day', async () => {
+  it('stops at the last day', () => {
     const [before, after] = all('ae-day-nav button');
     before.click();
     after.click();
-    expect(host.moves).toEqual([-1, 1]);
-    expect(all('ae-day-nav button').length).toBe(2);
-    host.today.set(false);
-    await fixture.whenStable();
-    expect(all('ae-day-nav button').length).toBe(3);
+    expect(host.moves).toEqual([-1]);
   });
 
-  it('writes that an hour is free', () => {
+  it('shows who is free at the chosen hour', async () => {
     const [course, free] = all('ae-overview-table td');
     expect(course.getAttribute('colspan')).toBe('2');
     expect(free.textContent?.trim()).toBe('Libre');
+    const hours = all('ae-overview-table thead button');
+    hours[1].click();
+    await fixture.whenStable();
+    expect(host.freeAt()).toBe(1);
+    expect(course.classList).toContain('is-chosen');
+    expect(all('.ae-overview__free').length).toBe(0);
+    hours[2].click();
+    await fixture.whenStable();
+    expect(all('.ae-overview__free').length).toBe(1);
+    hours[2].click();
+    expect(host.freeAt()).toBeNull();
   });
 
   it('waits for the end of the quiet hours, unless it is urgent', async () => {
-    expect(text('ae-notify-block')).toContain('partiront demain à 7 h');
+    expect(text('ae-notify-block')).toContain('changement lundi à 7 h');
     find('ae-notify-block input').click();
     await fixture.whenStable();
     expect(host.urgent()).toBe(true);
-    expect(text('ae-notify-block')).toContain('partent tout de suite');
+    expect(text('ae-notify-block')).toContain('tout de suite');
   });
 
   it('waits for an answer, then keeps it from step to step', async () => {
@@ -298,7 +324,7 @@ describe('school day', () => {
     send();
     await fixture.whenStable();
     expect(text('ae-step-form')).toContain('Étape 2 sur 3');
-    expect(document.activeElement).toBe(find('ae-step-form h1'));
+    expect(document.activeElement).toBe(find('ae-step-form h3'));
     find('ae-step-form button').click();
     await fixture.whenStable();
     expect(host.step()).toBe(1);
@@ -307,7 +333,7 @@ describe('school day', () => {
     expect(host.closed).toBe(true);
   });
 
-  it('puts week A on the left of week B', () => {
+  it('shares one place between week A, above, and week B', () => {
     const course = (week: 'A' | 'B'): TimetableCourse => ({
       day: 0,
       from: 8,
@@ -316,9 +342,11 @@ describe('school day', () => {
       week,
     });
     const placed = placeCourses([course('B'), course('A')]);
-    expect(placed.map((item) => [item.course.week, item.lane])).toEqual([
-      ['A', 0],
-      ['B', 1],
+    expect(
+      placed.map(({ course: { week }, half, lanes }) => [week, half, lanes]),
+    ).toEqual([
+      ['A', 'top', 1],
+      ['B', 'bottom', 1],
     ]);
   });
 });

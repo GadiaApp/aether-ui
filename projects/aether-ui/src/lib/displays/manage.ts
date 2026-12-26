@@ -19,19 +19,17 @@ import { DisplayLayout } from './frame';
   selector: 'ae-device-row',
   imports: [AeBadge, AeIcon],
   template: `
-    <ae-icon name="desktop" />
-    <div class="ae-device__who">
-      <span class="ae-ui ae-strong">{{ name() }}</span>
-      <span class="ae-small ae-muted">{{ place() }}</span>
-    </div>
-    <div class="ae-device__state">
-      <ae-badge
-        [tone]="online() ? 'success' : 'danger'"
-        [icon]="online() ? 'check-circle' : 'wifi-slash'"
-        >{{ online() ? 'En ligne' : 'Hors ligne' }}</ae-badge
-      >
-      <span class="ae-small ae-subtle">Vu {{ lastSeen() }}</span>
-    </div>
+    <ae-icon size="lg" name="monitor" />
+    <span class="ae-device__who">
+      <strong class="ae-ui">{{ name() }}</strong>
+      &ngsp;<span class="ae-small ae-muted">{{ detail() }}</span>
+    </span>
+    <ae-badge
+      [tone]="online() ? 'success' : 'warning'"
+      [icon]="online() ? 'check-circle' : 'cloud-slash'"
+      >{{ online() ? 'En ligne' : 'Hors ligne' }}</ae-badge
+    >
+    <span class="ae-device__seen">{{ lastSeen() }}</span>
     <ng-content select="[aeActions]" />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +37,8 @@ import { DisplayLayout } from './frame';
 })
 export class AeDeviceRow {
   readonly name = input.required<string>();
-  readonly place = input.required<string>();
+  /** Where it is and what it shows, for example "Bâtiment B, 2e étage. 2 panneaux : cours, messages" */
+  readonly detail = input.required<string>();
   readonly online = input(false, { transform: booleanAttribute });
   /** For example "à 9 h 57" or "hier à 18 h" */
   readonly lastSeen = input.required<string>();
@@ -48,7 +47,6 @@ export class AeDeviceRow {
 const LAYOUTS: { value: DisplayLayout; label: string; panels: number[] }[] = [
   { value: 'one', label: 'Un panneau', panels: [1] },
   { value: 'two', label: 'Deux panneaux', panels: [1, 2] },
-  { value: 'wide-first', label: 'Un grand, un petit', panels: [1, 2] },
   { value: 'three', label: 'Trois panneaux', panels: [1, 2, 3] },
 ];
 
@@ -96,7 +94,7 @@ const LAYOUTS: { value: DisplayLayout; label: string; panels: number[] }[] = [
 })
 export class AeLayoutPicker extends ValueControl<DisplayLayout> {
   readonly value = model<DisplayLayout>('one');
-  readonly label = input('Disposition des panneaux');
+  readonly label = input('Modèle de page');
 
   protected readonly layouts = LAYOUTS;
   protected readonly name = nextId('ae-layouts');

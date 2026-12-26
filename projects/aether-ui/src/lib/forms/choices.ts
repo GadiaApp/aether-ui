@@ -133,6 +133,8 @@ export interface ChoiceOption<T = string> {
   value: T;
   label: string;
   hint?: string;
+  /** Short text on the right, in a list only */
+  aside?: string;
   icon?: IconName;
   disabled?: boolean;
 }
@@ -281,13 +283,16 @@ export class AeSegmentedControl<T = string> extends ValueControl<T | null> {
           <ae-icon [name]="icon" />
         }
         <span class="ae-choicelist__text">
-          <span class="ae-ui ae-strong">{{ option.label }}</span>
+          <span class="ae-body">{{ option.label }}</span>
           @if (option.hint) {
             &ngsp;<span class="ae-small ae-muted">{{ option.hint }}</span>
           }
         </span>
+        @if (option.aside) {
+          &ngsp;<span class="ae-small ae-num">{{ option.aside }}</span>
+        }
         @if (option.value === value()) {
-          <ae-icon weight="bold" name="check" />
+          <ae-icon weight="fill" name="check-circle" />
         }
       </label>
     }
@@ -296,6 +301,7 @@ export class AeSegmentedControl<T = string> extends ValueControl<T | null> {
   providers: [provideValueAccessor(() => AeChoiceList)],
   host: {
     class: 'ae-choicelist',
+    '[class.ae-choicelist--cards]': 'cards()',
     role: 'radiogroup',
     '[attr.aria-label]': 'label()',
   },
@@ -304,6 +310,8 @@ export class AeChoiceList<T = string> extends ValueControl<T | null> {
   readonly value = model<T | null>(null);
   readonly options = input.required<ChoiceOption<T>[]>();
   readonly label = input.required<string>();
+  /** Separate cards, for people or things to compare */
+  readonly cards = input(false, { transform: booleanAttribute });
 
   protected readonly name = nextId('ae-choicelist');
 

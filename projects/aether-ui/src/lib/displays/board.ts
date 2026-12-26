@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -6,126 +7,161 @@ import {
 } from '@angular/core';
 
 import { AeIcon } from '../core/icon';
+import { IconName } from '../core/icon-name';
 import { COURSE_CHANGES, CourseChange } from '../patterns/course-change';
+import { subjectClass } from '../patterns/subject';
+
+const TAG_ICONS: Record<CourseChange, IconName> = {
+  cancelled: 'prohibit',
+  moved: 'clock-clockwise',
+  room: 'door',
+  substitute: 'user-switch',
+};
 
 /**
- * What happens to a lesson, on a screen. Only "Annulé" has a solid background.
+ * What happens to a lesson, on a screen: a word, an icon and a colour. Only "Annulé" is solid.
  */
 @Component({
   selector: 'ae-change-tag',
   imports: [AeIcon],
-  template: `<ae-icon weight="bold" [name]="shown().icon" />{{
-      shown().label
-    }}`,
+  template: `<ae-icon weight="bold" [name]="icon()" />{{ written() }}`,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class: 'ae-screentag',
-    '[class.ae-screentag--solid]': "change() === 'cancelled'",
-  },
+  host: { '[class]': "'ae-screentag ae-screentag--' + change()" },
 })
 export class AeChangeTag {
   readonly change = input.required<CourseChange>();
-  protected readonly shown = computed(() => COURSE_CHANGES[this.change()]);
+  /** More than the word alone, for example "Déplacé à 16 h" */
+  readonly text = input<string>();
+
+  protected readonly icon = computed(() => TAG_ICONS[this.change()]);
+  protected readonly written = computed(
+    () => this.text() ?? COURSE_CHANGES[this.change()].label,
+  );
 }
 
 /**
- * Change of the day, on a screen. It never says why.
+ * Change of the day, on a screen. It never says why. Seven fit on a panel.
  */
 @Component({
   selector: 'ae-change-row',
   imports: [AeChangeTag],
   template: `
-    <span class="ae-screenrow__lead">{{ time() }}</span>
-    <span class="ae-screenrow__main">
-      <span class="ae-screenrow__title"
-        >{{ classroom() }} · {{ subject() }}</span
-      >
-      @if (room()) {
-        &ngsp;<span class="ae-screenrow__detail">
-          {{ room() }}
-          @if (formerRoom()) {
-            au lieu de {{ formerRoom() }}
-          }
-        </span>
-      }
-    </span>
-    <ae-change-tag [change]="change()" />
+    <strong class="ae-screenchange__time">{{ time() }}</strong>
+    <strong class="ae-screenchange__class">{{ classroom() }}</strong>
+    <span class="ae-screenchange__subject">{{ subject() }}</span>
+    <strong class="ae-screenchange__room">{{ room() }}</strong>
+    <ae-change-tag [change]="change()" [text]="text()" />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-screenrow' },
+  host: {
+    class: 'ae-screenchange',
+    '[class.is-cancelled]': "change() === 'cancelled'",
+  },
 })
 export class AeChangeRow {
   readonly time = input.required<string>();
   readonly classroom = input.required<string>();
   readonly subject = input.required<string>();
   readonly change = input.required<CourseChange>();
+  /** Where the lesson takes place now. Without one when it is cancelled */
   readonly room = input<string>();
-  readonly formerRoom = input<string>();
+  /** More than the word alone, for example "Déplacé à 16 h" */
+  readonly text = input<string>();
 }
 
 export interface BoardLesson {
-  time: string;
   /** Class or group. A group whose name says too much is only "Groupe" */
   classroom: string;
   subject: string;
-  change?: CourseChange;
+  code?: string;
+  /** Number of the colour, from 1 to 14, when the school has chosen one */
+  color?: number;
+  cancelled?: boolean;
+  /** Name of the substitute */
+  substitute?: string;
 }
 
 export interface BoardRoom {
   room: string;
-  /** Without it, the room is free */
-  now?: BoardLesson;
-  next: BoardLesson[];
+  /** One for each hour. A null is a free room */
+  lessons: (BoardLesson | null)[];
 }
 
 /**
- * Rooms of a floor: the lesson of now, then the next ones.
+ * Rooms of a floor, for the next two or three hours. It is a panel by itself: the hours are its
+ * title.
  */
 @Component({
   selector: 'ae-room-board',
-  imports: [AeChangeTag],
+  imports: [AeIcon],
   template: `
-    @for (place of rooms(); track place.room) {
-      <section class="ae-screenroom">
-        <h3 class="ae-screenroom__name">{{ place.room }}</h3>
-        &ngsp;
-        <div class="ae-screenrow__main">
-          @if (place.now; as lesson) {
-            <span class="ae-screenrow__title">
-              @if (lesson.change === 'cancelled') {
-                Pas de cours
+    <table [attr.aria-label]="label()">
+      <thead>
+        <tr>
+          <th scope="col">Salle</th>
+          @for (hour of hours(); track $index) {
+            <th scope="col">{{ hour }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of shown(); track line.room) {
+          <tr>
+            <th scope="row">{{ line.room }}</th>
+            @for (cell of line.cells; track $index) {
+              @if (cell; as lesson) {
+                <td
+                  [class]="lesson.color"
+                  [class.is-cancelled]="lesson.cancelled"
+                >
+                  <span class="ae-screenboard__lesson">
+                    <strong>{{ lesson.classroom }}</strong> {{ lesson.subject }}
+                  </span>
+                  @if (lesson.cancelled) {
+                    <strong class="ae-screenboard__note"
+                      ><ae-icon weight="bold" name="prohibit" />Annulé</strong
+                    >
+                  } @else if (lesson.substitute) {
+                    <strong class="ae-screenboard__note"
+                      ><ae-icon weight="bold" name="user-switch" />Avec
+                      {{ lesson.substitute }}</strong
+                    >
+                  }
+                </td>
               } @else {
-                {{ lesson.classroom }} · {{ lesson.subject }}
+                <td class="is-free">Libre</td>
               }
-            </span>
-          } @else {
-            <span class="ae-screenrow__title">Libre</span>
-          }
-          @for (lesson of place.next; track $index) {
-            <span class="ae-screenroom__next">
-              <span class="ae-screenrow__detail"
-                >{{ lesson.time }} · {{ lesson.classroom }} ·
-                {{ lesson.subject }}</span
-              >
-              @if (lesson.change; as change) {
-                <ae-change-tag [change]="change" />
-              }
-            </span>
-          }
-        </div>
-      </section>
-    }
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-screenlist' },
+  host: { class: 'ae-screenpanel ae-screenboard' },
 })
 export class AeRoomBoard {
+  readonly label = input('Cours par salle');
+  readonly hours = input.required<string[]>();
   readonly rooms = input.required<BoardRoom[]>();
+
+  protected readonly shown = computed(() =>
+    this.rooms().map(({ room, lessons }) => ({
+      room,
+      cells: lessons.map(
+        (lesson) =>
+          lesson && {
+            ...lesson,
+            color: subjectClass(lesson.code ?? lesson.subject, lesson.color),
+          },
+      ),
+    })),
+  );
 }
 
 export interface FreeRoomGroup {
-  /** Building or floor */
-  label: string;
+  /** Building or floor. Not needed when the panel already has this title */
+  label?: string;
   rooms: { room: string; until: string }[];
 }
 
@@ -135,27 +171,30 @@ export interface FreeRoomGroup {
 @Component({
   selector: 'ae-free-room-list',
   template: `
-    @for (group of groups(); track group.label) {
-      <section>
-        <h3 class="ae-screenfree__label">{{ group.label }}</h3>
-        <ul class="ae-screenfree__rooms">
-          @for (place of group.rooms; track place.room) {
-            <li>
-              <span class="ae-screenrow__lead">{{ place.room }}</span>
-              &ngsp;<span class="ae-screenrow__detail"
-                >jusqu’à {{ place.until }}</span
-              >
-            </li>
-          }
-        </ul>
-      </section>
+    @for (group of groups(); track $index) {
+      @if (group.label) {
+        <h3>{{ group.label }}</h3>
+      }
+      <ul>
+        @for (place of group.rooms; track place.room) {
+          <li>
+            <strong>{{ place.room }}</strong>
+            &ngsp;<span
+              >{{ large() ? 'Libre jusqu’à' : 'jusqu’à' }}
+              {{ place.until }}</span
+            >
+          </li>
+        }
+      </ul>
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-screenlist' },
+  host: { class: 'ae-screenfree', '[class.ae-screenfree--large]': 'large()' },
 })
 export class AeFreeRoomList {
   readonly groups = input.required<FreeRoomGroup[]>();
+  /** For three rooms at most, with one panel for each building */
+  readonly large = input(false, { transform: booleanAttribute });
 }
 
 /**
@@ -164,36 +203,47 @@ export class AeFreeRoomList {
 @Component({
   selector: 'ae-countdown-date',
   template: `
-    <span class="ae-screenrow__main">
-      <span class="ae-screenrow__title">{{ name() }}</span>
-      &ngsp;<span class="ae-screenrow__detail">{{ date() }}</span>
+    <strong class="ae-screendate__day">{{ date() }}</strong>
+    <span class="ae-screendate__name">
+      <strong>{{ name() }}</strong>
+      @if (detail()) {
+        &ngsp;<span>{{ detail() }}</span>
+      }
     </span>
-    <span class="ae-screenrow__lead">{{ left() }}</span>
+    <strong class="ae-screendate__left">{{ left() }}</strong>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-screenrow' },
+  host: { class: 'ae-screendate' },
 })
 export class AeCountdownDate {
-  readonly name = input.required<string>();
   readonly date = input.required<string>();
+  readonly name = input.required<string>();
+  /** For example "Reprise lundi 19 avril" */
+  readonly detail = input<string>();
   readonly days = input.required<number>();
 
   protected readonly left = computed(() => {
     const days = this.days();
     if (days <= 0) return 'aujourd’hui';
-    return days === 1 ? 'demain' : `dans ${days} jours`;
+    return days === 1 ? 'demain' : `dans ${days}\u00a0jours`;
   });
 }
 
 /**
- * Message of the school, as plain text.
+ * Message of the school or, with "quiet", an absent teacher and their hours. An absence never has
+ * its reason.
  */
 @Component({
   selector: 'ae-display-message',
-  template: `{{ text() }}`,
+  template: `
+    <strong>{{ heading() }}</strong>
+    <p>{{ text() }}</p>
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-screenmessage' },
+  host: { class: 'ae-screenmessage', '[class.is-quiet]': 'quiet()' },
 })
 export class AeDisplayMessage {
+  readonly heading = input.required<string>();
   readonly text = input.required<string>();
+  readonly quiet = input(false, { transform: booleanAttribute });
 }

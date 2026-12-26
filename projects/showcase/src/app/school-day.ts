@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   AeAbsenceFileChip,
   AeActions,
@@ -18,6 +13,8 @@ import {
   AeDayNav,
   AeFreshness,
   AeIconButton,
+  AeDayPicker,
+  AeLessonPause,
   AeLessonRow,
   AeLessonToFix,
   AeNotifyBlock,
@@ -38,7 +35,7 @@ import {
   AeTimetable,
   AttendanceStatus,
   Fact,
-  LessonChangeDay,
+  LessonChange,
   OverviewRow,
   TimetableCourse,
 } from '@gadia/aether-ui';
@@ -59,6 +56,8 @@ import {
     AeDayNav,
     AeFreshness,
     AeIconButton,
+    AeDayPicker,
+    AeLessonPause,
     AeLessonRow,
     AeLessonToFix,
     AeNotifyBlock,
@@ -87,10 +86,30 @@ import {
       <ae-section-header heading="Appel d’une classe" />
       <ae-card variant="flush">
         <ae-roll-call twoColumns label="Appel de la 2de B, 10 h 05">
+          @for (pupil of pupils; track pupil.name) {
+            <ae-roll-call-row
+              withMenu
+              [excludable]="false"
+              [student]="pupil.name"
+              [detail]="pupil.detail"
+              [status]="pupil.status"
+              [minutes]="pupil.minutes"
+            />
+          }
+        </ae-roll-call>
+      </ae-card>
+      <ae-summary-bar summary="2 absents, 1 retard">
+        <ae-sync-status state="unfinished" />
+        <button aeActions aeButton variant="primary">Terminer l’appel</button>
+      </ae-summary-bar>
+      <ae-card variant="flush" class="show-phone">
+        <ae-roll-call label="Appel de la 2de B, sur un téléphone">
           <ae-roll-call-group heading="À vérifier d’abord">
-            @for (pupil of toCheck; track pupil.name) {
+            @for (pupil of pupils.slice(0, 4); track pupil.name) {
               <ae-roll-call-row
-                [excludable]="false"
+                compact
+                withMenu
+                arrival="10 h 13"
                 [student]="pupil.name"
                 [detail]="pupil.detail"
                 [status]="pupil.status"
@@ -99,27 +118,21 @@ import {
             }
           </ae-roll-call-group>
           <ae-roll-call-group heading="Les autres élèves">
-            @for (name of others; track name) {
-              <ae-roll-call-row [excludable]="false" [student]="name" />
-            }
-          </ae-roll-call-group>
-        </ae-roll-call>
-        <ae-summary-bar summary="1 absent, 1 retard">
-          <ae-sync-status state="unfinished" />
-          <button aeActions aeButton variant="primary">Terminer l’appel</button>
-        </ae-summary-bar>
-      </ae-card>
-      <ae-card variant="flush" class="show-phone">
-        <ae-roll-call label="Appel de la 2de B, sur un téléphone">
-          @for (pupil of toCheck; track pupil.name) {
             <ae-roll-call-row
               compact
-              [student]="pupil.name"
-              [detail]="pupil.detail"
-              [status]="pupil.status"
-              [minutes]="pupil.minutes"
+              withMenu
+              student="Fontaine Jade"
+              left="Infirmerie depuis 10 h 20"
+            >
+              <button aeActions aeButton>Noter le retour</button>
+            </ae-roll-call-row>
+            <ae-roll-call-row
+              compact
+              withMenu
+              student="Garnier Adam"
+              status="exempt"
             />
-          }
+          </ae-roll-call-group>
         </ae-roll-call>
       </ae-card>
       <div class="show-line">
@@ -143,18 +156,25 @@ import {
         <ae-absence-file-chip state="announced" />
       </div>
       <div class="ae-cols-2-even">
-        <ae-task-tile heading="Appels pas faits" [count]="2">
-          <li aeTaskLine>
-            2de B, 10 h 05<button aeActions aeButton size="sm">Relancer</button>
+        <ae-task-tile heading="2 justificatifs à traiter">
+          <li
+            aeTaskLine
+            heading="Colin Émile, 2de B"
+            detail="Jeudi 4 mars, de 10 h 05 à 11 h 55"
+          >
+            <button aeActions aeButton size="sm">Ouvrir</button>
           </li>
-          <li aeTaskLine>
-            1re C, 10 h 05<button aeActions aeButton size="sm">Relancer</button>
+          <li
+            aeTaskLine
+            heading="Ferrand Lina, Tle A"
+            detail="Lundi 8 mars, le matin"
+          >
+            <button aeActions aeButton size="sm">Ouvrir</button>
           </li>
         </ae-task-tile>
         <ae-task-tile
-          heading="Familles à prévenir"
-          done="Toutes les familles sont prévenues"
-          [count]="0"
+          heading="Tous les appels sont faits"
+          done="Pour le cours de 10 h 05."
         />
         <ae-card heading="Avant d’envoyer">
           <ae-recipients-summary [people]="people" />
@@ -169,7 +189,7 @@ import {
           <ae-contact-row
             name="Sofia Garcia"
             link="Mère"
-            access="Accès complet"
+            access="accès complet"
             phone="06 00 00 00 00"
           >
             <button
@@ -182,16 +202,17 @@ import {
         </ae-card>
       </div>
       <div class="show-phone show-block">
-        <ae-request-card heading="Une absence attend votre réponse">
-          Zoé était absente mardi 9 mars, de 8 h à 10 h.
-          <button aeActions aeButton variant="primary">
-            Justifier l’absence
+        <ae-request-card heading="Jeudi 4 mars, de 10 h 05 à 11 h 55">
+          Émile a manqué Français et Anglais.
+          <button aeActions aeButton block size="lg" variant="primary">
+            Justifier cette absence
           </button>
         </ae-request-card>
         <ae-step-form
           class="show-step"
-          about="Absence du 9 mars, Zoé"
-          heading="Pourquoi Zoé était-elle absente ?"
+          heading="Justifier une absence"
+          about="Émile, jeudi 4 mars, de 10 h 05 à 11 h 55"
+          question="Quel est le motif ?"
           [step]="1"
           [steps]="3"
           [ready]="motive() !== null"
@@ -212,47 +233,49 @@ import {
           [children]="children"
           [(chosen)]="child"
         />
+        <ae-change-list [changes]="changes" [(open)]="changesOpen" />
         <ae-day-nav
-          [day]="day()"
-          [isToday]="offset() === 0"
-          (moved)="offset.set(offset() + $event)"
-          (todayAsked)="offset.set(0)"
-        />
+          [first]="day() === 0"
+          [last]="day() === 4"
+          (moved)="day.set(day() + $event)"
+        >
+          <ae-day-picker [days]="week" [today]="1" [(chosen)]="day" />
+        </ae-day-nav>
         <ae-lesson-row
           subject="Mathématiques"
-          room="A108"
-          teacher="Nadia Benali"
-          moment="past"
-          [from]="8"
-          [to]="8.92"
+          room="B204"
+          moment="now"
+          change="substitute"
+          changeText="Remplacé par Enzo Rey"
+          [from]="8.9167"
+          [to]="9.8334"
         />
         <ae-lesson-row
           subject="Histoire-géographie, géopolitique et sciences politiques"
           room="B204"
-          teacher="Hélène Faure"
-          moment="now"
+          moment="next"
+          startsIn="55 minutes"
           change="substitute"
-          before="Marc Lemoine"
+          changeText="Remplacé par Hélène Faure"
           [from]="10.0834"
           [to]="11"
         />
         <ae-lesson-row
-          subject="Anglais"
-          room="A112"
-          moment="next"
-          change="room"
-          before="B201"
-          [from]="11"
-          [to]="11.92"
-        />
-        <ae-lesson-row
-          subject="Histoire"
+          subject="Histoire-géographie"
+          teacher="Marc Lemoine"
           room="B204"
           change="cancelled"
-          [from]="14"
-          [to]="15"
+          [from]="11"
+          [to]="11.9167"
         />
-        <ae-change-list [days]="changes" />
+        <ae-lesson-pause meal [from]="11.9167" [to]="13.9167" />
+        <ae-lesson-row
+          subject="EPS"
+          teacher="Thomas Girard"
+          room="Gymnase"
+          [from]="13.9167"
+          [to]="16"
+        />
       </div>
     </section>
     <section class="show-block">
@@ -262,6 +285,7 @@ import {
         rowLabel="Classe"
         [hours]="hours"
         [rows]="rows"
+        [(freeAt)]="freeAt"
       />
       <ae-print-sheet
         heading="2de B"
@@ -282,32 +306,33 @@ import {
       <ae-card variant="flush">
         <ae-lesson-to-fix
           time="10 h 05"
+          end="11 h"
           classroom="2de B"
           subject="Histoire-géographie"
-          room="B204"
-          teacher="Marc Lemoine"
-          outcome="substitute"
-          decision="Assuré par Hélène Faure"
-        />
-        <ae-lesson-to-fix
-          time="11 h"
-          classroom="2de B"
-          subject="Histoire-géographie"
-          room="B204"
-          teacher="Marc Lemoine"
+          detail="B204, 30 élèves"
+          urgency="Dans 2 heures"
         >
-          <button aeActions aeButton size="sm">Choisir une solution</button>
+          <button aeActions aeButton size="sm">Remplacer</button>
+          <button aeActions aeButton size="sm">Annuler</button>
         </ae-lesson-to-fix>
+        <ae-lesson-to-fix
+          time="8 h 55"
+          classroom="2de B"
+          subject="Mathématiques"
+          decision="Remplacé par Enzo Rey"
+          detail="Jusqu’au 21 mars. Fait par Jade Brun le 2 mars"
+        />
       </ae-card>
       <div class="ae-cols-2-even">
         <ae-choice-list
-          label="Qui remplace Marc Lemoine ?"
+          cards
+          label="Professeurs de la classe, libres"
           [options]="candidates"
           [(value)]="candidate"
         />
         <ae-notify-block
-          sentAt="demain à 7 h"
-          [groups]="groups"
+          people="30 élèves et 51 responsables"
+          seenAt="lundi à 7 h"
           [(urgent)]="urgent"
         />
       </div>
@@ -317,26 +342,33 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SchoolDayPage {
-  protected readonly toCheck: {
+  protected readonly pupils: {
     name: string;
-    detail: string;
+    detail?: string;
     status: AttendanceStatus;
     minutes: number | null;
   }[] = [
     {
-      name: 'Zoé Garcia',
-      detail: 'Absente au cours précédent',
+      name: 'Barbier Maël',
+      detail: 'Absence annoncée par la famille',
       status: 'absent',
       minutes: null,
     },
     {
-      name: 'Émile Colin',
-      detail: 'En retard ce matin',
-      status: 'late',
-      minutes: 8,
+      name: 'Haddad Chloé',
+      detail: 'Absente au cours de 8 h 55',
+      status: 'absent',
+      minutes: null,
     },
+    { name: 'Colin Émile', status: 'late', minutes: 8 },
+    {
+      name: 'de Montalembert-Lacroix Anne-Charlotte',
+      status: 'present',
+      minutes: null,
+    },
+    { name: 'Benoît Sacha', status: 'present', minutes: null },
+    { name: 'Vidal Nino', status: 'present', minutes: null },
   ];
-  protected readonly others = ['Awa Traoré', 'Hugo Bernard', 'Tom Leroy'];
   protected readonly people = [
     { id: '1', name: 'Sofia Garcia', detail: 'Mère de Zoé Garcia' },
     { id: '2', name: 'Luis Garcia', detail: 'Père de Zoé Garcia' },
@@ -388,29 +420,32 @@ export class SchoolDayPage {
     { id: 'leo', name: 'Léo Garcia', classroom: '1re C' },
   ];
   protected readonly child = signal<string | null>('zoe');
-  protected readonly offset = signal(1);
-  protected readonly day = computed(() =>
-    new Date(2027, 2, 9 + this.offset()).toLocaleDateString('fr-FR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    }),
-  );
-  protected readonly changes: LessonChangeDay[] = [
+  protected readonly day = signal(1);
+  protected readonly week = [
+    { label: 'Lundi', date: '8' },
+    { label: 'Mardi', date: '9' },
+    { label: 'Mercredi', date: '10' },
+    { label: 'Jeudi', date: '11' },
+    { label: 'Vendredi', date: '12' },
+  ];
+  protected readonly changesOpen = signal(true);
+  protected readonly changes: LessonChange[] = [
     {
-      label: 'Mercredi 10 mars',
-      changes: [
-        {
-          change: 'room',
-          time: '9 h',
-          subject: 'Anglais',
-          before: 'B201',
-          after: 'A112',
-        },
-        { change: 'cancelled', time: '11 h', subject: 'Histoire-géographie' },
-      ],
+      id: 'cancelled',
+      when: 'Aujourd’hui, 11 h',
+      subject: 'Histoire-géographie',
+      change: 'cancelled',
+      text: 'Annulé',
+    },
+    {
+      id: 'room',
+      when: 'Jeudi 11 mars, 10 h 05',
+      subject: 'Français',
+      change: 'room',
+      text: 'Salle changée : A112',
     },
   ];
+  protected readonly freeAt = signal<number | null>(3);
   protected readonly hours = ['8 h', '9 h', '10 h 05', '11 h'];
   protected readonly rows: OverviewRow[] = [
     {
@@ -462,18 +497,16 @@ export class SchoolDayPage {
     {
       value: 'faure',
       label: 'Hélène Faure',
-      hint: 'Libre à cette heure, a déjà la 2de B',
+      hint: 'Français',
+      aside: '3 h aujourd’hui',
     },
     {
       value: 'petit',
       label: 'Claire Petit',
-      hint: 'Libre à cette heure, même matière',
+      hint: 'Anglais',
+      aside: '5 h aujourd’hui',
     },
   ];
   protected readonly candidate = signal<string | null>(null);
-  protected readonly groups = [
-    { label: 'Élèves de 2de B', count: 30 },
-    { label: 'Responsables', count: 51 },
-  ];
   protected readonly urgent = signal(false);
 }

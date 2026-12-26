@@ -61,6 +61,7 @@ const STATUSES: {
           (change)="change(option.value)"
         />
         <ae-icon
+          [weight]="option.value === value() ? 'bold' : 'regular'"
           [name]="option.icon"
           [size]="size() === 'touch' ? 'md' : 'sm'"
         />

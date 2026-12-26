@@ -1,10 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   input,
+  model,
   output,
 } from '@angular/core';
 
+import { AeIcon } from '../core/icon';
 import { AeCourse, CourseVariant } from './timetable';
 
 export interface OverviewCourse {
@@ -18,7 +21,7 @@ export interface OverviewCourse {
 }
 
 /**
- * One moment of the day. Without a course, it is free.
+ * One moment of the day. Without a course, it is free: "Libre" is shown for the chosen hour.
  */
 export interface OverviewSlot {
   courses: OverviewCourse[];
@@ -39,7 +42,7 @@ export interface OverviewRow {
  */
 @Component({
   selector: 'ae-overview-table',
-  imports: [AeCourse],
+  imports: [AeCourse, AeIcon],
   template: `
     <table class="ae-overview__table">
       <caption class="ae-sr">
@@ -49,12 +52,22 @@ export interface OverviewRow {
         <tr>
           <th scope="col">{{ rowLabel() }}</th>
           @for (hour of hours(); track $index) {
-            <th scope="col" class="ae-num">{{ hour }}</th>
+            <th scope="col" [class.is-chosen]="$index === freeAt()">
+              <button
+                type="button"
+                class="ae-overview__hour"
+                [attr.aria-pressed]="$index === freeAt()"
+                [attr.aria-label]="'Qui est libre à ' + hour"
+                (click)="freeAt.set($index === freeAt() ? null : $index)"
+              >
+                {{ hour }}
+              </button>
+            </th>
           }
         </tr>
       </thead>
       <tbody>
-        @for (row of rows(); track row.id) {
+        @for (row of shown(); track row.id) {
           <tr>
             <th scope="row">
               {{ row.label }}
@@ -63,7 +76,10 @@ export interface OverviewRow {
               }
             </th>
             @for (slot of row.slots; track $index) {
-              <td [attr.colspan]="slot.columns ?? null">
+              <td
+                [attr.colspan]="slot.columns ?? null"
+                [class.is-chosen]="slot.chosen"
+              >
                 @for (course of slot.courses; track $index) {
                   <button
                     aeCourse
@@ -79,7 +95,15 @@ export interface OverviewRow {
                     (click)="chosen.emit(course)"
                   ></button>
                 } @empty {
-                  <span class="ae-overview__free">Libre</span>
+                  <span
+                    [class.ae-overview__free]="slot.chosen"
+                    [class.ae-sr]="!slot.chosen"
+                  >
+                    @if (slot.chosen) {
+                      <ae-icon size="sm" weight="fill" name="check-circle" />
+                    }
+                    Libre
+                  </span>
                 }
               </td>
             }
@@ -103,7 +127,22 @@ export class AeOverviewTable {
   /** Written as they are read, for example "8 h 05" */
   readonly hours = input.required<string[]>();
   readonly rows = input.required<OverviewRow[]>();
+  /** Which hour, from 0, shows who is free */
+  readonly freeAt = model<number | null>(null);
   readonly chosen = output<OverviewCourse>();
+
+  protected readonly shown = computed(() =>
+    this.rows().map((row) => {
+      let next = 0;
+      const slots = row.slots.map((slot) => {
+        const first = next;
+        next += slot.columns ?? 1;
+        const at = this.freeAt();
+        return { ...slot, chosen: at !== null && at >= first && at < next };
+      });
+      return { ...row, slots };
+    }),
+  );
 }
 
 /**
@@ -113,15 +152,17 @@ export class AeOverviewTable {
   selector: 'ae-print-sheet',
   template: `
     <div class="ae-printsheet__head">
-      <div>
-        <div class="ae-heading" role="heading" [attr.aria-level]="level()">
-          {{ heading() }}
-        </div>
-        @if (subtitle()) {
-          <p class="ae-small">{{ subtitle() }}</p>
-        }
+      <div
+        class="ae-printsheet__title"
+        role="heading"
+        [attr.aria-level]="level()"
+      >
+        {{ heading() }}
       </div>
-      <p class="ae-small">Imprimé le {{ printedOn() }}</p>
+      @if (subtitle()) {
+        <span class="ae-small">{{ subtitle() }}</span>
+      }
+      <span class="ae-caption">Imprimé le {{ printedOn() }}</span>
     </div>
     <ng-content />
   `,

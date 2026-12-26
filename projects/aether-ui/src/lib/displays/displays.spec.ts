@@ -34,7 +34,7 @@ import {
     <ae-display-panel heading="Changements" [empty]="empty()">
       <p id="content">2de B</p>
     </ae-display-panel>
-    <ae-room-board [rooms]="rooms" />
+    <ae-room-board [hours]="['9 h', '10 h']" [rooms]="rooms" />
     <ae-countdown-date name="Vacances" date="Samedi" [days]="days()" />
     <ae-pairing-code code="K7MPX4RT" />
     <ae-layout-picker [(value)]="layout" />
@@ -50,15 +50,12 @@ class Host {
   readonly rooms = [
     {
       room: 'B204',
-      now: {
-        time: '9 h',
-        classroom: '2de B',
-        subject: 'Anglais',
-        change: 'cancelled' as const,
-      },
-      next: [],
+      lessons: [
+        { classroom: '2de B', subject: 'Anglais', cancelled: true },
+        { classroom: '2de C', subject: 'Latin', substitute: 'Hélène Faure' },
+      ],
     },
-    { room: 'B205', next: [] },
+    { room: 'B205', lessons: [null, null] },
   ];
 }
 
@@ -82,18 +79,19 @@ describe('displays', () => {
     expect(text(head)).toContain('Prochaine sonnerie à 10 h 05');
     host.moment.set('break');
     await fixture.whenStable();
-    expect(text(head)).toContain('Récréation jusqu’à 10 h 05');
+    expect(text(head)).toContain('Récréation Reprise à 10 h 05');
     host.moment.set('lessons');
     host.next.set(undefined);
     await fixture.whenStable();
     expect(text(head)).not.toContain('sonnerie');
   });
 
-  it('says how old the page is instead of the next bell', async () => {
+  it('says how old the page is instead of the name of the school', async () => {
+    expect(text('ae-display-header')).toContain('Lycée');
     host.stale.set('9 h 41');
     await fixture.whenStable();
     expect(text('ae-display-header')).toContain('Mis à jour à 9 h 41');
-    expect(text('ae-display-header')).not.toContain('sonnerie');
+    expect(text('ae-display-header')).not.toContain('Lycée');
   });
 
   it('never leaves a panel blank', async () => {
@@ -104,16 +102,18 @@ describe('displays', () => {
     expect(text('ae-display-panel')).toContain('Aucun changement');
   });
 
-  it('does not announce a cancelled lesson as taking place', () => {
-    const [cancelled, free] = [
-      ...fixture.nativeElement.querySelectorAll('ae-room-board section'),
-    ].map((room) => room.textContent.replace(/\s+/g, ' ').trim());
-    expect(cancelled).toBe('B204 Pas de cours');
-    expect(free).toBe('B205 Libre');
+  it('writes what happens in each room, hour by hour', () => {
+    const lines = [
+      ...fixture.nativeElement.querySelectorAll('ae-room-board tbody tr'),
+    ].map((line) => line.textContent.replace(/\s+/g, ' ').trim());
+    expect(lines[0]).toContain('2de B Anglais');
+    expect(lines[0]).toContain('Annulé');
+    expect(lines[0]).toContain('Avec Hélène Faure');
+    expect(lines[1].match(/Libre/g)?.length).toBe(2);
   });
 
   it('counts the days as people say them', async () => {
-    const left = () => text('ae-countdown-date .ae-screenrow__lead');
+    const left = () => text('ae-countdown-date .ae-screendate__left');
     expect(left()).toBe('dans 20 jours');
     host.days.set(1);
     await fixture.whenStable();
@@ -130,8 +130,8 @@ describe('displays', () => {
   });
 
   it('chooses a layout', () => {
-    find('ae-layout-picker label:nth-child(3) input').click();
-    expect(host.layout()).toBe('wide-first');
+    find('ae-layout-picker label:nth-child(2) input').click();
+    expect(host.layout()).toBe('two');
   });
 });
 

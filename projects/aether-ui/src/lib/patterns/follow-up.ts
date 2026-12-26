@@ -18,7 +18,7 @@ import { plural } from '../shared/french';
   selector: 'ae-summary-bar',
   template: `
     <div class="ae-summarybar__text">
-      <span class="ae-ui ae-strong" role="status">{{ summary() }}</span>
+      <strong role="status">{{ summary() }}</strong>
       <ng-content />
     </div>
     <ng-content select="[aeActions]" />
@@ -32,11 +32,11 @@ export class AeSummaryBar {
 }
 
 const SYNC: Record<SyncState, { icon: IconName; tone: string }> = {
-  unfinished: { icon: 'pencil-simple', tone: 'neutral' },
+  unfinished: { icon: 'circle-dashed', tone: 'neutral' },
   sending: { icon: 'arrow-clockwise', tone: 'neutral' },
   received: { icon: 'check-circle', tone: 'success' },
   kept: { icon: 'device-mobile', tone: 'warning' },
-  failed: { icon: 'warning-octagon', tone: 'danger' },
+  failed: { icon: 'cloud-warning', tone: 'danger' },
 };
 
 export type SyncState =
@@ -63,13 +63,13 @@ export class AeSyncStatus {
   readonly state = input.required<SyncState>();
   /** Hour of the reception, for example "10 h 14" */
   readonly time = input<string>();
-  readonly device = input('ce téléphone');
+  readonly device = input('cet appareil');
 
   protected readonly shown = computed(() => SYNC[this.state()]);
   protected readonly text = computed(() => {
     const time = this.time();
     const texts: Record<SyncState, string> = {
-      unfinished: 'Pas terminé',
+      unfinished: 'Pas encore terminé',
       sending: 'Envoi en cours…',
       received: time ? `Reçu à ${time}` : 'Reçu',
       kept: `Gardé sur ${this.device()}, pas encore reçu`,
@@ -90,6 +90,7 @@ export class AeSyncStatus {
       <ae-icon size="sm" weight="fill" name="cloud-slash" />
       <span>Gadia ne répond plus. Informations de {{ time() }}.</span>
     } @else {
+      <ae-icon size="sm" weight="fill" name="check-circle" />
       <span>Mis à jour à {{ time() }}</span>
     }
   `,
@@ -107,37 +108,31 @@ export class AeFreshness {
 }
 
 /**
- * Something to do today, with its lines. Without any left, it only says that it is done.
+ * Something to do today, with its lines. Once done, it only says so.
  */
 @Component({
   selector: 'ae-task-tile',
-  imports: [AeIcon],
   template: `
     <div class="ae-task__title" role="heading" [attr.aria-level]="level()">
       {{ heading() }}
-      @if (count() > 0) {
-        &ngsp;<span class="ae-badge ae-badge--count">{{ count() }}</span>
-      }
     </div>
-    @if (count() > 0) {
+    @if (done()) {
+      <p class="ae-ui ae-muted">{{ done() }}</p>
+    } @else {
       <ul class="ae-task__lines">
         <ng-content />
       </ul>
-    } @else {
-      <p class="ae-task__done">
-        <ae-icon size="sm" weight="fill" name="check-circle" />{{ done() }}
-      </p>
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'ae-task' },
 })
 export class AeTaskTile {
+  /** With the number, for example "2 appels pas faits" */
   readonly heading = input.required<string>();
   readonly level = input(3);
-  readonly count = input.required<number>();
-  /** What to write once nothing is left, for example "Tous les appels sont faits" */
-  readonly done = input('Rien à faire');
+  /** What to write once nothing is left, instead of the lines */
+  readonly done = input<string>();
 }
 
 /**
@@ -146,13 +141,21 @@ export class AeTaskTile {
 @Component({
   selector: 'li[aeTaskLine]',
   template: `
-    <span class="ae-task__text"><ng-content /></span>
+    <span class="ae-task__text">
+      <strong class="ae-ui">{{ heading() }}</strong>
+      @if (detail()) {
+        &ngsp;<span class="ae-small ae-muted">{{ detail() }}</span>
+      }
+    </span>
     <ng-content select="[aeActions]" />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'ae-task__line' },
 })
-export class AeTaskLine {}
+export class AeTaskLine {
+  readonly heading = input.required<string>();
+  readonly detail = input<string>();
+}
 
 /**
  * Person who receives a message.

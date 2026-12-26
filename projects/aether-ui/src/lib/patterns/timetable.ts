@@ -20,11 +20,15 @@ const VARIANTS = {
 export type CourseVariant = 'normal' | keyof typeof VARIANTS;
 
 const MARKS = {
-  locked: { label: 'Verrouillé', icon: 'lock-simple' },
-  linked: { label: 'En barrette', icon: 'link' },
-  conflict: { label: 'En conflit', icon: 'warning' },
-  colleague: { label: 'Déplacé par un collègue', icon: 'user-circle' },
-} satisfies Record<string, { label: string; icon: IconName }>;
+  locked: { label: 'Verrouillé', icon: 'lock-simple', written: false },
+  linked: { label: 'En barrette', icon: 'stack', written: false },
+  conflict: { label: 'Conflit', icon: 'warning-circle', written: true },
+  colleague: {
+    label: 'Déplacé par un collègue',
+    icon: 'user-switch',
+    written: true,
+  },
+} satisfies Record<string, { label: string; icon: IconName; written: boolean }>;
 
 /**
  * What to know about a course while the timetable is being built.
@@ -63,20 +67,20 @@ export type CourseSize = 'full' | 'compact' | 'tiny';
         {{ start() }} – {{ end() }}
       </span>
     }
-    @if (week() || marks().length > 0) {
-      <span class="ae-course__marks">
-        @if (week()) {
-          &ngsp;<span class="ae-sr">Semaine</span>&ngsp;<span>{{
-            week()
-          }}</span>
-        }
-        @for (mark of shownMarks(); track mark.label) {
-          <span [attr.title]="mark.label">
-            <ae-icon size="sm" weight="fill" [name]="mark.icon" />
-            &ngsp;<span class="ae-sr">{{ mark.label }}</span>
-          </span>
-        }
+    @for (mark of shownMarks(); track mark.label) {
+      <span
+        class="ae-course__mark"
+        [class.ae-course__mark--written]="mark.written"
+        [attr.title]="mark.label"
+      >
+        <ae-icon size="sm" weight="fill" [name]="mark.icon" />
+        &ngsp;<span [class.ae-sr]="!mark.written">{{ mark.label }}</span>
       </span>
+    }
+    @if (week()) {
+      <span class="ae-course__week"
+        ><span class="ae-sr">Semaine </span>{{ week() }}</span
+      >
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -106,8 +110,9 @@ export class AeCourse {
   });
   protected readonly classes = computed(() => {
     const color = subjectClass(this.code() ?? this.subject(), this.color());
-    const conflict = this.marks().includes('conflict') ? ' is-conflict' : '';
-    return `ae-course ae-course--${this.size()} ae-course--${this.variant()} ${color}${conflict}`;
+    const marks = this.marks().map((mark) => ` is-${mark}`);
+    if (this.week()) marks.push(' has-week');
+    return `ae-course ae-course--${this.size()} ae-course--${this.variant()} ${color}${marks.join('')}`;
   });
 }
 
@@ -155,17 +160,25 @@ interface PlacedCourse {
   course: TimetableCourse;
   lane: number;
   lanes: number;
+  /** Two courses that take turns, week A then week B, share one place: A above, B below */
+  half?: 'top' | 'bottom';
 }
 
 const byHour = (first: TimetableCourse, second: TimetableCourse) =>
   first.from - second.from || second.to - first.to;
+
+const takeTurns = (first: TimetableCourse, second: TimetableCourse) =>
+  first.week === 'A' &&
+  second.week === 'B' &&
+  first.from === second.from &&
+  first.to === second.to;
 
 const byWeek = (first: TimetableCourse, second: TimetableCourse) =>
   (first.week ?? '').localeCompare(second.week ?? '');
 
 /**
  * Shares the width between the courses that overlap: each takes the first free lane, and all
- * those of the same group have the same width. Week A is on the left of week B.
+ * those of the same group have the same width.
  */
 export function placeCourses(courses: TimetableCourse[]): PlacedCourse[] {
   const placed: PlacedCourse[] = [];
@@ -180,6 +193,12 @@ export function placeCourses(courses: TimetableCourse[]): PlacedCourse[] {
   for (const course of [...courses].sort(
     (first, second) => byHour(first, second) || byWeek(first, second),
   )) {
+    const other = group.find((item) => takeTurns(item.course, course));
+    if (other) {
+      other.half = 'top';
+      group.push({ course, lane: other.lane, lanes: 1, half: 'bottom' });
+      continue;
+    }
     if (ends.every((end) => end <= course.from)) closeGroup();
     const free = ends.findIndex((end) => end <= course.from);
     const lane = free === -1 ? ends.length : free;
@@ -246,8 +265,8 @@ const COMPACT_HEIGHT = 34;
         @for (item of day.courses; track $index) {
           <div
             class="ae-timetable__slot"
-            [style.top.px]="topOf(item.course.from)"
-            [style.height.px]="heightOf(item.course)"
+            [style.top.px]="placeTop(item)"
+            [style.height.px]="placeHeight(item)"
             [style.left.%]="(100 * item.lane) / item.lanes"
             [style.width.%]="100 / item.lanes"
           >
@@ -395,8 +414,18 @@ export class AeTimetable {
     return (to - from) * this.hourHeight();
   }
 
-  protected sizeOf({ course, lanes }: PlacedCourse): CourseSize {
-    const height = this.heightOf(course);
+  protected placeHeight({ course, half }: PlacedCourse) {
+    return this.heightOf(course) / (half ? 2 : 1);
+  }
+
+  protected placeTop(item: PlacedCourse) {
+    const below = item.half === 'bottom' ? this.placeHeight(item) : 0;
+    return this.topOf(item.course.from) + below;
+  }
+
+  protected sizeOf(item: PlacedCourse): CourseSize {
+    const { lanes } = item;
+    const height = this.placeHeight(item);
     if (height < COMPACT_HEIGHT || lanes > 2) return 'tiny';
     return height < FULL_HEIGHT || lanes > 1 ? 'compact' : 'full';
   }

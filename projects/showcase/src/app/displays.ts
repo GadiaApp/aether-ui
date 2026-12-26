@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   AeActions,
   AeButton,
@@ -36,7 +31,7 @@ interface Change {
   subject: string;
   change: CourseChange;
   room?: string;
-  formerRoom?: string;
+  text?: string;
 }
 
 const CHANGES: Omit<Change, 'id'>[] = [
@@ -48,25 +43,44 @@ const CHANGES: Omit<Change, 'id'>[] = [
     room: 'B204',
   },
   {
-    time: '10 h 05',
-    classroom: '1re C',
-    subject: 'Anglais',
+    time: '11 h 00',
+    classroom: '2de A',
+    subject: 'Histoire-géographie',
     change: 'room',
-    room: 'A112',
-    formerRoom: 'B201',
+    room: 'A105',
   },
   {
-    time: '11 h',
+    time: '11 h 00',
     classroom: '2de B',
     subject: 'Histoire-géographie',
     change: 'cancelled',
   },
   {
-    time: '14 h',
-    classroom: 'Tle A',
-    subject: 'Histoire-géographie, géopolitique et sciences politiques',
+    time: '13 h 00',
+    classroom: 'Tle D',
+    subject: 'HGGSP',
+    change: 'cancelled',
+  },
+  {
+    time: '13 h 55',
+    classroom: 'Tle D',
+    subject: 'HGGSP',
+    change: 'cancelled',
+  },
+  {
+    time: '15 h 05',
+    classroom: '2de A',
+    subject: 'Français',
     change: 'moved',
-    room: 'B105',
+    room: 'A106',
+    text: 'Déplacé à 16 h 00',
+  },
+  {
+    time: '16 h 00',
+    classroom: 'Tle D',
+    subject: 'Mathématiques',
+    change: 'substitute',
+    room: 'C201',
   },
 ];
 
@@ -100,13 +114,13 @@ const CHANGES: Omit<Change, 'id'>[] = [
     <section class="show-block">
       <ae-section-header heading="Hall" />
       <ae-display-preview label="hall, changements du jour et messages">
-        <ae-display-frame layout="wide-first">
+        <ae-display-frame layout="two" [side]="468">
           <ae-display-header
             time="9 h 58"
             date="Mardi 9 mars"
             week="A"
             next="10 h 05"
-            moment="break"
+            short="MY"
             [school]="school"
           />
           <ae-display-panel
@@ -121,15 +135,19 @@ const CHANGES: Omit<Change, 'id'>[] = [
                 [subject]="item.subject"
                 [change]="item.change"
                 [room]="item.room"
-                [formerRoom]="item.formerRoom"
+                [text]="item.text"
               />
             }
           </ae-display-panel>
           <ae-display-panel heading="Messages">
             <ae-display-message
-              text="Photos de classe jeudi matin, dans le gymnase."
+              heading="Photos de classe"
+              text="Jeudi 11 mars, au gymnase. Les horaires sont dans Gadia."
             />
-            <ae-display-message text="Le CDI ferme à 16 h aujourd’hui." />
+            <ae-display-message
+              heading="Club échecs"
+              text="Mardi à 12 h 15, salle A104. Ouvert à tous."
+            />
           </ae-display-panel>
         </ae-display-frame>
       </ae-display-preview>
@@ -138,18 +156,34 @@ const CHANGES: Omit<Change, 'id'>[] = [
       <ae-section-header heading="Étage" />
       <ae-display-preview
         data-theme="dark"
-        label="étage, cours par salle et salles libres"
+        label="étage, cours par salle, professeurs absents et salles libres"
       >
-        <ae-display-frame layout="wide-first">
+        <ae-display-frame layout="three">
           <ae-display-header
             time="9 h 58"
             date="Mardi 9 mars"
             week="A"
+            next="10 h 05"
             staleSince="9 h 41"
+            short="MY"
             [school]="school"
           />
-          <ae-display-panel heading="Cours par salle">
-            <ae-room-board [rooms]="rooms" />
+          <ae-room-board
+            label="Cours par salle, étage 2"
+            [hours]="['10 h 05', '11 h 00']"
+            [rooms]="rooms"
+          />
+          <ae-display-panel heading="Professeurs absents">
+            <ae-display-message
+              quiet
+              heading="Marc Lemoine"
+              text="Toute la journée"
+            />
+            <ae-display-message
+              quiet
+              heading="Isabelle Costa"
+              text="De 13 h 00 à 16 h 55"
+            />
           </ae-display-panel>
           <ae-display-panel heading="Salles libres">
             <ae-free-room-list [groups]="free" />
@@ -158,42 +192,94 @@ const CHANGES: Omit<Change, 'id'>[] = [
       </ae-display-preview>
     </section>
     <section class="show-block">
-      <ae-section-header heading="Autres écrans" />
+      <ae-section-header heading="Dates et messages" />
+      <div class="ae-cols-2-even">
+        <ae-display-preview label="prochaines dates">
+          <ae-display-frame>
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              moment="break"
+              next="10 h 05"
+              short="MY"
+              [school]="school"
+            />
+            <ae-display-panel heading="Prochaines dates">
+              @for (date of dates; track date.name) {
+                <ae-countdown-date
+                  [date]="date.date"
+                  [name]="date.name"
+                  [detail]="date.detail"
+                  [days]="date.days"
+                />
+              }
+            </ae-display-panel>
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview label="aucun changement">
+          <ae-display-frame>
+            <ae-display-header
+              time="17 h 10"
+              date="Mardi 9 mars"
+              week="A"
+              moment="over"
+              next="Demain, début à 8 h 00"
+              short="MY"
+              [school]="school"
+            />
+            <ae-display-panel
+              heading="Changements du jour"
+              empty="Aucun changement aujourd’hui"
+              emptyDetail="Tous les cours ont lieu à l’heure et dans la salle prévues."
+              emptyIcon="check-circle"
+            />
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview label="message urgent">
+          <ae-urgent-screen
+            heading="Les cours de l’après-midi sont annulés."
+            text="Les bus partent à 13 h, devant le gymnase."
+            time="Mardi 9 mars, 10 h 02"
+          />
+        </ae-display-preview>
+        <ae-display-preview label="écran à relier">
+          <ae-pairing-code code="K7MPX4RT" [minutesLeft]="9" />
+        </ae-display-preview>
+      </div>
+    </section>
+    <section class="show-block">
+      <ae-section-header heading="Portrait" />
       <div class="ae-cols-3">
         <ae-display-preview label="hall en portrait">
           <ae-display-frame orientation="portrait" layout="two">
             <ae-display-header
               time="9 h 58"
               date="Mardi 9 mars"
+              week="A"
               next="10 h 05"
+              short="MY"
               [school]="school"
             />
-            <ae-display-panel
-              heading="Changements du jour"
-              empty="Aucun changement aujourd’hui"
-            />
-            <ae-display-panel heading="Prochaines dates">
-              <ae-countdown-date
-                name="Fin du trimestre"
-                date="Mercredi 10 mars"
-                [days]="1"
-              />
-              <ae-countdown-date
-                name="Vacances de printemps"
-                date="Samedi 10 avril"
-                [days]="32"
+            <ae-display-panel heading="Changements du jour">
+              @for (item of day; track item.id) {
+                <ae-change-row
+                  [time]="item.time"
+                  [classroom]="item.classroom"
+                  [subject]="item.subject"
+                  [change]="item.change"
+                  [room]="item.room"
+                  [text]="item.text"
+                />
+              }
+            </ae-display-panel>
+            <ae-display-panel heading="Messages">
+              <ae-display-message
+                heading="Club échecs"
+                text="Mardi à 12 h 15, salle A104. Ouvert à tous."
               />
             </ae-display-panel>
           </ae-display-frame>
-        </ae-display-preview>
-        <ae-display-preview label="message urgent">
-          <ae-urgent-screen
-            text="Les cours de l’après-midi sont annulés. Les bus partent à 13 h."
-            [school]="school"
-          />
-        </ae-display-preview>
-        <ae-display-preview label="écran à relier">
-          <ae-pairing-code code="K7MPX4RT" />
         </ae-display-preview>
       </div>
     </section>
@@ -202,17 +288,19 @@ const CHANGES: Omit<Change, 'id'>[] = [
       <ae-card variant="flush">
         <ae-device-row
           online
-          name="Hall"
-          place="Bâtiment A, entrée"
-          lastSeen="à 9 h 57"
+          name="Hall d’entrée"
+          detail="Bâtiment A, rez-de-chaussée. 2 panneaux : changements, messages"
+          lastSeen="En ce moment"
         >
           <button aeActions aeButton size="sm">Composer</button>
         </ae-device-row>
         <ae-device-row
-          name="Étage 2"
-          place="Bâtiment B, escalier"
-          lastSeen="hier à 18 h"
-        />
+          name="Annexe des sports"
+          detail="Annexe. 1 panneau : cours"
+          lastSeen="Lundi 8 mars à 17 h 42"
+        >
+          <button aeActions aeButton size="sm">Composer</button>
+        </ae-device-row>
       </ae-card>
       <ae-layout-picker [(value)]="layout" />
     </section>
@@ -222,45 +310,78 @@ const CHANGES: Omit<Change, 'id'>[] = [
 })
 export class DisplaysPage {
   protected readonly school = 'Lycée Marguerite-Yourcenar';
-  protected readonly layout = signal<DisplayLayout>('wide-first');
-  private readonly all = computed(() =>
-    [0, 1, 2].flatMap((day) =>
-      CHANGES.map((change, index) => ({ ...change, id: `${day}-${index}` })),
-    ),
-  );
-  protected readonly changes = displayPages<Change>(this.all, 5);
+  protected readonly layout = signal<DisplayLayout>('two');
+  protected readonly day: Change[] = CHANGES.map((change, index) => ({
+    ...change,
+    id: String(index),
+  }));
+  protected readonly changes = displayPages(signal(this.day), 7);
   protected readonly rooms: BoardRoom[] = [
     {
+      room: 'B201',
+      lessons: [
+        { classroom: '1re F', subject: 'SES', color: 12 },
+        { classroom: '1re C', subject: 'Français', color: 2 },
+      ],
+    },
+    { room: 'B202', lessons: [null, null] },
+    {
+      room: 'B203',
+      lessons: [{ classroom: '2de G', subject: 'Espagnol', color: 7 }, null],
+    },
+    {
       room: 'B204',
-      now: { time: '9 h', classroom: '2de B', subject: 'Mathématiques' },
-      next: [
+      lessons: [
         {
-          time: '10 h 05',
           classroom: '2de B',
           subject: 'Histoire-géographie',
-          change: 'substitute',
+          color: 4,
+          substitute: 'Hélène Faure',
         },
         {
-          time: '11 h',
           classroom: '2de B',
           subject: 'Histoire-géographie',
-          change: 'cancelled',
+          color: 4,
+          cancelled: true,
         },
       ],
     },
     {
       room: 'B205',
-      next: [{ time: '10 h 05', classroom: 'Groupe', subject: 'Espagnol' }],
+      lessons: [
+        { classroom: '2de A', subject: 'Français', color: 2 },
+        { classroom: 'Tle A', subject: 'Philosophie', color: 9 },
+      ],
     },
   ];
   protected readonly free = [
     {
-      label: 'Bâtiment A',
+      label: 'À cet étage',
       rooms: [
-        { room: 'A108', until: '11 h 55' },
-        { room: 'A110', until: '11 h' },
+        { room: 'B202', until: '11 h 55' },
+        { room: 'B206', until: '10 h 55' },
       ],
     },
-    { label: 'Bâtiment B', rooms: [{ room: 'B101', until: '14 h' }] },
+  ];
+  protected readonly dates = [
+    {
+      date: 'Lundi 29 mars',
+      name: 'Lundi de Pâques',
+      detail: 'Férié, pas de cours',
+      days: 20,
+    },
+    {
+      date: 'Samedi 3 avril',
+      name: 'Vacances de printemps',
+      detail: 'Reprise lundi 19 avril',
+      days: 25,
+    },
+    {
+      date: 'Jeudi 6 mai',
+      name: 'Ascension',
+      detail: 'Férié, pas de cours',
+      days: 58,
+    },
+    { date: 'Vendredi 2 juillet', name: 'Fin du 3e trimestre', days: 115 },
   ];
 }

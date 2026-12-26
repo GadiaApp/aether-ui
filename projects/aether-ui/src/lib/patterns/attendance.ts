@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -8,9 +9,11 @@ import {
   inject,
   input,
   model,
+  output,
 } from '@angular/core';
 
 import { AeAvatar } from '../core/avatar';
+import { AeIconButton } from '../core/button';
 import { AeIcon } from '../core/icon';
 import { IconName } from '../core/icon-name';
 import { AeInput } from '../forms/input';
@@ -28,6 +31,7 @@ const KINDS = {
   excluded: { label: 'Exclusion', icon: 'sign-out' },
   present: { label: 'Présence', icon: 'check' },
   left: { label: 'Sorti du cours', icon: 'sign-out' },
+  exempt: { label: 'Dispensé', icon: 'file-text' },
 } satisfies Record<string, { label: string; icon: IconName }>;
 
 export type AttendanceKind = keyof typeof KINDS;
@@ -104,7 +108,16 @@ const REASONS = [
  */
 @Component({
   selector: 'ae-roll-call-row',
-  imports: [AeAttendanceSwitch, AeAvatar, AeInput, AeMinuteStepper],
+  imports: [
+    AeAttendanceChip,
+    AeAttendanceSwitch,
+    AeAvatar,
+    AeIcon,
+    AeIconButton,
+    AeInput,
+    AeMinuteStepper,
+    NgTemplateOutlet,
+  ],
   template: `
     @if (!compact()) {
       <ae-avatar
@@ -115,20 +128,36 @@ const REASONS = [
         [src]="photo()"
       />
     }
-    <div class="ae-rollcall__who">
-      <div class="ae-rollcall__name">{{ student() }}</div>
+    <ng-template #who>
+      <span class="ae-rollcall__name">{{ student() }}</span>
       @if (detail()) {
-        <div class="ae-rollcall__sub">{{ detail() }}</div>
+        &ngsp;<span class="ae-rollcall__sub">{{ detail() }}</span>
       }
-    </div>
-    <ae-attendance-switch
-      [student]="student()"
-      [size]="compact() ? 'touch' : 'compact'"
-      [excludable]="excludable() && !compact()"
-      [(value)]="status"
-    />
+    </ng-template>
+    @if (compact() && withMenu()) {
+      <button
+        type="button"
+        class="ae-rollcall__who"
+        [attr.aria-description]="menuLabel"
+        (click)="menuAsked.emit()"
+      >
+        <ng-container [ngTemplateOutlet]="who" />
+      </button>
+    } @else {
+      <div class="ae-rollcall__who">
+        <ng-container [ngTemplateOutlet]="who" />
+      </div>
+    }
     <div class="ae-rollcall__more">
-      @if (status() === 'late') {
+      @if (left(); as place) {
+        <span class="ae-rollcall__left">
+          <ae-icon size="sm" weight="bold" name="sign-out" />{{ place }}
+        </span>
+        <ng-content select="[aeActions]" />
+      } @else if (status() === 'late') {
+        @if (compact() && arrival()) {
+          <span class="ae-rollcall__arrival">Arrivée à {{ arrival() }}</span>
+        }
         <ae-minute-stepper [student]="student()" [(minutes)]="minutes" />
       } @else if (showReason() && status() !== 'present') {
         <select
@@ -146,11 +175,31 @@ const REASONS = [
         </select>
       }
     </div>
+    @if (compact() && status() === 'exempt') {
+      <ae-attendance-chip kind="exempt" />
+    } @else {
+      <ae-attendance-switch
+        [student]="student()"
+        [size]="compact() ? 'touch' : 'compact'"
+        [excludable]="excludable() && !compact()"
+        [(value)]="status"
+      />
+    }
+    @if (!compact() && withMenu()) {
+      <button
+        aeIconButton
+        size="sm"
+        icon="dots-three-vertical"
+        [label]="student() + ', ' + menuLabel"
+        (click)="menuAsked.emit()"
+      ></button>
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ae-rollcall',
     '[class.ae-rollcall--compact]': 'compact()',
+    '[attr.data-status]': "left() ? 'left' : status()",
     '(keydown)': 'type($event)',
   },
 })
@@ -164,11 +213,19 @@ export class AeRollCallRow {
   readonly excludable = input(true, { transform: booleanAttribute });
   /** Only for the school life office */
   readonly showReason = input(false, { transform: booleanAttribute });
+  /** Hour of the arrival of somebody late, for example "10 h 13", on a phone */
+  readonly arrival = input<string>();
+  /** Where a pupil went during the lesson, for example "Infirmerie depuis 10 h 20" */
+  readonly left = input<string>();
+  /** Gives access to the rest: exempt a pupil, let them out */
+  readonly withMenu = input(false, { transform: booleanAttribute });
+  readonly menuAsked = output<void>();
   readonly reasons = input(REASONS);
   readonly status = model<AttendanceStatus>('present');
   readonly minutes = model<number | null>(null);
   readonly reason = model<string>();
 
+  protected readonly menuLabel = 'dispense ou sortie';
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
 
   protected type(event: KeyboardEvent) {

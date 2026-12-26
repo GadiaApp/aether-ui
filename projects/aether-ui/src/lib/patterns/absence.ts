@@ -6,7 +6,6 @@ import {
 } from '@angular/core';
 
 import { AeButton } from '../core/button';
-import { AeIcon } from '../core/icon';
 
 /**
  * One version of what happened.
@@ -102,24 +101,22 @@ export class AeChangeLog {
  */
 @Component({
   selector: 'ae-contact-row',
-  imports: [AeIcon],
   template: `
     <div class="ae-contact__who">
-      <span class="ae-ui ae-strong">{{ name() }}</span>
-      <span class="ae-small ae-muted">{{ link() }}</span>
-      @if (access()) {
-        <span class="ae-small ae-subtle">{{ access() }}</span>
+      <strong class="ae-ui">{{ name() }}</strong>
+      &ngsp;<span class="ae-small ae-muted">{{
+        access() ? link() + ', ' + access() : link()
+      }}</span>
+      @if (phone(); as number) {
+        &ngsp;<a
+          class="ae-contact__phone"
+          [href]="'tel:' + number.replaceAll(' ', '')"
+          >{{ number }}</a
+        >
+      } @else {
+        &ngsp;<span class="ae-small ae-muted">Pas de téléphone</span>
       }
     </div>
-    @if (phone(); as number) {
-      <a class="ae-contact__phone" [href]="'tel:' + number.replaceAll(' ', '')">
-        <ae-icon size="sm" name="phone" /><span class="ae-num">{{
-          number
-        }}</span>
-      </a>
-    } @else {
-      <span class="ae-small ae-subtle">Pas de téléphone</span>
-    }
     <ng-content />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -129,7 +126,7 @@ export class AeContactRow {
   readonly name = input.required<string>();
   /** Link with the pupil, for example "Mère" */
   readonly link = input.required<string>();
-  /** What this person may see, for example "Accès complet" */
+  /** What this person may see, for example "accès complet" */
   readonly access = input<string>();
   readonly phone = input<string>();
 }
@@ -140,16 +137,21 @@ export class AeContactRow {
 @Component({
   selector: 'ae-request-card',
   template: `
-    <div class="ae-request__title" role="heading" [attr.aria-level]="level()">
-      {{ heading() }}
+    <div class="ae-request__text">
+      <span class="ae-request__notice">{{ notice() }}</span>
+      <strong class="ae-body" role="heading" [attr.aria-level]="level()">{{
+        heading()
+      }}</strong>
+      <span class="ae-ui ae-muted"><ng-content /></span>
     </div>
-    <div class="ae-ui ae-muted"><ng-content /></div>
     <ng-content select="[aeActions]" />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'ae-request' },
 })
 export class AeRequestCard {
+  readonly notice = input('Une réponse est attendue');
+  /** For example "Jeudi 4 mars, de 10 h 05 à 11 h 55" */
   readonly heading = input.required<string>();
-  readonly level = input(2);
+  readonly level = input(3);
 }

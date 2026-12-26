@@ -57,25 +57,44 @@ describe('layout', () => {
       expect(button.offsetHeight).toBeGreaterThanOrEqual(44);
   });
 
-  it('leaves room for the names in the roll call', async () => {
+  it('gives a finger enough room in the roll call of a phone', async () => {
     const page = await open('journee');
-    for (const name of find(page, '.ae-rollcall__name'))
-      expect(name.scrollWidth)
-        .withContext(name.textContent)
-        .toBeLessThanOrEqual(name.clientWidth);
     for (const option of find(
       page,
       '.ae-rollcall--compact .ae-rollcall__opt, .ae-choicelist__item',
     ))
       expect(option.offsetHeight).toBeGreaterThanOrEqual(44);
+    for (const name of find(page, '.ae-rollcall--compact .ae-rollcall__name'))
+      expect(name.offsetWidth)
+        .withContext(name.textContent)
+        .toBeGreaterThan(100);
   });
 
-  it('draws the frame of the current lesson above the bar of its subject', async () => {
-    const [lesson] = find(await open('journee'), '.ae-lesson.is-now');
-    const layer = (part: string) =>
-      Number(getComputedStyle(lesson, part).zIndex) || 0;
-    expect(getComputedStyle(lesson, '::after').borderLeftStyle).toBe('solid');
-    expect(layer('::after')).toBeGreaterThan(layer('::before'));
+  it('keeps the names of the pupils readable on two columns', async () => {
+    const page = await open('journee');
+    const [call] = find(page, '.ae-rollcalls--two');
+    call.style.width = '1104px';
+    for (const name of find(call, '.ae-rollcall__name'))
+      expect(name.offsetWidth)
+        .withContext(name.textContent)
+        .toBeGreaterThan(80);
+    const [first, last] = [
+      ...call.querySelectorAll<HTMLElement>('.ae-rollcall'),
+    ].filter((_, index, rows) => index === 0 || index === rows.length - 1);
+    expect(last.offsetLeft).toBeGreaterThan(first.offsetLeft);
+  });
+
+  it('draws the frame of the current lesson above everything in it', async () => {
+    const page = await open('journee');
+    const [card] = find(page, '.ae-lesson__card.is-now');
+    const [strip] = find(card, '.ae-lesson__strip');
+    const layer = (element: Element, part?: string) =>
+      Number(getComputedStyle(element, part).zIndex) || 0;
+    const frame = layer(card, '::after');
+    expect(getComputedStyle(card, '::after').borderLeftStyle).toBe('solid');
+    expect(frame).toBeGreaterThan(layer(card, '::before'));
+    expect(frame).toBeGreaterThan(layer(strip));
+    expect(layer(strip)).toBeGreaterThan(layer(card, '::before'));
   });
 
   it('keeps the screens of a hall readable from far away, and whole', async () => {
@@ -86,9 +105,9 @@ describe('layout', () => {
       screen.style.cssText = `width: ${width}px; height: ${height}px`;
       for (const part of [
         screen,
-        ...find(screen, '.ae-screen > *'),
+        screen.firstElementChild as HTMLElement,
         ...screen.querySelectorAll<HTMLElement>(
-          '.ae-screenpanel, .ae-screenpanel__body',
+          '.ae-screenhead, .ae-screenpanel, .ae-screenpanel__body, .ae-screenchange',
         ),
       ]) {
         const name = `${part.className}: ${part.textContent?.slice(0, 60)}`;
@@ -99,7 +118,9 @@ describe('layout', () => {
           .withContext(name)
           .toBeLessThanOrEqual(part.clientWidth + 1);
       }
-      for (const text of screen.querySelectorAll('span, p, h2, h3'))
+      for (const text of screen.querySelectorAll(
+        'span, strong, p, th, td, h1, h2, h3',
+      ))
         expect(parseFloat(getComputedStyle(text).fontSize))
           .withContext(text.textContent!)
           .toBeGreaterThanOrEqual(35.9);

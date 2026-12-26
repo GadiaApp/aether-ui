@@ -20,6 +20,9 @@
 .ph.ph-archive::before {
   content: "\e00c";
 }
+.ph.ph-arrow-circle-right::before {
+  content: "\e02e";
+}
 .ph.ph-arrow-clockwise::before {
   content: "\e036";
 }
@@ -125,11 +128,17 @@
 .ph.ph-check-circle::before {
   content: "\e184";
 }
+.ph.ph-circle-dashed::before {
+  content: "\e602";
+}
 .ph.ph-clipboard-text::before {
   content: "\e198";
 }
 .ph.ph-clock::before {
   content: "\e19a";
+}
+.ph.ph-clock-clockwise::before {
+  content: "\e19e";
 }
 .ph.ph-clock-countdown::before {
   content: "\ed2c";
@@ -139,6 +148,12 @@
 }
 .ph.ph-cloud-slash::before {
   content: "\e1b6";
+}
+.ph.ph-cloud-warning::before {
+  content: "\ea98";
+}
+.ph.ph-coffee::before {
+  content: "\e1c2";
 }
 .ph.ph-columns::before {
   content: "\e546";
@@ -154,6 +169,9 @@
 }
 .ph.ph-device-mobile::before {
   content: "\e1e0";
+}
+.ph.ph-door::before {
+  content: "\e61c";
 }
 .ph.ph-door-open::before {
   content: "\e7e6";
@@ -272,6 +290,9 @@
 .ph.ph-minus-circle::before {
   content: "\e32c";
 }
+.ph.ph-monitor::before {
+  content: "\e32e";
+}
 .ph.ph-moon::before {
   content: "\e330";
 }
@@ -340,6 +361,12 @@
 }
 .ph.ph-sun::before {
   content: "\e472";
+}
+.ph.ph-sun-horizon::before {
+  content: "\e5b6";
+}
+.ph.ph-swap::before {
+  content: "\e83c";
 }
 .ph.ph-table::before {
   content: "\e476";
@@ -418,6 +445,9 @@
 }
 .ph-bold.ph-archive::before {
   content: "\e00c";
+}
+.ph-bold.ph-arrow-circle-right::before {
+  content: "\e02e";
 }
 .ph-bold.ph-arrow-clockwise::before {
   content: "\e036";
@@ -524,11 +554,17 @@
 .ph-bold.ph-check-circle::before {
   content: "\e184";
 }
+.ph-bold.ph-circle-dashed::before {
+  content: "\e602";
+}
 .ph-bold.ph-clipboard-text::before {
   content: "\e198";
 }
 .ph-bold.ph-clock::before {
   content: "\e19a";
+}
+.ph-bold.ph-clock-clockwise::before {
+  content: "\e19e";
 }
 .ph-bold.ph-clock-countdown::before {
   content: "\ed2c";
@@ -538,6 +574,12 @@
 }
 .ph-bold.ph-cloud-slash::before {
   content: "\e1b6";
+}
+.ph-bold.ph-cloud-warning::before {
+  content: "\ea98";
+}
+.ph-bold.ph-coffee::before {
+  content: "\e1c2";
 }
 .ph-bold.ph-columns::before {
   content: "\e546";
@@ -553,6 +595,9 @@
 }
 .ph-bold.ph-device-mobile::before {
   content: "\e1e0";
+}
+.ph-bold.ph-door::before {
+  content: "\e61c";
 }
 .ph-bold.ph-door-open::before {
   content: "\e7e6";
@@ -671,6 +716,9 @@
 .ph-bold.ph-minus-circle::before {
   content: "\e32c";
 }
+.ph-bold.ph-monitor::before {
+  content: "\e32e";
+}
 .ph-bold.ph-moon::before {
   content: "\e330";
 }
@@ -739,6 +787,12 @@
 }
 .ph-bold.ph-sun::before {
   content: "\e472";
+}
+.ph-bold.ph-sun-horizon::before {
+  content: "\e5b6";
+}
+.ph-bold.ph-swap::before {
+  content: "\e83c";
 }
 .ph-bold.ph-table::before {
   content: "\e476";
@@ -817,6 +871,9 @@
 }
 .ph-fill.ph-archive::before {
   content: "\e00c";
+}
+.ph-fill.ph-arrow-circle-right::before {
+  content: "\e02e";
 }
 .ph-fill.ph-arrow-clockwise::before {
   content: "\e036";
@@ -923,11 +980,17 @@
 .ph-fill.ph-check-circle::before {
   content: "\e184";
 }
+.ph-fill.ph-circle-dashed::before {
+  content: "\e602";
+}
 .ph-fill.ph-clipboard-text::before {
   content: "\e198";
 }
 .ph-fill.ph-clock::before {
   content: "\e19a";
+}
+.ph-fill.ph-clock-clockwise::before {
+  content: "\e19e";
 }
 .ph-fill.ph-clock-countdown::before {
   content: "\ed2c";
@@ -937,6 +1000,12 @@
 }
 .ph-fill.ph-cloud-slash::before {
   content: "\e1b6";
+}
+.ph-fill.ph-cloud-warning::before {
+  content: "\ea98";
+}
+.ph-fill.ph-coffee::before {
+  content: "\e1c2";
 }
 .ph-fill.ph-columns::before {
   content: "\e546";
@@ -952,6 +1021,9 @@
 }
 .ph-fill.ph-device-mobile::before {
   content: "\e1e0";
+}
+.ph-fill.ph-door::before {
+  content: "\e61c";
 }
 .ph-fill.ph-door-open::before {
   content: "\e7e6";
@@ -1070,6 +1142,9 @@
 .ph-fill.ph-minus-circle::before {
   content: "\e32c";
 }
+.ph-fill.ph-monitor::before {
+  content: "\e32e";
+}
 .ph-fill.ph-moon::before {
   content: "\e330";
 }
@@ -1138,6 +1213,12 @@
 }
 .ph-fill.ph-sun::before {
   content: "\e472";
+}
+.ph-fill.ph-sun-horizon::before {
+  content: "\e5b6";
+}
+.ph-fill.ph-swap::before {
+  content: "\e83c";
 }
 .ph-fill.ph-table::before {
   content: "\e476";
@@ -1220,6 +1301,14 @@
 }
 .ph-duotone.ph-archive::after {
   content: "\e00d";
+  margin-left: -1em;
+}
+.ph-duotone.ph-arrow-circle-right::before {
+  content: "\e02e";
+  opacity: 0.2;
+}
+.ph-duotone.ph-arrow-circle-right::after {
+  content: "\e02f";
   margin-left: -1em;
 }
 .ph-duotone.ph-arrow-clockwise::before {
@@ -1502,6 +1591,14 @@
   content: "\e185";
   margin-left: -1em;
 }
+.ph-duotone.ph-circle-dashed::before {
+  content: "\e602";
+  opacity: 0.2;
+}
+.ph-duotone.ph-circle-dashed::after {
+  content: "\e603";
+  margin-left: -1em;
+}
 .ph-duotone.ph-clipboard-text::before {
   content: "\e198";
   opacity: 0.2;
@@ -1516,6 +1613,14 @@
 }
 .ph-duotone.ph-clock::after {
   content: "\e19b";
+  margin-left: -1em;
+}
+.ph-duotone.ph-clock-clockwise::before {
+  content: "\e19e";
+  opacity: 0.2;
+}
+.ph-duotone.ph-clock-clockwise::after {
+  content: "\e19f";
   margin-left: -1em;
 }
 .ph-duotone.ph-clock-countdown::before {
@@ -1540,6 +1645,22 @@
 }
 .ph-duotone.ph-cloud-slash::after {
   content: "\e1b7";
+  margin-left: -1em;
+}
+.ph-duotone.ph-cloud-warning::before {
+  content: "\ea98";
+  opacity: 0.2;
+}
+.ph-duotone.ph-cloud-warning::after {
+  content: "\ea99";
+  margin-left: -1em;
+}
+.ph-duotone.ph-coffee::before {
+  content: "\e1c2";
+  opacity: 0.2;
+}
+.ph-duotone.ph-coffee::after {
+  content: "\e1c3";
   margin-left: -1em;
 }
 .ph-duotone.ph-columns::before {
@@ -1580,6 +1701,14 @@
 }
 .ph-duotone.ph-device-mobile::after {
   content: "\e1e1";
+  margin-left: -1em;
+}
+.ph-duotone.ph-door::before {
+  content: "\e61c";
+  opacity: 0.2;
+}
+.ph-duotone.ph-door::after {
+  content: "\e61d";
   margin-left: -1em;
 }
 .ph-duotone.ph-door-open::before {
@@ -1894,6 +2023,14 @@
   content: "\e32d";
   margin-left: -1em;
 }
+.ph-duotone.ph-monitor::before {
+  content: "\e32e";
+  opacity: 0.2;
+}
+.ph-duotone.ph-monitor::after {
+  content: "\e32f";
+  margin-left: -1em;
+}
 .ph-duotone.ph-moon::before {
   content: "\e330";
   opacity: 0.2;
@@ -2076,6 +2213,22 @@
 }
 .ph-duotone.ph-sun::after {
   content: "\e473";
+  margin-left: -1em;
+}
+.ph-duotone.ph-sun-horizon::before {
+  content: "\e5b6";
+  opacity: 0.2;
+}
+.ph-duotone.ph-sun-horizon::after {
+  content: "\e5b7";
+  margin-left: -1em;
+}
+.ph-duotone.ph-swap::before {
+  content: "\e83c";
+  opacity: 0.2;
+}
+.ph-duotone.ph-swap::after {
+  content: "\e83d";
   margin-left: -1em;
 }
 .ph-duotone.ph-table::before {

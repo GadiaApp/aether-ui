@@ -6,8 +6,9 @@ import {
 } from '@angular/core';
 
 import { AeIcon } from '../core/icon';
+import { plural } from '../shared/french';
 
-const SHORT_TEXT = 90;
+const SHORT_TITLE = 60;
 
 /**
  * Urgent message, alone on the screen. It is not an alarm: a screen can be off.
@@ -18,15 +19,13 @@ const SHORT_TEXT = 90;
   template: `
     <div class="ae-screenurgent__inner" role="alert">
       <span class="ae-screenurgent__label">
-        <ae-icon weight="fill" name="megaphone" />Message urgent
+        <ae-icon weight="fill" name="warning" />Message urgent
       </span>
-      <p
-        class="ae-screenurgent__text"
-        [class.ae-screenurgent__text--long]="long()"
-      >
-        {{ text() }}
-      </p>
-      <span class="ae-screenurgent__label">{{ school() }}</span>
+      <h1 [class.is-long]="long()">{{ heading() }}</h1>
+      @if (text()) {
+        <p>{{ text() }}</p>
+      }
+      <span>{{ time() }}</span>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,11 +35,13 @@ const SHORT_TEXT = 90;
   },
 })
 export class AeUrgentScreen {
-  readonly text = input.required<string>();
-  readonly school = input.required<string>();
+  readonly heading = input.required<string>();
+  readonly text = input<string>();
+  /** When it was sent, for example "Mardi 9 mars, 10 h 02" */
+  readonly time = input.required<string>();
   readonly orientation = input<'landscape' | 'portrait'>('landscape');
 
-  protected readonly long = computed(() => this.text().length > SHORT_TEXT);
+  protected readonly long = computed(() => this.heading().length > SHORT_TITLE);
 }
 
 /**
@@ -50,16 +51,23 @@ export class AeUrgentScreen {
   selector: 'ae-pairing-code',
   template: `
     <div class="ae-screenpair">
-      <p class="ae-screenpair__text">Pour relier cet écran</p>
-      <p class="ae-screenpair__code" role="img" [attr.aria-label]="spelled()">
+      <h1>Reliez cet écran à Gadia</h1>
+      <p>
+        Dans Gadia, ouvrez «&nbsp;Écrans&nbsp;», puis «&nbsp;Relier un
+        écran&nbsp;», et recopiez ce code.
+      </p>
+      <strong
+        class="ae-screenpair__code"
+        role="img"
+        [attr.aria-label]="spelled()"
+      >
         @for (part of parts(); track $index) {
           <span>{{ part }}</span>
         }
-      </p>
-      <p class="ae-screenpair__text">
-        Dans Gadia, ouvrez «&nbsp;Écrans d’information&nbsp;» et recopiez ce
-        code.
-      </p>
+      </strong>
+      @if (minutesLeft(); as minutes) {
+        <span>Un nouveau code apparaîtra dans {{ written(minutes) }}.</span>
+      }
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,11 +78,20 @@ export class AeUrgentScreen {
 })
 export class AePairingCode {
   readonly code = input.required<string>();
+  readonly minutesLeft = input<number>();
   readonly orientation = input<'landscape' | 'portrait'>('landscape');
 
-  /** Four by four: a code is easier to copy in short parts */
-  protected readonly parts = computed(() => this.code().match(/.{1,4}/g) ?? []);
+  /** In two parts: a code is easier to copy */
+  protected readonly parts = computed(() => {
+    const code = this.code();
+    const middle = Math.ceil(code.length / 2);
+    return [code.slice(0, middle), code.slice(middle)];
+  });
   protected readonly spelled = computed(
     () => `Code ${[...this.code()].join(' ')}`,
   );
+
+  protected written(minutes: number) {
+    return plural(minutes, 'minute');
+  }
 }
