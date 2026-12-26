@@ -140,6 +140,26 @@ describe('layout', () => {
       expect(moves(part)).withContext(part.className).toBe(false);
   });
 
+  it('slides the other lines when a change comes in', async () => {
+    delete document.documentElement.dataset['motion'];
+    const harness = await RouterTestingHarness.create('/ecrans');
+    const page = harness.routeNativeElement!;
+    const button = find(page, 'button').find(({ textContent }) =>
+      textContent!.includes('Ajouter un changement'),
+    )!;
+    const list = button.closest('section')!;
+    const [first, second] = find(list, '.ae-screenchange');
+    await new Promise((done) => setTimeout(done, 50));
+    button.click();
+    harness.detectChanges();
+    await new Promise((done) => setTimeout(done));
+    const added = find(list, '.ae-screenchange')[1];
+    expect(added.textContent).toContain('Nouveau');
+    expect(added.getAnimations().length).withContext('added').toBe(1);
+    expect(second.getAnimations().length).withContext('pushed').toBe(1);
+    expect(first.offsetTop).toBeLessThan(added.offsetTop);
+  });
+
   it('stops every movement of a screen when it is asked to', async () => {
     const page = await open('ecrans');
     for (const part of find(page, '.ae-screen *, .ae-door *'))

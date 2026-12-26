@@ -10,6 +10,7 @@ import {
 
 import { AeIcon } from '../core/icon';
 import { IconName } from '../core/icon-name';
+import { flowChanges } from './flow';
 import { AeDisplayTicker } from './ticker';
 
 /**
@@ -293,4 +294,8 @@ export class AeDisplayPanel {
   readonly emptyDetail = input<string>();
   /** "check-circle" is good news, in green */
   readonly emptyIcon = input<IconName>('calendar-blank');
+
+  constructor() {
+    flowChanges();
+  }
 }

@@ -275,6 +275,7 @@ const poster = (width: number, height: number, title: string) =>
                 [change]="item.change"
                 [room]="item.room"
                 [text]="item.text"
+                [fresh]="item.fresh ?? false"
               />
             }
           </ae-display-panel>
@@ -290,6 +291,14 @@ const poster = (width: number, height: number, title: string) =>
           </ae-display-panel>
         </ae-display-frame>
       </ae-display-preview>
+      <div>
+        <button aeButton size="sm" (click)="addChange()">
+          Ajouter un changement
+        </button>
+        <button aeButton size="sm" (click)="cancelFirst()">
+          Annuler le premier cours
+        </button>
+      </div>
     </section>
     <section class="show-block">
       <ae-section-header heading="Étage" />
@@ -354,6 +363,23 @@ const poster = (width: number, height: number, title: string) =>
                 />
               }
             </ae-display-panel>
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview label="message long sur une page à part">
+          <ae-display-frame>
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              short="MY"
+              [page]="2"
+              [pages]="2"
+              [school]="school"
+            />
+            <ae-message-page
+              heading="Portes ouvertes"
+              text="Samedi 13 mars, de 9 h à 13 h, dans le hall et les salles du bâtiment A. Les élèves volontaires pour accueillir les familles s’inscrivent à la vie scolaire avant jeudi midi. Un repas froid est prévu pour eux. Les cours du samedi matin ont lieu normalement dans le bâtiment B."
+            />
           </ae-display-frame>
         </ae-display-preview>
         <ae-display-preview label="aucun changement">
@@ -930,15 +956,10 @@ export class DisplaysPage {
     ...change,
     id: String(index),
   }));
-  protected readonly changes = displayPages(
-    signal([
-      ...this.day,
-      ...this.day
-        .slice(0, 3)
-        .map((change) => ({ ...change, id: `later-${change.id}` })),
-    ]),
-    7,
+  protected readonly today = signal<(Change & { fresh?: boolean })[]>(
+    this.day.slice(0, 5),
   );
+  protected readonly changes = displayPages(this.today, 7);
   protected readonly rooms: BoardRoom[] = [
     {
       room: 'B201',
@@ -1327,6 +1348,29 @@ export class DisplaysPage {
     },
     { name: 'CDI', detail: 'Hors ligne depuis 8 h 10' },
   ];
+
+  protected addChange() {
+    this.today.update(([first, ...others]) => [
+      first,
+      {
+        id: `new-${others.length}`,
+        time: '10 h 05',
+        classroom: '1re C',
+        subject: 'Anglais',
+        change: 'room',
+        room: 'A108',
+        fresh: true,
+      },
+      ...others,
+    ]);
+  }
+
+  protected cancelFirst() {
+    this.today.update(([first, ...others]) => [
+      { ...first, change: 'cancelled', room: undefined },
+      ...others,
+    ]);
+  }
 
   protected addPage() {
     const id = `page-${Date.now()}`;

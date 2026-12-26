@@ -10,6 +10,7 @@ import { AeIcon } from '../core/icon';
 import { IconName } from '../core/icon-name';
 import { COURSE_CHANGES, CourseChange } from '../patterns/course-change';
 import { subjectClass } from '../patterns/subject';
+import { flowChanges } from './flow';
 
 /** What happens in a room now. An absence never has its reason */
 export type DoorState =
@@ -129,7 +130,7 @@ function noteOf({ change, room }: DoorLesson) {
         <div class="ae-door__rest">
           <h2>Reste de la journée</h2>
           <ol>
-            @for (lesson of lines(); track $index) {
+            @for (lesson of lines(); track lesson.key) {
               <li [class.is-cancelled]="lesson.change === 'cancelled'">
                 <strong class="ae-door__time">{{ lesson.time }}</strong>
                 &ngsp;<strong class="ae-door__class">{{
@@ -190,6 +191,14 @@ export class AeDoorScreen {
   protected readonly lines = computed(() =>
     this.rest()
       .slice(0, LINES)
-      .map((lesson) => ({ ...lesson, note: noteOf(lesson) })),
+      .map((lesson) => ({
+        ...lesson,
+        key: `${lesson.time} ${lesson.classroom} ${lesson.subject}`,
+        note: noteOf(lesson),
+      })),
   );
+
+  constructor() {
+    flowChanges();
+  }
 }

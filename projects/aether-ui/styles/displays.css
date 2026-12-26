@@ -1301,6 +1301,9 @@
   line-height: 1.36;
   text-wrap: pretty;
 }
+.ae-screennotice p.is-long {
+  font-size: calc(52 * var(--display-unit));
+}
 .ae-screen--portrait .ae-screennotice {
   flex-direction: column;
   justify-content: center;
@@ -1891,9 +1894,6 @@
 .ae-screenhead__news {
   animation: ae-screen-rise var(--display-rise) var(--display-curve);
 }
-.ae-screenchange.is-fresh {
-  animation: ae-screen-fall var(--display-enter) var(--display-curve);
-}
 .ae-screenhead__pages > .is-now > span {
   animation: ae-screen-fill linear backwards;
 }
@@ -1927,12 +1927,6 @@
   from {
     opacity: 0;
     transform: translateY(calc(34 * var(--display-unit)));
-  }
-}
-@keyframes ae-screen-fall {
-  from {
-    opacity: 0;
-    transform: translateY(calc(-28 * var(--display-unit)));
   }
 }
 @keyframes ae-screen-fill {
@@ -1982,7 +1976,6 @@
     .ae-screenhead__time,
     .ae-screenhead__news,
     .ae-screenhead__pages span,
-    .ae-screenchange,
     .ae-ticker__run
   ) {
   animation: none !important;

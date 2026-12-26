@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
   AeAlertScreen,
+  AeChangeRow,
   AeCountdownDate,
   AeDepartureRow,
   AeDisplayHeader,
@@ -521,5 +522,75 @@ describe('AePageStrip', () => {
     press('Supprimer');
     expect(order()).toEqual(['a']);
     expect(fixture.nativeElement.textContent).not.toContain('Supprimer');
+  });
+});
+
+@Component({
+  imports: [AeChangeRow, AeDisplayPanel],
+  template: `
+    <ae-display-panel heading="Changements" [attr.data-motion]="motion()">
+      @for (item of items(); track item) {
+        <ae-change-row
+          time="8 h"
+          subject="Latin"
+          [classroom]="item"
+          [change]="change()"
+        />
+      }
+    </ae-display-panel>
+  `,
+})
+class Changes {
+  readonly items = signal(['a', 'b']);
+  readonly change = signal<'room' | 'cancelled'>('room');
+  readonly motion = signal<string | null>(null);
+}
+
+describe('what changes on a screen', () => {
+  const animate = Element.prototype.animate;
+  let fixture: ComponentFixture<Changes>;
+  let moved: string[];
+  const settle = async () => {
+    await fixture.whenStable();
+    await new Promise((done) => setTimeout(done));
+  };
+
+  beforeEach(async () => {
+    moved = [];
+    Element.prototype.animate = function (this: Element, frames) {
+      const [from] = frames as Keyframe[];
+      if (from['opacity'] === 0) moved.push(this.tagName.toLowerCase());
+      return {} as Animation;
+    };
+    fixture = TestBed.createComponent(Changes);
+    fixture.autoDetectChanges();
+    await settle();
+  });
+  afterEach(() => (Element.prototype.animate = animate));
+
+  it('brings in a new line, but nothing at first', async () => {
+    expect(moved).toEqual([]);
+    fixture.componentInstance.items.set(['a', 'new', 'b']);
+    await settle();
+    expect(moved).toEqual(['ae-change-row']);
+  });
+
+  it('brings in what now happens to a lesson', async () => {
+    fixture.componentInstance.change.set('cancelled');
+    await settle();
+    expect(moved).toEqual(['ae-change-tag', 'ae-change-tag']);
+  });
+
+  it('does not move when another page of the list is shown', async () => {
+    fixture.componentInstance.items.set(['c', 'd']);
+    await settle();
+    expect(moved).toEqual([]);
+  });
+
+  it('does not move on a screen that must stay still', async () => {
+    fixture.componentInstance.motion.set('none');
+    fixture.componentInstance.items.set(['a', 'new', 'b']);
+    await settle();
+    expect(moved).toEqual([]);
   });
 });

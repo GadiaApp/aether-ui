@@ -37,12 +37,12 @@ const capitalize = (text: string) =>
 @Component({
   selector: 'ae-event-list',
   template: `
-    @for (group of shown(); track $index) {
+    @for (group of shown(); track group.label) {
       @if (!compact()) {
         <h3>{{ group.label }}</h3>
       }
       <ul>
-        @for (event of group.events; track $index) {
+        @for (event of group.events; track event.key) {
           <li>
             @if (compact()) {
               <strong>{{ event.title }}</strong>&ngsp;<span>{{
@@ -82,6 +82,7 @@ export class AeEventList {
       label,
       events: events.map((event) => ({
         ...event,
+        key: `${event.day} ${event.hour} ${event.title}`,
         line: [event.day, event.hour, event.place].filter(Boolean).join(', '),
         detail: [event.place && capitalize(event.place), event.audience]
           .filter(Boolean)
@@ -187,11 +188,11 @@ const OPENINGS: Record<OpeningState, { icon: IconName; text: string }> = {
   selector: 'ae-opening-status',
   imports: [AeIcon],
   template: `
-    <strong class="ae-screenopening__state">
-      <ae-icon weight="bold" [name]="opening().icon" />{{
-        text() ?? opening().text
-      }}
-    </strong>
+    @for (word of [text() ?? opening().text]; track word) {
+      <strong class="ae-screenopening__state">
+        <ae-icon weight="bold" [name]="opening().icon" />{{ word }}
+      </strong>
+    }
     @if (seats() !== undefined) {
       &ngsp;<span class="ae-screenopening__seats">
         <strong>{{ seats() }}</strong>&ngsp;<span>{{
