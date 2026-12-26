@@ -41,7 +41,12 @@ export function flowChanges() {
           .filter((node) => node.isConnected && !before.has(node)),
       );
       for (const part of added)
-        if (part.matches(PARTS) && !isAnotherList(part, added)) come(part);
+        if (
+          part.matches(PARTS) &&
+          !isInside(part, added) &&
+          !isAnotherList(part, added)
+        )
+          come(part);
       for (const [part, top] of places) {
         const from = before.get(part);
         if (from !== undefined && from !== top) slide(part, from - top);
@@ -69,6 +74,10 @@ const placesIn = (host: HTMLElement) =>
 const isStill = (host: HTMLElement) =>
   matchMedia('(prefers-reduced-motion: reduce)').matches ||
   host.closest(STILL) !== null;
+
+/** A new line already brings what it contains */
+const isInside = (part: HTMLElement, added: Set<HTMLElement>) =>
+  [...added].some((other) => other !== part && other.contains(part));
 
 const isAnotherList = (part: HTMLElement, added: Set<HTMLElement>) =>
   [...part.parentElement!.children].every((one) =>
