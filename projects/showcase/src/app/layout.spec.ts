@@ -142,7 +142,7 @@ describe('layout', () => {
 
   it('stops every movement of a screen when it is asked to', async () => {
     const page = await open('ecrans');
-    for (const part of find(page, '.ae-screen *'))
+    for (const part of find(page, '.ae-screen *, .ae-door *'))
       expect(getComputedStyle(part).animationName)
         .withContext(part.className)
         .toBe('none');

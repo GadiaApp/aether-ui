@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -70,50 +71,51 @@ function noteOf({ change, room }: DoorLesson) {
           >
         }
       </div>
-      @let now = state();
-      <div [class]="'ae-door__now ae-door__now--' + now.kind + ' ' + color()">
-        @switch (now.kind) {
-          @case ('lesson') {
-            <span class="ae-door__label">En ce moment</span>
-            &ngsp;<strong class="ae-door__title">{{ now.classroom }}</strong>
-            &ngsp;<span class="ae-door__subject">{{ now.subject }}</span>
-            &ngsp;<span class="ae-door__hours"
-              >De {{ now.from }} à {{ now.to }}</span
-            >
-            @if (now.substitute) {
-              &ngsp;<strong class="ae-door__substitute"
-                ><ae-icon weight="bold" name="user-switch" />Avec
-                {{ now.substitute }}</strong
+      @for (now of [state()]; track key()) {
+        <div [class]="'ae-door__now ae-door__now--' + now.kind + ' ' + color()">
+          @switch (now.kind) {
+            @case ('lesson') {
+              <span class="ae-door__label">En ce moment</span>
+              &ngsp;<strong class="ae-door__title">{{ now.classroom }}</strong>
+              &ngsp;<span class="ae-door__subject">{{ now.subject }}</span>
+              &ngsp;<span class="ae-door__hours"
+                >De {{ now.from }} à {{ now.to }}</span
               >
+              @if (now.substitute) {
+                &ngsp;<strong class="ae-door__substitute"
+                  ><ae-icon weight="bold" name="user-switch" />Avec
+                  {{ now.substitute }}</strong
+                >
+              }
+            }
+            @case ('free') {
+              <strong class="ae-door__title"
+                ><ae-icon weight="bold" name="door-open" />Libre</strong
+              >
+              &ngsp;<span>jusqu’à {{ now.until ?? 'ce soir' }}</span>
+            }
+            @case ('moved') {
+              <strong>{{ now.lesson }}</strong>
+              &ngsp;<strong class="ae-door__title"
+                >Ce cours a lieu en {{ now.room
+                }}<ae-icon weight="bold" name="arrow-right"
+              /></strong>
+            }
+            @case ('closed') {
+              <strong class="ae-door__title"
+                ><ae-icon weight="bold" name="lock" />Salle fermée</strong
+              >
+              &ngsp;<span>{{ now.detail }}</span>
+            }
+            @case ('over') {
+              <strong class="ae-door__title">Plus de cours aujourd’hui</strong>
+              @if (now.detail) {
+                &ngsp;<span class="ae-door__lines">{{ now.detail }}</span>
+              }
             }
           }
-          @case ('free') {
-            <strong class="ae-door__title"
-              ><ae-icon weight="bold" name="door-open" />Libre</strong
-            >
-            &ngsp;<span>jusqu’à {{ now.until ?? 'ce soir' }}</span>
-          }
-          @case ('moved') {
-            <strong>{{ now.lesson }}</strong>
-            &ngsp;<strong class="ae-door__title"
-              >Ce cours a lieu en {{ now.room
-              }}<ae-icon weight="bold" name="arrow-right"
-            /></strong>
-          }
-          @case ('closed') {
-            <strong class="ae-door__title"
-              ><ae-icon weight="bold" name="lock" />Salle fermée</strong
-            >
-            &ngsp;<span>{{ now.detail }}</span>
-          }
-          @case ('over') {
-            <strong class="ae-door__title">Plus de cours aujourd’hui</strong>
-            @if (now.detail) {
-              &ngsp;<span class="ae-door__lines">{{ now.detail }}</span>
-            }
-          }
-        }
-      </div>
+        </div>
+      }
       @if (next(); as lesson) {
         <p class="ae-door__next">
           <span class="ae-door__label">Ensuite</span>
@@ -151,6 +153,7 @@ function noteOf({ change, room }: DoorLesson) {
   host: {
     class: 'ae-door',
     '[class.ae-door--landscape]': "orientation() === 'landscape'",
+    '[attr.data-motion]': "still() ? 'none' : null",
   },
 })
 export class AeDoorScreen {
@@ -166,6 +169,11 @@ export class AeDoorScreen {
   readonly rest = input<DoorLesson[]>([]);
   /** Hour of the last answer, only when the network is down */
   readonly staleSince = input<string>();
+  /** Nothing moves, for a device that is too slow */
+  readonly still = input(false, { transform: booleanAttribute });
+
+  /** Another state is a new element, which comes in. The same one in a new answer is not */
+  protected readonly key = computed(() => JSON.stringify(this.state()));
 
   /** "B204" can be read from far away, "Gymnase" would not fit at this size */
   protected readonly long = computed(() => this.room().length > SHORT_ROOM);

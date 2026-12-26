@@ -230,9 +230,20 @@ describe('displays of the life of a school', () => {
     expect(text('.ae-door__now')).toBe('Libre jusqu’à 13 h');
   });
 
+  it('brings in another state, but not the same one again', async () => {
+    const now = () => fixture.nativeElement.querySelector('.ae-door__now');
+    const first = now();
+    host.state.set({ kind: 'free' });
+    await fixture.whenStable();
+    expect(now()).toBe(first);
+    host.state.set({ kind: 'free', until: '13 h' });
+    await fixture.whenStable();
+    expect(now()).not.toBe(first);
+  });
+
   it('gives a room its subject colour only during a lesson', async () => {
-    const now = fixture.nativeElement.querySelector('.ae-door__now');
-    expect(now.className).not.toContain('subject-');
+    const now = () => fixture.nativeElement.querySelector('.ae-door__now');
+    expect(now().className).not.toContain('subject-');
     host.state.set({
       kind: 'lesson',
       classroom: '2de B',
@@ -242,7 +253,7 @@ describe('displays of the life of a school', () => {
       to: '11 h',
     });
     await fixture.whenStable();
-    expect(now.classList).toContain('subject-4');
+    expect(now().classList).toContain('subject-4');
   });
 
   it('says what happens to the next lessons, six at most', () => {
