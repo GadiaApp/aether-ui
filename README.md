@@ -3,8 +3,17 @@
 The design system of [Gadia](https://github.com/GadiaApp), as Angular components.
 
 - `projects/aether-ui`: the library, `@gadia/aether-ui`. See its [README](projects/aether-ui/README.md) to use it.
-- `projects/showcase`: every component on nine pages, in both themes and both densities.
+- `projects/showcase`: every component on ten pages, in both themes and both densities.
 - `design-system`: the values of the design system, the corrections made to them and why, and the list of icons.
+
+## What belongs here
+
+Aether is the UI library of Gadia: it holds the components that can be used again.
+
+- A component that could serve two pages is made here, even when only one page needs it today.
+- It receives its data and says what the person did. It never calls the API and knows no rule of the school: the application checks, and gives the text of a problem.
+- What stays in the application: pages, calls to the API, and the texts that depend on its data.
+- Before making a component in the application, look in the showcase, then here.
 
 ## Work on it
 

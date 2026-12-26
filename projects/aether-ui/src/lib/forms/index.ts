@@ -4,3 +4,7 @@ export * from './file-drop';
 export * from './input';
 export * from './step-form';
 export * from './text-controls';
+export * from './checkbox-group';
+export * from './code-input';
+export * from './result-picker';
+export * from './row-editor';
