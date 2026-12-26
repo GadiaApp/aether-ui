@@ -71,7 +71,8 @@ function noteOf({ change, room }: DoorLesson) {
           >
         }
       </div>
-      @for (now of [state()]; track key()) {
+      @for (item of shown(); track item.key) {
+        @let now = item.state;
         <div [class]="'ae-door__now ae-door__now--' + now.kind + ' ' + color()">
           @switch (now.kind) {
             @case ('lesson') {
@@ -173,7 +174,10 @@ export class AeDoorScreen {
   readonly still = input(false, { transform: booleanAttribute });
 
   /** Another state is a new element, which comes in. The same one in a new answer is not */
-  protected readonly key = computed(() => JSON.stringify(this.state()));
+  protected readonly shown = computed(() => {
+    const state = this.state();
+    return [{ key: JSON.stringify(state), state }];
+  });
 
   /** "B204" can be read from far away, "Gymnase" would not fit at this size */
   protected readonly long = computed(() => this.room().length > SHORT_ROOM);
