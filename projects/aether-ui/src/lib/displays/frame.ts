@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -32,6 +33,7 @@ export type DisplayLayout = 'one' | 'two' | 'three';
   host: {
     class: 'ae-screen',
     '[class.ae-screen--portrait]': "orientation() === 'portrait'",
+    '[class.is-side-first]': 'sideFirst()',
     '[attr.data-layout]': 'layout()',
   },
 })
@@ -40,6 +42,8 @@ export class AeDisplayFrame {
   readonly layout = input<DisplayLayout>('one');
   /** Width of the narrow panels, in pixels of a screen that is 1920 wide */
   readonly side = input(560);
+  /** With two panels in landscape, the narrow one comes first: for a poster */
+  readonly sideFirst = input(false, { transform: booleanAttribute });
 }
 
 export type DisplayMoment = 'lessons' | 'break' | 'meal' | 'over' | 'holidays';
@@ -60,7 +64,7 @@ const MOMENTS: Record<
 };
 
 /**
- * Top of every screen: the hour, the day, then what comes next. When the network is down, it says
+ * Top of every screen: the hour, the day, then what comes next or where the screen is. When the network is down, it says
  * how old the page is.
  */
 @Component({
@@ -74,7 +78,9 @@ const MOMENTS: Record<
         &ngsp;<span class="ae-screenhead__week">Semaine {{ week() }}</span>
       }
     </span>
-    <span class="ae-screenhead__line"></span>
+    @if (shown()) {
+      <span class="ae-screenhead__line"></span>
+    }
     <span class="ae-screenhead__moment">
       @if (shown(); as moment) {
         <ae-icon weight="bold" [name]="moment.icon" />
@@ -115,6 +121,8 @@ export class AeDisplayHeader {
   readonly short = input('');
   readonly logo = input<string>();
   readonly moment = input<DisplayMoment>('lessons');
+  /** Where the screen is, for example "Bâtiment B, 2e étage". Hidden when something comes next */
+  readonly place = input<string>();
   /** Name of the holidays, instead of the usual title */
   readonly title = input<string>();
   /** Hour of the next bell. Once the lessons are over, for example "Demain, début à 8 h" */
@@ -125,7 +133,15 @@ export class AeDisplayHeader {
   protected readonly shown = computed(() => {
     const { icon, title, before } = MOMENTS[this.moment()];
     const next = this.next();
-    if (this.moment() === 'lessons' && !next) return null;
+    const place = this.place();
+    if (this.moment() === 'lessons' && !next)
+      return (
+        place && {
+          icon: 'map-pin' as IconName,
+          title: place,
+          detail: undefined,
+        }
+      );
     return {
       icon,
       title: this.title() ?? title,
@@ -146,6 +162,9 @@ export class AeDisplayHeader {
       @if (pages() > 1) {
         <strong>Page {{ page() }} sur {{ pages() }}</strong>
       }
+      @if (note() && !empty()) {
+        <span>{{ note() }}</span>
+      }
     </div>
     @if (empty(); as text) {
       <div class="ae-screenpanel__empty">
@@ -160,6 +179,14 @@ export class AeDisplayHeader {
       </div>
     } @else {
       <div class="ae-screenpanel__body"><ng-content /></div>
+      @if (foot()) {
+        <p class="ae-screenpanel__foot" [class.is-strong]="footIcon()">
+          @if (footIcon(); as icon) {
+            <ae-icon weight="bold" [name]="icon" />
+          }
+          <span>{{ foot() }}</span>
+        </p>
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -169,6 +196,11 @@ export class AeDisplayPanel {
   readonly heading = input.required<string>();
   readonly page = input(1);
   readonly pages = input(1);
+  /** On the right of the title, for example "Relevé à 9 h 45" */
+  readonly note = input<string>();
+  /** What to do or to know, under the content */
+  readonly foot = input<string>();
+  readonly footIcon = input<IconName>();
   /** What to write when there is nothing to show, for example "Aucun changement aujourd’hui" */
   readonly empty = input<string>();
   readonly emptyDetail = input<string>();

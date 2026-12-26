@@ -107,7 +107,7 @@ describe('layout', () => {
         screen,
         screen.firstElementChild as HTMLElement,
         ...screen.querySelectorAll<HTMLElement>(
-          '.ae-screenhead, .ae-screenpanel, .ae-screenpanel__body, .ae-screenchange',
+          '.ae-screenhead, .ae-screenpanel, .ae-screenpanel__body, .ae-screenpanel__body > *, .ae-screenmenu > dl > div, .ae-screennext li, .ae-screenposter',
         ),
       ]) {
         const name = `${part.className}: ${part.textContent?.slice(0, 60)}`;
@@ -119,11 +119,52 @@ describe('layout', () => {
           .toBeLessThanOrEqual(part.clientWidth + 1);
       }
       for (const text of screen.querySelectorAll(
-        'span, strong, p, th, td, h1, h2, h3',
+        'span, strong, p, th, td, dt, dd, h1, h2, h3',
       ))
         expect(parseFloat(getComputedStyle(text).fontSize))
           .withContext(text.textContent!)
           .toBeGreaterThanOrEqual(35.9);
+    }
+  });
+
+  it('keeps the screen of a door whole, and readable from one metre', async () => {
+    const page = await open('ecrans');
+    for (const door of find(page, '.ae-door')) {
+      const landscape = door.classList.contains('ae-door--landscape');
+      const [width, height] = landscape ? [1280, 800] : [800, 1280];
+      door.style.cssText = `width: ${width}px; height: ${height}px`;
+      for (const part of [
+        door,
+        ...door.querySelectorAll<HTMLElement>(
+          'h1, .ae-door__clock, .ae-door__now, .ae-door__next, .ae-door__rest',
+        ),
+      ]) {
+        const name = `${part.className}: ${part.textContent?.slice(0, 60)}`;
+        expect(part.scrollHeight)
+          .withContext(name)
+          .toBeLessThanOrEqual(part.clientHeight + 1);
+        expect(part.scrollWidth)
+          .withContext(name)
+          .toBeLessThanOrEqual(part.clientWidth + 1);
+      }
+      for (const text of door.querySelectorAll('span, strong, p, h1, h2'))
+        expect(parseFloat(getComputedStyle(text).fontSize))
+          .withContext(text.textContent!)
+          .toBeGreaterThanOrEqual(25.9);
+    }
+  });
+
+  it('shows a poster whole, in its own proportions', async () => {
+    const page = await open('ecrans');
+    for (const image of find(page, '.ae-screenposter > img')) {
+      const picture = image as HTMLImageElement;
+      await picture.decode();
+      await new Promise((done) => requestAnimationFrame(done));
+      const { width, height } = picture.getBoundingClientRect();
+      expect(width / height).toBeCloseTo(
+        picture.naturalWidth / picture.naturalHeight,
+        1,
+      );
     }
   });
 

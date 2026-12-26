@@ -1,27 +1,53 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+  TemplateRef,
+  viewChild,
+} from '@angular/core';
 import {
   AeActions,
   AeButton,
   AeCard,
   AeChangeRow,
   AeCountdownDate,
+  AeCoverRow,
+  AeDayMenu,
+  AeDepartureRow,
   AeDeviceRow,
   AeDisplayFrame,
   AeDisplayHeader,
   AeDisplayMessage,
   AeDisplayPanel,
   AeDisplayPreview,
+  AeDoorScreen,
+  AeEventList,
   AeFreeRoomList,
   AeLayoutPicker,
+  AeNewsItem,
+  AeNextMenus,
+  AeOpeningStatus,
   AePageHeader,
   AePairingCode,
+  AePanelPicker,
+  AePanelSlot,
+  AePoster,
   AeRoomBoard,
   AeSectionHeader,
   AeUrgentScreen,
+  AeWeather,
   BoardRoom,
   CourseChange,
+  DisplayEventGroup,
   DisplayLayout,
   displayPages,
+  DoorLesson,
+  DoorState,
+  MenuCourse,
+  NextMenu,
+  PanelGroup,
+  WeatherMoment,
 } from '@gadia/aether-ui';
 
 interface Change {
@@ -84,6 +110,28 @@ const CHANGES: Omit<Change, 'id'>[] = [
   },
 ];
 
+const AFTERNOON: DoorLesson[] = [
+  {
+    time: '11 h 00',
+    classroom: '2de B',
+    subject: 'Histoire-géographie',
+    change: 'cancelled',
+  },
+  { time: '13 h 00', classroom: '1re C', subject: 'Français' },
+  {
+    time: '13 h 55',
+    classroom: '1re C',
+    subject: 'Français',
+    change: 'substitute',
+  },
+  { time: '15 h 05', classroom: '1re G', subject: 'Anglais' },
+];
+
+const poster = (width: number, height: number, title: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#4b2fc0"/><text x="50%" y="50%" fill="#fff" font-family="sans-serif" font-size="64" font-weight="800" text-anchor="middle">${title}</text></svg>`,
+  )}`;
+
 @Component({
   selector: 'show-displays',
   imports: [
@@ -92,19 +140,31 @@ const CHANGES: Omit<Change, 'id'>[] = [
     AeCard,
     AeChangeRow,
     AeCountdownDate,
+    AeCoverRow,
+    AeDayMenu,
+    AeDepartureRow,
     AeDeviceRow,
     AeDisplayFrame,
     AeDisplayHeader,
     AeDisplayMessage,
     AeDisplayPanel,
     AeDisplayPreview,
+    AeDoorScreen,
+    AeEventList,
     AeFreeRoomList,
     AeLayoutPicker,
+    AeNewsItem,
+    AeNextMenus,
+    AeOpeningStatus,
     AePageHeader,
     AePairingCode,
+    AePanelPicker,
+    AePanelSlot,
+    AePoster,
     AeRoomBoard,
     AeSectionHeader,
     AeUrgentScreen,
+    AeWeather,
   ],
   template: `
     <ae-page-header
@@ -119,7 +179,6 @@ const CHANGES: Omit<Change, 'id'>[] = [
             time="9 h 58"
             date="Mardi 9 mars"
             week="A"
-            next="10 h 05"
             short="MY"
             [school]="school"
           />
@@ -163,7 +222,7 @@ const CHANGES: Omit<Change, 'id'>[] = [
             time="9 h 58"
             date="Mardi 9 mars"
             week="A"
-            next="10 h 05"
+            place="Bâtiment B, 2e étage"
             staleSince="9 h 41"
             short="MY"
             [school]="school"
@@ -249,6 +308,348 @@ const CHANGES: Omit<Change, 'id'>[] = [
       </div>
     </section>
     <section class="show-block">
+      <ae-section-header heading="Vie de l’école" />
+      <div class="ae-cols-2-even">
+        <ae-display-preview label="événements">
+          <ae-display-frame>
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              short="MY"
+              [school]="school"
+            />
+            <ae-display-panel heading="Événements">
+              <ae-event-list [groups]="events" />
+            </ae-display-panel>
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview label="menu de la cantine">
+          <ae-display-frame layout="two" [side]="682">
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              short="MY"
+              [school]="school"
+            />
+            <ae-display-panel
+              heading="Menu du mardi 9 mars"
+              foot="Allergènes : demandez la liste à la restauration."
+              footIcon="info"
+            >
+              <ae-day-menu [courses]="courses" />
+            </ae-display-panel>
+            <ae-display-panel heading="Les jours suivants">
+              <ae-next-menus [menus]="nextMenus" />
+            </ae-display-panel>
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview label="CDI et permanence">
+          <ae-display-frame layout="two" [side]="906">
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              short="MY"
+              [school]="school"
+            />
+            <ae-display-panel heading="CDI">
+              <ae-opening-status
+                state="open"
+                detail="Jusqu’à 17 h 30"
+                [seats]="12"
+              />
+            </ae-display-panel>
+            <ae-display-panel heading="Permanence">
+              <ae-opening-status
+                state="full"
+                detail="Bâtiment A, rez-de-chaussée. Repassez dans un moment."
+                [seats]="0"
+              />
+            </ae-display-panel>
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview
+          data-theme="dark"
+          label="réfectoire : menu, événements et bus"
+        >
+          <ae-display-frame layout="three" [side]="732">
+            <ae-display-header
+              time="12 h 20"
+              date="Mardi 9 mars"
+              week="A"
+              moment="meal"
+              next="13 h 00"
+              short="MY"
+              [school]="school"
+            />
+            <ae-display-panel
+              heading="Menu du jour"
+              foot="Allergènes : demandez la liste à la restauration."
+              footIcon="info"
+            >
+              <ae-day-menu [courses]="courses" />
+            </ae-display-panel>
+            <ae-display-panel heading="Événements">
+              <ae-event-list compact [groups]="nextEvents" />
+            </ae-display-panel>
+            <ae-display-panel heading="Bus, arrêt Lycée">
+              @for (bus of buses.slice(0, 3); track $index) {
+                <ae-departure-row
+                  [line]="bus.line"
+                  [destination]="bus.destination"
+                  [minutes]="bus.minutes"
+                  [notice]="bus.notice"
+                />
+              }
+            </ae-display-panel>
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview label="salle des professeurs">
+          <ae-display-frame layout="two" [side]="612">
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              place="Salle des professeurs"
+              short="MY"
+              [school]="school"
+            />
+            <ae-display-panel
+              heading="Remplacements à prendre"
+              foot="Pour en prendre un, ouvrez Gadia, puis « Aujourd’hui »."
+            >
+              @for (cover of covers; track cover.time) {
+                <ae-cover-row
+                  [time]="cover.time"
+                  [classroom]="cover.classroom"
+                  [subject]="cover.subject"
+                  [room]="cover.room"
+                />
+              }
+            </ae-display-panel>
+            <ae-display-panel heading="Messages">
+              <ae-display-message
+                heading="Conseil pédagogique"
+                text="Mardi à 17 h 15, salle A104."
+              />
+              <ae-display-message
+                heading="Machine à café"
+                text="Réparée ce matin."
+              />
+            </ae-display-panel>
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview label="actualités, météo et CDI">
+          <ae-display-frame layout="three">
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              short="MY"
+              [school]="school"
+            />
+            <ae-display-panel heading="Actualités">
+              @for (item of news; track item.heading) {
+                <ae-news-item [heading]="item.heading" [source]="item.source" />
+              }
+            </ae-display-panel>
+            <ae-display-panel heading="Météo">
+              <ae-weather [moments]="weather" />
+            </ae-display-panel>
+            <ae-display-panel heading="CDI">
+              <ae-opening-status
+                state="closed"
+                text="Fermé aujourd’hui"
+                detail="Il rouvre mercredi 10 mars à 8 h 00."
+              />
+            </ae-display-panel>
+          </ae-display-frame>
+        </ae-display-preview>
+      </div>
+    </section>
+    <section class="show-block">
+      <ae-section-header heading="Informations extérieures" />
+      <div class="ae-cols-2-even">
+        <ae-display-preview label="météo">
+          <ae-display-frame>
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              short="MY"
+              [school]="school"
+            />
+            <ae-display-panel heading="Météo" note="Relevé à 9 h 45">
+              <ae-weather [moments]="weather" />
+            </ae-display-panel>
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview label="transports">
+          <ae-display-frame>
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              short="MY"
+              [school]="school"
+            />
+            <ae-display-panel
+              heading="Prochains départs, arrêt Lycée"
+              note="En direct, 9 h 58"
+            >
+              @for (bus of buses; track $index) {
+                <ae-departure-row
+                  [line]="bus.line"
+                  [destination]="bus.destination"
+                  [minutes]="bus.minutes"
+                  [notice]="bus.notice"
+                />
+              }
+            </ae-display-panel>
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview data-theme="dark" label="actualités">
+          <ae-display-frame>
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              short="MY"
+              [school]="school"
+            />
+            <ae-display-panel heading="Actualités">
+              @for (item of news; track item.heading) {
+                <ae-news-item [heading]="item.heading" [source]="item.source" />
+              }
+            </ae-display-panel>
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview label="météo indisponible">
+          <ae-display-frame>
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              short="MY"
+              [school]="school"
+            />
+            <ae-display-panel
+              heading="Météo"
+              note="Relevé à 8 h 10"
+              empty="Informations indisponibles"
+              emptyDetail="La météo n’arrive plus depuis 8 h 10. Elle reviendra dès que possible."
+              emptyIcon="cloud-slash"
+            />
+          </ae-display-frame>
+        </ae-display-preview>
+      </div>
+    </section>
+    <section class="show-block">
+      <ae-section-header heading="Affiches" />
+      <div class="ae-cols-2-even">
+        <ae-display-preview label="affiche en portrait">
+          <ae-display-frame>
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              short="MY"
+              [school]="school"
+            />
+            <ae-poster
+              alt="Affiche : portes ouvertes, samedi 13 mars, 9 h"
+              heading="Portes ouvertes"
+              text="Samedi 13 mars, de 9 h 00 à 13 h 00, dans le hall."
+              until="13 mars"
+              [src]="posters.tall"
+            />
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview label="affiche en paysage">
+          <ae-display-frame>
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              short="MY"
+              [school]="school"
+            />
+            <ae-poster
+              alt="Affiche : semaine des arts, du 22 au 26 mars"
+              heading="Semaine des arts"
+              text="Les travaux des élèves, tous les midis."
+              until="26 mars"
+              [src]="posters.wide"
+            />
+          </ae-display-frame>
+        </ae-display-preview>
+        <ae-display-preview label="affiche à côté des changements">
+          <ae-display-frame layout="two" sideFirst [side]="600">
+            <ae-display-header
+              time="9 h 58"
+              date="Mardi 9 mars"
+              week="A"
+              short="MY"
+              [school]="school"
+            />
+            <ae-poster
+              alt="Affiche : portes ouvertes, samedi 13 mars, 9 h"
+              [src]="posters.tall"
+            />
+            <ae-display-panel heading="Changements du jour">
+              @for (item of day; track item.id) {
+                <ae-change-row
+                  [time]="item.time"
+                  [classroom]="item.classroom"
+                  [subject]="item.subject"
+                  [change]="item.change"
+                  [room]="item.room"
+                />
+              }
+            </ae-display-panel>
+          </ae-display-frame>
+        </ae-display-preview>
+      </div>
+    </section>
+    <section class="show-block">
+      <ae-section-header heading="Portes de salle" />
+      <div class="ae-cols-3">
+        @for (door of doors; track door.label) {
+          <ae-display-preview [label]="door.label">
+            <ae-door-screen
+              [room]="door.room"
+              [time]="door.time"
+              date="Mardi 9 mars"
+              [state]="door.state"
+              [next]="door.next"
+              [rest]="door.rest ?? []"
+              [staleSince]="door.stale"
+            />
+          </ae-display-preview>
+        }
+      </div>
+      <div class="ae-cols-2-even">
+        @for (door of doors.slice(0, 2); track door.label) {
+          <ae-display-preview
+            data-theme="dark"
+            [label]="door.label + ', en paysage'"
+          >
+            <ae-door-screen
+              orientation="landscape"
+              [room]="door.room"
+              [time]="door.time"
+              date="Mardi 9 mars"
+              [state]="door.state"
+              [next]="door.next"
+              [rest]="door.rest ?? []"
+            />
+          </ae-display-preview>
+        }
+      </div>
+    </section>
+    <section class="show-block">
       <ae-section-header heading="Portrait" />
       <div class="ae-cols-3">
         <ae-display-preview label="hall en portrait">
@@ -257,7 +658,6 @@ const CHANGES: Omit<Change, 'id'>[] = [
               time="9 h 58"
               date="Mardi 9 mars"
               week="A"
-              next="10 h 05"
               short="MY"
               [school]="school"
             />
@@ -303,6 +703,36 @@ const CHANGES: Omit<Change, 'id'>[] = [
         </ae-device-row>
       </ae-card>
       <ae-layout-picker [(value)]="layout" />
+      <ae-panel-slot label="Panneau 1" [value]="panelName()">
+        <button aeButton size="sm">Changer</button>
+      </ae-panel-slot>
+      <ae-panel-picker [groups]="panels()" [(value)]="panel" />
+      <ng-template #eventsPreview>
+        <ae-display-frame>
+          <ae-display-header
+            time="9 h 58"
+            date="Mardi 9 mars"
+            short="MY"
+            [school]="school"
+          />
+          <ae-display-panel heading="Événements">
+            <ae-event-list [groups]="events" />
+          </ae-display-panel>
+        </ae-display-frame>
+      </ng-template>
+      <ng-template #weatherPreview>
+        <ae-display-frame>
+          <ae-display-header
+            time="9 h 58"
+            date="Mardi 9 mars"
+            short="MY"
+            [school]="school"
+          />
+          <ae-display-panel heading="Météo">
+            <ae-weather [moments]="weather" />
+          </ae-display-panel>
+        </ae-display-frame>
+      </ng-template>
     </section>
   `,
   host: { class: 'ae-page' },
@@ -384,4 +814,249 @@ export class DisplaysPage {
     },
     { date: 'Vendredi 2 juillet', name: 'Fin du 3e trimestre', days: 115 },
   ];
+  protected readonly events: DisplayEventGroup[] = [
+    {
+      label: 'Aujourd’hui',
+      events: [
+        {
+          day: '12 h 15',
+          title: 'Club échecs',
+          place: 'salle A104',
+          audience: 'Ouvert à tous',
+        },
+      ],
+    },
+    {
+      label: 'Cette semaine',
+      events: [
+        {
+          day: 'Jeudi 11 mars',
+          hour: 'La journée',
+          title: 'Photos de classe',
+          place: 'gymnase',
+          audience: 'Toutes les classes',
+        },
+        {
+          day: 'Samedi 13 mars',
+          hour: '9 h 00',
+          title: 'Portes ouvertes',
+          place: 'hall',
+          audience: 'Familles et futurs élèves',
+        },
+      ],
+    },
+    {
+      label: 'Plus tard',
+      events: [
+        {
+          day: 'Jeudi 18 mars',
+          hour: '18 h 00',
+          title: 'Réunion d’orientation',
+          place: 'réfectoire',
+          audience: 'Secondes et familles',
+        },
+        {
+          day: 'Lundi 22 mars',
+          hour: '12 h 00',
+          title: 'Semaine des arts',
+          place: 'hall',
+          audience: 'Ouvert à tous',
+        },
+      ],
+    },
+  ];
+  protected readonly nextEvents: DisplayEventGroup[] = [
+    {
+      label: 'À venir',
+      events: this.events.flatMap(({ events }) => events).slice(1, 4),
+    },
+  ];
+  protected readonly courses: MenuCourse[] = [
+    {
+      label: 'Entrée',
+      dishes: [{ name: 'Carottes râpées' }, { name: 'Velouté de potiron' }],
+    },
+    {
+      label: 'Plat',
+      dishes: [
+        { name: 'Poulet rôti' },
+        { name: 'Curry de pois chiches', vegetarian: true },
+      ],
+    },
+    { label: 'Garniture', dishes: [{ name: 'Riz, haricots verts' }] },
+    { label: 'Fromage', dishes: [{ name: 'Yaourt ou comté' }] },
+    {
+      label: 'Dessert',
+      dishes: [{ name: 'Pomme' }, { name: 'Compote de poires' }],
+    },
+  ];
+  protected readonly nextMenus: NextMenu[] = [
+    {
+      day: 'Mercredi 10',
+      dishes: [
+        { name: 'Lasagnes de bœuf' },
+        { name: 'Lasagnes d’épinards', vegetarian: true },
+      ],
+    },
+    {
+      day: 'Jeudi 11',
+      dishes: [{ name: 'Omelette, pommes de terre', vegetarian: true }],
+    },
+    {
+      day: 'Vendredi 12',
+      dishes: [
+        { name: 'Poisson pané, brocolis' },
+        { name: 'Galette de lentilles', vegetarian: true },
+      ],
+    },
+  ];
+  protected readonly covers = [
+    { time: '13 h 00', classroom: '2de A', subject: 'Anglais', room: 'B207' },
+    { time: '13 h 55', classroom: '2de E', subject: 'Anglais', room: 'A105' },
+    { time: '15 h 05', classroom: '1re F', subject: 'Anglais', room: 'A105' },
+  ];
+  protected readonly weather: WeatherMoment[] = [
+    { label: 'Maintenant', sky: 'cloud', temperature: 11 },
+    { label: '12 h 00', sky: 'bright', temperature: 14 },
+    { label: '17 h 00', sky: 'rain', temperature: 12 },
+  ];
+  protected readonly news = [
+    {
+      heading:
+        'L’équipe de volley du lycée est qualifiée pour la finale régionale',
+      source: 'Journal du lycée, aujourd’hui à 8 h 30',
+    },
+    {
+      heading: 'La médiathèque ouvre aussi le dimanche après-midi',
+      source: 'Site de la ville, hier à 17 h 00',
+    },
+    {
+      heading: 'Le concours de nouvelles est ouvert jusqu’au 26 mars',
+      source: 'CDI, hier à 9 h 15',
+    },
+  ];
+  protected readonly buses: {
+    line: string;
+    destination: string;
+    minutes: number;
+    notice?: string;
+  }[] = [
+    { line: '4', destination: 'Gare', minutes: 3 },
+    { line: '12', destination: 'Centre-ville', minutes: 8 },
+    { line: '4', destination: 'Hôpital', minutes: 11 },
+    {
+      line: '7',
+      destination: 'Les Tilleuls',
+      minutes: 15,
+      notice: 'Arrêt déplacé place de la Mairie',
+    },
+    { line: '12', destination: 'Université', minutes: 19 },
+  ];
+  protected readonly posters = {
+    tall: poster(600, 888, 'Portes ouvertes'),
+    wide: poster(1300, 731, 'Semaine des arts'),
+  };
+  protected readonly doors: {
+    label: string;
+    room: string;
+    time: string;
+    state: DoorState;
+    next?: DoorLesson;
+    rest?: DoorLesson[];
+    stale?: string;
+  }[] = [
+    {
+      label: 'salle occupée',
+      room: 'B204',
+      time: '10 h 20',
+      state: {
+        kind: 'lesson',
+        classroom: '2de B',
+        subject: 'Histoire-géographie',
+        color: 4,
+        from: '10 h 05',
+        to: '11 h 00',
+        substitute: 'Hélène Faure',
+      },
+      next: AFTERNOON[1],
+      rest: AFTERNOON,
+    },
+    {
+      label: 'cours déplacé',
+      room: 'B204',
+      time: '10 h 02',
+      state: {
+        kind: 'moved',
+        lesson: '2de B, Français, 10 h 05',
+        room: 'A112',
+      },
+      next: AFTERNOON[1],
+      rest: [
+        {
+          time: '10 h 05',
+          classroom: '2de B',
+          subject: 'Français',
+          change: 'room',
+          room: 'A112',
+        },
+        ...AFTERNOON.slice(1),
+      ],
+    },
+    {
+      label: 'salle libre, sans réseau',
+      room: 'B204',
+      time: '11 h 10',
+      state: { kind: 'free', until: '13 h 00' },
+      next: AFTERNOON[1],
+      rest: AFTERNOON,
+      stale: '10 h 41',
+    },
+    {
+      label: 'salle fermée',
+      room: 'Gymnase',
+      time: '9 h 58',
+      state: {
+        kind: 'closed',
+        detail: 'Les cours ont lieu ailleurs. Votre salle est dans Gadia.',
+      },
+    },
+    {
+      label: 'fin des cours',
+      room: 'B204',
+      time: '17 h 05',
+      state: {
+        kind: 'over',
+        detail: 'Demain, premier cours à 8 h 00\n2de F, Mathématiques',
+      },
+    },
+  ];
+  protected readonly panel = signal<string | null>('events');
+  private readonly eventsPreview =
+    viewChild<TemplateRef<unknown>>('eventsPreview');
+  private readonly weatherPreview =
+    viewChild<TemplateRef<unknown>>('weatherPreview');
+  protected readonly panels = computed<PanelGroup[]>(() => [
+    {
+      label: 'Vie du lycée',
+      options: [
+        {
+          value: 'events',
+          label: 'Événements',
+          preview: this.eventsPreview(),
+        },
+      ],
+    },
+    {
+      label: 'Informations extérieures',
+      options: [
+        { value: 'weather', label: 'Météo', preview: this.weatherPreview() },
+      ],
+    },
+  ]);
+  protected readonly panelName = computed(
+    () =>
+      this.panels()
+        .flatMap(({ options }) => options)
+        .find(({ value }) => value === this.panel())?.label ?? 'Aucun',
+  );
 }

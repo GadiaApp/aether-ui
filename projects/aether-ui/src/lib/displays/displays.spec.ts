@@ -3,14 +3,22 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
   AeCountdownDate,
+  AeDepartureRow,
   AeDisplayHeader,
   AeDisplayPanel,
+  AeDoorScreen,
+  AeEventList,
   AeLayoutPicker,
+  AeOpeningStatus,
   AePairingCode,
+  AePanelPicker,
   AeRoomBoard,
+  DisplayEventGroup,
   DisplayLayout,
   DisplayMoment,
   displayPages,
+  DoorLesson,
+  DoorState,
 } from '.';
 
 @Component({
@@ -29,6 +37,7 @@ import {
       school="Lycée"
       [moment]="moment()"
       [next]="next()"
+      place="Bâtiment B"
       [staleSince]="stale()"
     />
     <ae-display-panel heading="Changements" [empty]="empty()">
@@ -74,9 +83,10 @@ describe('displays', () => {
     await fixture.whenStable();
   });
 
-  it('says what the next bell is for', async () => {
+  it('says what comes next, or else where the screen is', async () => {
     const head = 'ae-display-header';
     expect(text(head)).toContain('Prochaine sonnerie à 10 h 05');
+    expect(text(head)).not.toContain('Bâtiment B');
     host.moment.set('break');
     await fixture.whenStable();
     expect(text(head)).toContain('Récréation Reprise à 10 h 05');
@@ -84,6 +94,7 @@ describe('displays', () => {
     host.next.set(undefined);
     await fixture.whenStable();
     expect(text(head)).not.toContain('sonnerie');
+    expect(text(head)).toContain('Bâtiment B');
   });
 
   it('says how old the page is instead of the name of the school', async () => {
@@ -132,6 +143,154 @@ describe('displays', () => {
   it('chooses a layout', () => {
     find('ae-layout-picker label:nth-child(2) input').click();
     expect(host.layout()).toBe('two');
+  });
+});
+
+@Component({
+  imports: [
+    AeDepartureRow,
+    AeDoorScreen,
+    AeEventList,
+    AeOpeningStatus,
+    AePanelPicker,
+  ],
+  template: `
+    <ae-door-screen
+      room="B204"
+      time="10 h 20"
+      date="Mardi 9 mars"
+      [state]="state()"
+      [rest]="rest"
+    />
+    <ae-event-list [groups]="events" [compact]="compact()" />
+    <ae-opening-status state="open" detail="" [seats]="seats()" />
+    <ae-departure-row line="4" destination="Gare" [minutes]="minutes()" />
+    <ae-panel-picker [groups]="panels" [(value)]="panel" />
+  `,
+})
+class SchoolLife {
+  readonly state = signal<DoorState>({ kind: 'free' });
+  readonly compact = signal(false);
+  readonly seats = signal<number | undefined>(1);
+  readonly minutes = signal(3);
+  readonly panel = signal<string | null>('menu');
+  readonly rest: DoorLesson[] = [
+    { time: '10 h', classroom: '2de A', subject: 'Latin', change: 'cancelled' },
+    {
+      time: '11 h',
+      classroom: '2de B',
+      subject: 'Latin',
+      change: 'room',
+      room: 'A112',
+    },
+    ...Array.from({ length: 6 }, (_, index) => ({
+      time: `${index + 12} h`,
+      classroom: '2de C',
+      subject: 'Latin',
+    })),
+  ];
+  readonly events: DisplayEventGroup[] = [
+    {
+      label: 'Plus tard',
+      events: [
+        {
+          day: 'Jeudi 18 mars',
+          hour: '18 h',
+          title: 'Orientation',
+          place: 'réfectoire',
+          audience: 'Secondes',
+        },
+      ],
+    },
+  ];
+  readonly panels = [
+    { label: 'Élèves', options: [{ value: 'menu', label: 'Menu' }] },
+    { label: 'Dehors', options: [{ value: 'weather', label: 'Météo' }] },
+  ];
+}
+
+describe('displays of the life of a school', () => {
+  let fixture: ComponentFixture<SchoolLife>;
+  let host: SchoolLife;
+  const text = (selector: string) =>
+    (fixture.nativeElement as HTMLElement)
+      .querySelector(selector)!
+      .textContent!.replace(/\s+/g, ' ')
+      .trim();
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(SchoolLife);
+    host = fixture.componentInstance;
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+  });
+
+  it('says until when a room is free', async () => {
+    expect(text('.ae-door__now')).toBe('Libre jusqu’à ce soir');
+    host.state.set({ kind: 'free', until: '13 h' });
+    await fixture.whenStable();
+    expect(text('.ae-door__now')).toBe('Libre jusqu’à 13 h');
+  });
+
+  it('gives a room its subject colour only during a lesson', async () => {
+    const now = fixture.nativeElement.querySelector('.ae-door__now');
+    expect(now.className).not.toContain('subject-');
+    host.state.set({
+      kind: 'lesson',
+      classroom: '2de B',
+      subject: 'Latin',
+      color: 4,
+      from: '10 h',
+      to: '11 h',
+    });
+    await fixture.whenStable();
+    expect(now.classList).toContain('subject-4');
+  });
+
+  it('says what happens to the next lessons, six at most', () => {
+    const lines = fixture.nativeElement.querySelectorAll('.ae-door__rest li');
+    expect(lines.length).toBe(6);
+    expect(lines[0].textContent).toContain('Annulé');
+    expect(lines[1].textContent).toContain('En A112');
+  });
+
+  it('writes an event on one line in a narrow panel', async () => {
+    expect(text('ae-event-list')).toContain('Plus tard');
+    expect(text('ae-event-list')).toContain('Réfectoire. Secondes');
+    host.compact.set(true);
+    await fixture.whenStable();
+    expect(text('ae-event-list')).toBe(
+      'Orientation Jeudi 18 mars, 18 h, réfectoire',
+    );
+  });
+
+  it('counts the free seats, only when they are known', async () => {
+    const seats = () =>
+      fixture.nativeElement.querySelector('.ae-screenopening__seats');
+    expect(seats().textContent).toMatch(/1\s+place libre$/);
+    host.seats.set(0);
+    await fixture.whenStable();
+    expect(seats().textContent).toMatch(/0\s+place libre$/);
+    host.seats.set(undefined);
+    await fixture.whenStable();
+    expect(seats()).toBeNull();
+  });
+
+  it('never announces a departure in zero minutes', async () => {
+    expect(text('.ae-screenbus__left')).toBe('3 min');
+    host.minutes.set(0);
+    await fixture.whenStable();
+    expect(text('.ae-screenbus__left')).toBe('Maintenant');
+  });
+
+  it('chooses one panel among all the groups', () => {
+    const inputs: HTMLInputElement[] = [
+      ...fixture.nativeElement.querySelectorAll('ae-panel-picker input'),
+    ];
+    expect(inputs.map(({ checked }) => checked)).toEqual([true, false]);
+    inputs[1].click();
+    expect(host.panel()).toBe('weather');
+    expect(inputs.map(({ checked }) => checked)).toEqual([false, true]);
   });
 });
 
