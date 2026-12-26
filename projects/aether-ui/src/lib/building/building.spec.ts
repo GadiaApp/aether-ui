@@ -153,7 +153,9 @@ describe('building a timetable', () => {
   it('changes a week in the calendar, never one of the holidays', () => {
     const weeks = all('ae-week-calendar button');
     expect(weeks.length).toBe(1);
-    expect(weeks[0].getAttribute('aria-label')).toContain('semaine A');
+    expect(text('ae-week-calendar button')).toBe(
+      'Semaine du 11 au 15 Octobre : semaine A Changer',
+    );
     weeks[0].click();
     expect(host.changes).toEqual([['1', 'B']]);
   });
@@ -180,9 +182,7 @@ describe('building a timetable', () => {
       expect(host.value()).toEqual([
         { day: 0, slot: 1, degree: 'wished', week: 'A' },
       ]);
-      expect(cell('0-1').getAttribute('aria-label')).toBe(
-        'Lundi 9 h : souhaité, semaine A',
-      );
+      expect(text('[data-cell="0-1"]')).toBe('Lundi 9 h : À éviter semaine A');
       host.degree.set(null);
       await fixture.whenStable();
       cell('0-1').click();

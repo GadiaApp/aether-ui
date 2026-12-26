@@ -55,7 +55,6 @@ const BRUSHES: {
   },
   { value: null, label: 'Effacer', hint: 'Redevient libre', icon: 'eraser' },
 ];
-const WRITTEN = { required: 'obligatoire', wished: 'souhaité' };
 const STEPS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -123,13 +122,13 @@ const STEPS: Record<string, [number, number]> = {
               [class]="cell.found ? 'is-' + cell.found.degree : ''"
               [attr.data-cell]="cell.day + '-' + cell.slot"
               [attr.aria-pressed]="!!cell.found"
-              [attr.aria-label]="cell.name"
               [attr.tabindex]="
                 cell.day === at().day && cell.slot === at().slot ? 0 : -1
               "
               (focus)="at.set({ day: cell.day, slot: cell.slot })"
               (click)="paint([cell])"
             >
+              <span class="ae-sr">{{ cell.when }}&nbsp;: </span>
               @if (cell.found; as found) {
                 <span class="ae-availability__word">
                   @if (found.degree === 'required') {
@@ -139,10 +138,12 @@ const STEPS: Record<string, [number, number]> = {
                   }
                 </span>
                 @if (found.week) {
-                  <strong class="ae-availability__word">{{
-                    found.week
-                  }}</strong>
+                  &ngsp;<strong class="ae-availability__word"
+                    ><span class="ae-sr">semaine </span>{{ found.week }}</strong
+                  >
                 }
+              } @else {
+                <span class="ae-sr">libre</span>
               }
             </button>
           } @else {
@@ -178,14 +179,12 @@ export class AeAvailabilityGrid {
         const found = this.value().find(
           (one) => one.day === day && one.slot === slot,
         );
-        const state = found ? WRITTEN[found.degree] : 'libre';
-        const week = found?.week ? `, semaine ${found.week}` : '';
         return {
           day,
           slot,
           open: slot < slots,
           found,
-          name: `${label} ${hour} : ${state}${week}`,
+          when: `${label} ${hour}`,
         };
       }),
     })),

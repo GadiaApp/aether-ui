@@ -43,15 +43,18 @@ export interface SchoolWeek {
                 <button
                   type="button"
                   class="ae-weeks__week"
-                  [attr.aria-label]="
-                    week.full + ' : semaine ' + kind + '. Changer'
-                  "
                   (click)="change(week, kind === 'A' ? 'B' : 'A')"
                 >
-                  <span class="ae-num">{{ week.short }}</span>
-                  <strong class="ae-weeks__kind" [class.is-a]="kind === 'A'">{{
-                    kind
-                  }}</strong>
+                  <span class="ae-num"
+                    ><span class="ae-sr">Semaine du </span>{{ week.short
+                    }}<span class="ae-sr"> {{ week.month }}&nbsp;:</span></span
+                  >
+                  &ngsp;<strong
+                    class="ae-weeks__kind"
+                    [class.is-a]="kind === 'A'"
+                    ><span class="ae-sr">semaine </span>{{ kind }}</strong
+                  >
+                  &ngsp;<span class="ae-sr">Changer</span>
                 </button>
               } @else {
                 <span class="ae-weeks__off">{{ week.short }}, vacances</span>

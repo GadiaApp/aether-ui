@@ -225,6 +225,7 @@
   border-radius: 10px;
 }
 .ae-weeks__week {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -344,6 +345,7 @@
   border-radius: 8px;
 }
 .ae-availability__cell {
+  position: relative;
   background: var(--color-surface);
   border: var(--stroke-hairline) solid var(--color-border);
 }
