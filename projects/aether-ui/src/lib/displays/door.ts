@@ -42,7 +42,7 @@ export interface DoorLesson {
 }
 
 const LINES = 6;
-const SHORT_ROOM = 5;
+const SHORT_ROOM = 4;
 
 function noteOf({ change, room }: DoorLesson) {
   if (room) return { icon: 'arrow-right' as IconName, text: `En ${room}` };

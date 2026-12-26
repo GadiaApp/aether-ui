@@ -155,11 +155,15 @@ describe('layout', () => {
   });
 
   it('shows a poster whole, in its own proportions', async () => {
-    const page = await open('ecrans');
-    for (const image of find(page, '.ae-screenposter > img')) {
-      const picture = image as HTMLImageElement;
-      await picture.decode();
-      await new Promise((done) => requestAnimationFrame(done));
+    const harness = await RouterTestingHarness.create('/ecrans');
+    const pictures = find(
+      harness.routeNativeElement!,
+      '.ae-screenposter > img',
+    ) as HTMLImageElement[];
+    await Promise.all(pictures.map((picture) => picture.decode()));
+    await new Promise((done) => setTimeout(done));
+    harness.detectChanges();
+    for (const picture of pictures) {
       const { width, height } = picture.getBoundingClientRect();
       expect(width / height).toBeCloseTo(
         picture.naturalWidth / picture.naturalHeight,

@@ -621,7 +621,7 @@ const poster = (width: number, height: number, title: string) =>
             <ae-door-screen
               [room]="door.room"
               [time]="door.time"
-              date="Mardi 9 mars"
+              date="Mercredi 10 mars"
               [state]="door.state"
               [next]="door.next"
               [rest]="door.rest ?? []"
@@ -640,7 +640,7 @@ const poster = (width: number, height: number, title: string) =>
               orientation="landscape"
               [room]="door.room"
               [time]="door.time"
-              date="Mardi 9 mars"
+              date="Mercredi 10 mars"
               [state]="door.state"
               [next]="door.next"
               [rest]="door.rest ?? []"
