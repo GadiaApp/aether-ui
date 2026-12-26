@@ -395,8 +395,9 @@
   flex: 1;
   grid-template-columns:
     calc(150 * var(--display-unit)) calc(124 * var(--display-unit))
-    minmax(0, 1fr) calc(116 * var(--display-unit)) calc(
-      408 * var(--display-unit)
+    minmax(0, 1fr) calc(116 * var(--display-unit)) minmax(
+      calc(408 * var(--display-unit)),
+      auto
     );
   align-items: center;
   gap: calc(20 * var(--display-unit));
@@ -446,8 +447,9 @@
 .ae-screen[data-layout="one"]:not(.ae-screen--portrait) .ae-screenchange {
   grid-template-columns:
     calc(190 * var(--display-unit)) calc(170 * var(--display-unit))
-    minmax(0, 1fr) calc(170 * var(--display-unit)) calc(
-      440 * var(--display-unit)
+    minmax(0, 1fr) calc(170 * var(--display-unit)) minmax(
+      calc(440 * var(--display-unit)),
+      auto
     );
   padding: 0 calc(40 * var(--display-unit));
   font-size: calc(46 * var(--display-unit));
