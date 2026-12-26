@@ -6,10 +6,12 @@ import {
   computed,
   input,
   model,
+  output,
   TemplateRef,
 } from '@angular/core';
 
 import { AeBadge } from '../core/badge';
+import { AeButton } from '../core/button';
 import { AeIcon } from '../core/icon';
 import { provideValueAccessor, ValueControl } from '../forms/value-control';
 import { nextId } from '../shared/ids';
@@ -227,5 +229,122 @@ export class AePanelPicker<T = string> extends ValueControl<T | null> {
     this.mirror((control, index) => {
       control.checked = this.options()[index]?.value === this.value();
     });
+  }
+}
+
+export interface StripPage {
+  id: string;
+  label: string;
+  /** How long and when, for example "10 s, le matin" */
+  detail: string;
+  /** Real screen with this page, drawn in small */
+  preview?: TemplateRef<unknown>;
+}
+
+/**
+ * Pages of a screen in their order: choose one, move it, remove it or ask for another. The last page
+ * cannot be removed.
+ */
+@Component({
+  selector: 'ae-page-strip',
+  imports: [AeButton, AeIcon, NgTemplateOutlet],
+  template: `
+    <ol class="ae-strip__pages" [attr.aria-label]="label()">
+      @for (page of pages(); track page.id) {
+        <li>
+          <button
+            type="button"
+            class="ae-strip__page"
+            [class.is-selected]="page.id === selected()"
+            [attr.aria-pressed]="page.id === selected()"
+            (click)="selected.set(page.id)"
+          >
+            <span class="ae-panels__preview" aria-hidden="true" inert>
+              @if (page.preview; as preview) {
+                <ng-container [ngTemplateOutlet]="preview" />
+              }
+            </span>
+            <span class="ae-strip__name">
+              <strong class="ae-ui ae-num">{{ $index + 1 }}</strong>
+              &ngsp;<span class="ae-strip__text">
+                <strong class="ae-small">{{ page.label }}</strong>
+                &ngsp;<span class="ae-small ae-muted">{{ page.detail }}</span>
+              </span>
+            </span>
+          </button>
+        </li>
+      }
+      @if (pages().length < most()) {
+        <li>
+          <button type="button" class="ae-strip__add" (click)="added.emit()">
+            <ae-icon name="plus" />Ajouter une page
+          </button>
+        </li>
+      }
+    </ol>
+    @if (pages().length > 1 && at() >= 0) {
+      <div class="ae-strip__actions">
+        <button
+          aeButton
+          size="sm"
+          icon="caret-left"
+          [disabled]="at() === 0"
+          (click)="move(-1)"
+        >
+          Avancer
+        </button>
+        <button
+          aeButton
+          size="sm"
+          trailingIcon="caret-right"
+          [disabled]="at() === pages().length - 1"
+          (click)="move(1)"
+        >
+          Reculer
+        </button>
+        <span class="ae-sr" role="status"
+          >Page {{ at() + 1 }} sur {{ pages().length }}</span
+        >
+        <span class="ae-spacer"></span>
+        <button
+          aeButton
+          size="sm"
+          variant="quiet"
+          icon="trash"
+          (click)="remove()"
+        >
+          Supprimer
+        </button>
+      </div>
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'ae-strip' },
+})
+export class AePageStrip {
+  readonly label = input('Pages de cet écran');
+  readonly pages = model.required<StripPage[]>();
+  readonly selected = model<string>();
+  readonly most = input(8);
+  /** Another page is asked for */
+  readonly added = output<void>();
+
+  protected readonly at = computed(() =>
+    this.pages().findIndex(({ id }) => id === this.selected()),
+  );
+
+  protected move(by: 1 | -1) {
+    const pages = [...this.pages()];
+    const [page] = pages.splice(this.at(), 1);
+    pages.splice(pages.length ? this.at() + by : 0, 0, page);
+    this.pages.set(pages);
+  }
+
+  /** The page that takes its place is chosen, or the last one */
+  protected remove() {
+    const at = this.at();
+    const pages = this.pages().filter((_, index) => index !== at);
+    this.pages.set(pages);
+    this.selected.set(pages[Math.min(at, pages.length - 1)].id);
   }
 }

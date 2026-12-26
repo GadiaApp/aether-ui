@@ -224,6 +224,9 @@
 .ph.ph-file-text::before {
   content: "\e23a";
 }
+.ph.ph-fire::before {
+  content: "\e242";
+}
 .ph.ph-first-aid::before {
   content: "\e56e";
 }
@@ -689,6 +692,9 @@
 .ph-bold.ph-file-text::before {
   content: "\e23a";
 }
+.ph-bold.ph-fire::before {
+  content: "\e242";
+}
 .ph-bold.ph-first-aid::before {
   content: "\e56e";
 }
@@ -1153,6 +1159,9 @@
 }
 .ph-fill.ph-file-text::before {
   content: "\e23a";
+}
+.ph-fill.ph-fire::before {
+  content: "\e242";
 }
 .ph-fill.ph-first-aid::before {
   content: "\e56e";
@@ -1962,6 +1971,14 @@
 }
 .ph-duotone.ph-file-text::after {
   content: "\e23b";
+  margin-left: -1em;
+}
+.ph-duotone.ph-fire::before {
+  content: "\e242";
+  opacity: 0.2;
+}
+.ph-duotone.ph-fire::after {
+  content: "\e243";
   margin-left: -1em;
 }
 .ph-duotone.ph-first-aid::before {

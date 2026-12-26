@@ -48,7 +48,12 @@ export class AeChangeTag {
   template: `
     <strong class="ae-screenchange__time">{{ time() }}</strong>
     <strong class="ae-screenchange__class">{{ classroom() }}</strong>
-    <span class="ae-screenchange__subject">{{ subject() }}</span>
+    <span class="ae-screenchange__subject">
+      <span>{{ subject() }}</span>
+      @if (fresh()) {
+        &ngsp;<strong class="ae-screenchange__fresh">Nouveau</strong>
+      }
+    </span>
     <strong class="ae-screenchange__room">{{ room() }}</strong>
     <ae-change-tag [change]="change()" [text]="text()" />
   `,
@@ -56,6 +61,7 @@ export class AeChangeTag {
   host: {
     class: 'ae-screenchange',
     '[class.is-cancelled]': "change() === 'cancelled'",
+    '[class.is-fresh]': 'fresh()',
   },
 })
 export class AeChangeRow {
@@ -65,6 +71,8 @@ export class AeChangeRow {
   readonly change = input.required<CourseChange>();
   /** Where the lesson takes place now. Without one when it is cancelled */
   readonly room = input<string>();
+  /** Has just arrived: for ten minutes, for example */
+  readonly fresh = input(false, { transform: booleanAttribute });
   /** More than the word alone, for example "Déplacé à 16 h" */
   readonly text = input<string>();
 }
@@ -246,4 +254,25 @@ export class AeDisplayMessage {
   readonly heading = input.required<string>();
   readonly text = input.required<string>();
   readonly quiet = input(false, { transform: booleanAttribute });
+}
+
+/**
+ * Message alone on a page, that comes after the other pages of the screen.
+ */
+@Component({
+  selector: 'ae-message-page',
+  imports: [AeIcon],
+  template: `
+    <ae-icon weight="fill" name="megaphone" />
+    <div class="ae-screennotice__text">
+      <h2>{{ heading() }}</h2>
+      <p>{{ text() }}</p>
+    </div>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'ae-screenpanel ae-screennotice' },
+})
+export class AeMessagePage {
+  readonly heading = input.required<string>();
+  readonly text = input.required<string>();
 }

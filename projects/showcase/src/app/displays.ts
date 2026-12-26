@@ -9,6 +9,7 @@ import {
 import {
   AeActions,
   AeAlertCard,
+  AeAlertColorPicker,
   AeAlertScreen,
   AeBanner,
   AeButton,
@@ -27,13 +28,18 @@ import {
   AeDisplayPreview,
   AeDoorScreen,
   AeEventList,
+  AeField,
   AeFreeRoomList,
   AeHoldButton,
+  AeIconPicker,
+  AeInput,
   AeLayoutPicker,
+  AeMessagePage,
   AeNewsItem,
   AeNextMenus,
   AeOpeningStatus,
   AePageHeader,
+  AePageStrip,
   AePairingCode,
   AePanelPicker,
   AePanelSlot,
@@ -42,7 +48,6 @@ import {
   AeSectionHeader,
   AeUrgentScreen,
   AeWeather,
-  AlertKind,
   BoardRoom,
   CourseChange,
   DisplayEventGroup,
@@ -54,6 +59,12 @@ import {
   NextMenu,
   PanelGroup,
   WeatherMoment,
+  ALERT_ICONS,
+  ALERT_READABLE_LENGTH,
+  AlertColor,
+  displaySequence,
+  IconName,
+  StripPage,
 } from '@gadia/aether-ui';
 
 interface Change {
@@ -143,6 +154,7 @@ const poster = (width: number, height: number, title: string) =>
   imports: [
     AeActions,
     AeAlertCard,
+    AeAlertColorPicker,
     AeAlertScreen,
     AeBanner,
     AeButton,
@@ -161,13 +173,18 @@ const poster = (width: number, height: number, title: string) =>
     AeDisplayPreview,
     AeDoorScreen,
     AeEventList,
+    AeField,
     AeFreeRoomList,
     AeHoldButton,
+    AeIconPicker,
+    AeInput,
     AeLayoutPicker,
+    AeMessagePage,
     AeNewsItem,
     AeNextMenus,
     AeOpeningStatus,
     AePageHeader,
+    AePageStrip,
     AePairingCode,
     AePanelPicker,
     AePanelSlot,
@@ -182,6 +199,58 @@ const poster = (width: number, height: number, title: string) =>
       heading="Écrans"
       subtitle="Écrans d’information du hall et des étages, en aperçu"
     />
+    <section class="show-block">
+      <ae-section-header heading="Pages qui se suivent" />
+      <ae-display-preview label="hall, trois pages de dix secondes">
+        <ae-display-frame>
+          <ae-display-header
+            date="Mardi 9 mars"
+            week="A"
+            moment="break"
+            next="10 h 05"
+            short="MY"
+            [time]="sequence.page() === 1 ? '9 h 58' : '9 h 59'"
+            [page]="sequence.page()"
+            [pages]="sequence.pages()"
+            [pageSeconds]="sequence.current()?.seconds ?? 10"
+            [messages]="[
+              'Portes ouvertes samedi 13 mars, de 9 h à 13 h. Les élèves volontaires s’inscrivent à la vie scolaire avant jeudi midi.',
+            ]"
+            [school]="school"
+          />
+          @for (page of [sequence.current()]; track page?.id) {
+            @switch (page?.id) {
+              @case ('changes') {
+                <ae-display-panel heading="Changements du jour">
+                  @for (item of day; track item.id) {
+                    <ae-change-row
+                      [time]="item.time"
+                      [classroom]="item.classroom"
+                      [subject]="item.subject"
+                      [change]="item.change"
+                      [room]="item.room"
+                      [text]="item.text"
+                      [fresh]="$index === 1"
+                    />
+                  }
+                </ae-display-panel>
+              }
+              @case ('events') {
+                <ae-display-panel heading="Événements">
+                  <ae-event-list [groups]="events" />
+                </ae-display-panel>
+              }
+              @default {
+                <ae-message-page
+                  heading="Portes ouvertes"
+                  text="Samedi 13 mars, de 9 h à 13 h. Venez nombreux."
+                />
+              }
+            }
+          }
+        </ae-display-frame>
+      </ae-display-preview>
+    </section>
     <section class="show-block">
       <ae-section-header heading="Hall" />
       <ae-display-preview label="hall, changements du jour et messages">
@@ -711,7 +780,10 @@ const poster = (width: number, height: number, title: string) =>
           >
             <ae-display-preview thin [label]="alert.heading">
               <ae-alert-screen
-                [kind]="alert.kind"
+                [heading]="alert.order"
+                [text]="alert.text"
+                [icon]="alert.icon"
+                [color]="alert.color"
                 [drill]="alert.drill ?? false"
               />
             </ae-display-preview>
@@ -731,21 +803,64 @@ const poster = (width: number, height: number, title: string) =>
       }
       <div class="ae-cols-3">
         <ae-display-preview label="fin de l’alerte">
-          <ae-alert-screen kind="over" text="Suivez les adultes du lycée." />
-        </ae-display-preview>
-        <ae-display-preview label="consigne écrite par l’école">
           <ae-alert-screen
-            kind="shelter"
-            heading="Rejoignez la salle la plus proche et restez-y"
-            text="Un adulte viendra vous chercher."
+            heading="Fin de l’alerte"
+            text="Suivez les adultes du lycée."
+            icon="check-circle"
+            color="green"
           />
         </ae-display-preview>
         <ae-display-preview label="évacuation, en portrait">
-          <ae-alert-screen kind="evacuate" orientation="portrait" />
+          <ae-alert-screen
+            heading="Évacuez par la sortie la plus proche"
+            icon="person-simple-run"
+            orientation="portrait"
+          />
         </ae-display-preview>
         <ae-display-preview label="exercice, en portrait">
-          <ae-alert-screen kind="shelter" drill orientation="portrait" />
+          <ae-alert-screen
+            heading="Mettez-vous à l’abri"
+            drill
+            orientation="portrait"
+          />
         </ae-display-preview>
+      </div>
+      <ae-section-header heading="Régler une alerte" />
+      <div class="ae-cols-2-even">
+        <ae-card>
+          <ae-field
+            label="Consigne"
+            [help]="
+              order().length +
+              ' caractères. ' +
+              readable +
+              ' au plus pour être lu à 10 mètres.'
+            "
+          >
+            <textarea
+              aeInput
+              rows="2"
+              [value]="order()"
+              (input)="order.set($any($event.target).value)"
+            ></textarea>
+          </ae-field>
+          <ae-icon-picker [options]="icons" [(value)]="icon" />
+          <ae-alert-color-picker [(value)]="color" />
+        </ae-card>
+        <ae-card>
+          <ae-display-preview thin label="alerte en cours de réglage">
+            <ae-alert-screen
+              [heading]="order()"
+              [icon]="icon() ?? 'warning'"
+              [color]="color()"
+            />
+          </ae-display-preview>
+          @if (order().length > readable) {
+            <ae-banner tone="warning" heading="Consigne trop longue">
+              Le texte devient trop petit pour être lu à 10 mètres.
+            </ae-banner>
+          }
+        </ae-card>
       </div>
     </section>
     <section class="show-block">
@@ -768,6 +883,11 @@ const poster = (width: number, height: number, title: string) =>
         </ae-device-row>
       </ae-card>
       <ae-layout-picker [(value)]="layout" />
+      <ae-page-strip
+        [(pages)]="strip"
+        [(selected)]="page"
+        (added)="addPage()"
+      />
       <ae-panel-slot label="Panneau 1" [value]="panelName()">
         <button aeButton size="sm">Changer</button>
       </ae-panel-slot>
@@ -1135,38 +1255,71 @@ export class DisplaysPage {
   protected readonly sent = signal(false);
   protected readonly alerts: {
     heading: string;
-    kind: AlertKind;
+    order: string;
+    text?: string;
+    icon: IconName;
+    color: AlertColor;
     drill?: boolean;
     reach: string;
     detail: string;
   }[] = [
     {
       heading: 'Évacuer',
-      kind: 'evacuate',
+      order: 'Évacuez par la sortie la plus proche',
+      icon: 'person-simple-run',
+      color: 'red',
       reach: '11 écrans.',
       detail: 'Tous les écrans du lycée',
     },
     {
       heading: 'Se mettre à l’abri',
-      kind: 'shelter',
+      order: 'Mettez-vous à l’abri',
+      text: 'Rentrez, puis fermez portes et fenêtres.',
+      icon: 'house',
+      color: 'blue',
       reach: '11 écrans.',
       detail: 'Tous les écrans du lycée',
     },
     {
       heading: 'Intrusion',
-      kind: 'intrusion',
+      order: 'Alerte intrusion',
+      text: 'Appliquez la consigne de sûreté du lycée.',
+      icon: 'warning',
+      color: 'black',
       reach: '1 écran.',
       detail:
         'Salle des professeurs seulement. Les écrans publics ne changent pas.',
     },
     {
       heading: 'Exercice',
-      kind: 'evacuate',
+      order: 'Évacuez par la sortie la plus proche',
+      icon: 'person-simple-run',
+      color: 'red',
       drill: true,
       reach: '11 écrans.',
       detail: 'Tous les écrans du lycée',
     },
   ];
+  protected readonly readable = ALERT_READABLE_LENGTH;
+  protected readonly icons = ALERT_ICONS;
+  protected readonly order = signal(
+    'Rejoignez la salle la plus proche et restez-y',
+  );
+  protected readonly icon = signal<IconName | null>('door-open');
+  protected readonly color = signal<AlertColor>('purple');
+  protected readonly sequence = displaySequence(
+    signal([
+      { id: 'changes', seconds: 10 },
+      { id: 'events', seconds: 10 },
+      { id: 'message', seconds: 15 },
+    ]),
+  );
+  protected readonly strip = signal<StripPage[]>([
+    { id: 'events', label: 'Événements', detail: '10 s, tout le temps' },
+    { id: 'poster', label: 'Image ou affiche', detail: '15 s, le matin' },
+    { id: 'changes', label: 'Changements du jour', detail: '20 s' },
+  ]);
+  protected readonly page = signal<string | undefined>('poster');
   protected readonly unreached = [
     {
       name: 'Annexe des sports',
@@ -1174,4 +1327,13 @@ export class DisplaysPage {
     },
     { name: 'CDI', detail: 'Hors ligne depuis 8 h 10' },
   ];
+
+  protected addPage() {
+    const id = `page-${Date.now()}`;
+    this.strip.update((pages) => [
+      ...pages,
+      { id, label: 'Messages', detail: '10 s, tout le temps' },
+    ]);
+    this.page.set(id);
+  }
 }

@@ -72,6 +72,7 @@ export type IconName =
   | 'file'
   | 'file-pdf'
   | 'file-text'
+  | 'fire'
   | 'first-aid'
   | 'flag'
   | 'folder'

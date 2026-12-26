@@ -110,7 +110,7 @@ describe('layout', () => {
         screen,
         screen.firstElementChild as HTMLElement,
         ...screen.querySelectorAll<HTMLElement>(
-          '.ae-screenhead, .ae-screenpanel, .ae-screenpanel__body, .ae-screenpanel__body > *, .ae-screenmenu > dl > div, .ae-screennext li, .ae-screenposter, .ae-screenalert__text, .ae-screendrill__top, .ae-screendrill__body',
+          '.ae-screenhead, .ae-screenpanel, .ae-screenpanel__body, .ae-screenpanel__body > *, .ae-screenmenu > dl > div, .ae-screennext li, .ae-screenposter, .ae-screennotice, .ae-screenalert__text, .ae-screendrill__top, .ae-screendrill__body',
         ),
       ]) {
         const name = `${part.className}: ${part.textContent?.slice(0, 60)}`;
@@ -130,18 +130,22 @@ describe('layout', () => {
     }
   });
 
-  it('never moves without end, and shows an order at once', async () => {
+  it('never moves an alert or an urgent message', async () => {
+    delete document.documentElement.dataset['motion'];
     const page = await open('ecrans');
     const moves = (element: Element) =>
       getComputedStyle(element).animationName !== 'none';
-    const moving = find(page, '.ae-screen *, .ae-door *').filter(moves);
-    expect(moving.length).toBeGreaterThan(0);
-    for (const element of moving)
-      expect(getComputedStyle(element).animationIterationCount)
-        .withContext(element.className)
-        .toBe('1');
-    for (const order of find(page, '.ae-screenalert h1, .ae-screenalert p'))
-      expect(moves(order)).withContext(order.textContent).toBe(false);
+    expect(find(page, '.ae-screen__panels > *').some(moves)).toBe(true);
+    for (const part of find(page, '.ae-screenalert *, .ae-screenurgent *'))
+      expect(moves(part)).withContext(part.className).toBe(false);
+  });
+
+  it('stops every movement of a screen when it is asked to', async () => {
+    const page = await open('ecrans');
+    for (const part of find(page, '.ae-screen *'))
+      expect(getComputedStyle(part).animationName)
+        .withContext(part.className)
+        .toBe('none');
   });
 
   it('keeps the screen of a door whole, and readable from one metre', async () => {

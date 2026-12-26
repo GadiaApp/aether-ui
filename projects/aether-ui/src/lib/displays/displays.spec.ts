@@ -12,12 +12,14 @@ import {
   AeLayoutPicker,
   AeOpeningStatus,
   AePairingCode,
+  AePageStrip,
   AePanelPicker,
   AeRoomBoard,
   DisplayEventGroup,
   DisplayLayout,
   DisplayMoment,
   displayPages,
+  displaySequence,
   DoorLesson,
   DoorState,
 } from '.';
@@ -51,7 +53,7 @@ import {
   `,
 })
 class Host {
-  readonly moment = signal<DisplayMoment>('lessons');
+  readonly moment = signal<DisplayMoment | undefined>(undefined);
   readonly next = signal<string | undefined>('10 h 05');
   readonly stale = signal<string | undefined>(undefined);
   readonly empty = signal<string | undefined>(undefined);
@@ -84,18 +86,13 @@ describe('displays', () => {
     await fixture.whenStable();
   });
 
-  it('says what comes next, or else where the screen is', async () => {
+  it('says where the screen is, unless something happens', async () => {
     const head = 'ae-display-header';
-    expect(text(head)).toContain('Prochaine sonnerie à 10 h 05');
-    expect(text(head)).not.toContain('Bâtiment B');
+    expect(text(head)).toContain('Bâtiment B');
     host.moment.set('break');
     await fixture.whenStable();
     expect(text(head)).toContain('Récréation Reprise à 10 h 05');
-    host.moment.set('lessons');
-    host.next.set(undefined);
-    await fixture.whenStable();
-    expect(text(head)).not.toContain('sonnerie');
-    expect(text(head)).toContain('Bâtiment B');
+    expect(text(head)).not.toContain('Bâtiment B');
   });
 
   it('says how old the page is instead of the name of the school', async () => {
@@ -330,28 +327,188 @@ describe('displayPages', () => {
 describe('AeAlertScreen', () => {
   it('never lets a drill look like a real alert', async () => {
     const fixture = TestBed.createComponent(AeAlertScreen);
-    fixture.componentRef.setInput('kind', 'evacuate');
+    fixture.componentRef.setInput('heading', 'Restez en classe');
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const page: HTMLElement = fixture.nativeElement;
-    expect(page.textContent).not.toContain('EXERCICE');
+    expect(page.textContent!.trim()).toBe('Restez en classe');
     fixture.componentRef.setInput('drill', true);
     await fixture.whenStable();
     expect(page.textContent!.match(/EXERCICE/g)?.length).toBe(2);
     expect(page.textContent).toContain('Ceci n’est pas une vraie alerte.');
   });
 
-  it('writes the order of the school, but never an empty one', async () => {
+  it('writes a longer order smaller', async () => {
     const fixture = TestBed.createComponent(AeAlertScreen);
-    fixture.componentRef.setInput('kind', 'shelter');
-    fixture.componentRef.setInput('heading', 'Restez en classe');
-    fixture.componentRef.setInput('text', '');
-    fixture.autoDetectChanges();
-    await fixture.whenStable();
-    const page: HTMLElement = fixture.nativeElement;
-    expect(page.textContent!.trim()).toBe('Restez en classe');
-    fixture.componentRef.setInput('heading', ' ');
-    await fixture.whenStable();
-    expect(page.textContent!.trim()).toBe('Mettez-vous à l’abri');
+    const sizes = [24, 38, 48, 49].map((length) => {
+      fixture.componentRef.setInput('heading', 'a'.repeat(length));
+      fixture.detectChanges();
+      return fixture.nativeElement.getAttribute('data-size');
+    });
+    expect(sizes).toEqual(['xl', 'lg', 'md', 'sm']);
+  });
+});
+
+describe('messages of a header', () => {
+  let fixture: ComponentFixture<AeDisplayHeader>;
+  const text = () => fixture.nativeElement.textContent.replace(/\s+/g, ' ');
+  const set = (name: string, value: unknown) => {
+    fixture.componentRef.setInput(name, value);
+    fixture.detectChanges();
+  };
+  const wait = (seconds: number) => {
+    jasmine.clock().tick(seconds * 1000);
+    fixture.detectChanges();
+  };
+
+  beforeEach(() => {
+    jasmine.clock().install();
+    fixture = TestBed.createComponent(AeDisplayHeader);
+    fixture.componentRef.setInput('time', '9 h 58');
+    fixture.componentRef.setInput('date', 'Mardi 9 mars');
+    set('school', 'Lycée');
+  });
+  afterEach(() => jasmine.clock().uninstall());
+
+  it('takes the place of the school, and stays when it is alone', () => {
+    set('messages', ['Objets trouvés']);
+    expect(text()).toContain('Objets trouvés');
+    expect(text()).not.toContain('Lycée');
+    wait(60);
+    expect(text()).toContain('Objets trouvés');
+  });
+
+  it('takes turns with what else there is to say', () => {
+    set('place', 'Bâtiment B');
+    set('messages', ['Objets trouvés', 'Club échecs']);
+    expect(text()).toContain('Bâtiment B');
+    wait(9.9);
+    expect(text()).toContain('Bâtiment B');
+    wait(0.1);
+    expect(text()).toContain('Objets trouvés');
+    wait(10);
+    expect(text()).toContain('Club échecs');
+    wait(10);
+    expect(text()).toContain('Bâtiment B');
+  });
+
+  it('does not start a turn again when the same messages come back', () => {
+    set('place', 'Bâtiment B');
+    set('messages', ['Objets trouvés']);
+    wait(6);
+    set('messages', ['Objets trouvés']);
+    wait(4);
+    expect(text()).toContain('Objets trouvés');
+  });
+});
+
+describe('displaySequence', () => {
+  beforeEach(() => jasmine.clock().install());
+  afterEach(() => jasmine.clock().uninstall());
+
+  const start = (...ids: string[]) => {
+    const list = (names: string[]) =>
+      names.map((id) => ({ id, seconds: id === 'long' ? 20 : 1 }));
+    const pages = signal(list(ids));
+    const sequence = TestBed.runInInjectionContext(() =>
+      displaySequence(pages),
+    );
+    TestBed.tick();
+    return {
+      give: (...names: string[]) => {
+        pages.set(list(names));
+        TestBed.tick();
+      },
+      wait: (seconds: number) => jasmine.clock().tick(seconds * 1000),
+      seen: () => [
+        sequence.current()?.id,
+        `${sequence.page()}/${sequence.pages()}`,
+      ],
+    };
+  };
+
+  it('keeps each page for its time, ten seconds at least', () => {
+    const { wait, seen } = start('a', 'long');
+    wait(9.9);
+    expect(seen()).toEqual(['a', '1/2']);
+    wait(0.1);
+    expect(seen()).toEqual(['long', '2/2']);
+    wait(19.9);
+    expect(seen()).toEqual(['long', '2/2']);
+    wait(0.1);
+    expect(seen()).toEqual(['a', '1/2']);
+  });
+
+  it('reads a change at the end of the current page only', () => {
+    const { give, wait, seen } = start('a', 'b', 'c');
+    give('a', 'c');
+    expect(seen()).toEqual(['a', '1/3']);
+    wait(10);
+    expect(seen()).toEqual(['c', '2/2']);
+  });
+
+  it('goes on after a page that is gone', () => {
+    const { give, wait, seen } = start('a', 'b', 'c');
+    wait(10);
+    give('a', 'c');
+    expect(seen()).toEqual(['b', '2/3']);
+    wait(10);
+    expect(seen()).toEqual(['c', '2/2']);
+  });
+
+  it('shows a page added at the end before it starts again', () => {
+    const { give, wait, seen } = start('a', 'b');
+    wait(10);
+    give('a', 'b', 'message');
+    wait(10);
+    expect(seen()).toEqual(['message', '3/3']);
+  });
+
+  it('starts again once there is something to show', () => {
+    const { give, wait, seen } = start('a');
+    give();
+    wait(10);
+    expect(seen()).toEqual([undefined, '0/0']);
+    give('b');
+    expect(seen()).toEqual(['b', '1/1']);
+  });
+});
+
+describe('AePageStrip', () => {
+  let fixture: ComponentFixture<AePageStrip>;
+  const press = (name: string) => {
+    const buttons: HTMLButtonElement[] = [
+      ...fixture.nativeElement.querySelectorAll('button'),
+    ];
+    buttons.find((button) => button.textContent!.includes(name))!.click();
+    fixture.detectChanges();
+  };
+  const order = () => fixture.componentInstance.pages().map(({ id }) => id);
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AePageStrip);
+    fixture.componentRef.setInput(
+      'pages',
+      ['a', 'b', 'c'].map((id) => ({ id, label: `Page ${id}`, detail: '' })),
+    );
+    fixture.componentRef.setInput('selected', 'b');
+    fixture.detectChanges();
+  });
+
+  it('moves the chosen page, which stays chosen', () => {
+    press('Avancer');
+    expect(order()).toEqual(['b', 'a', 'c']);
+    press('Reculer');
+    press('Reculer');
+    expect(order()).toEqual(['a', 'c', 'b']);
+    expect(fixture.componentInstance.selected()).toBe('b');
+  });
+
+  it('never removes the last page', () => {
+    press('Supprimer');
+    expect(fixture.componentInstance.selected()).toBe('c');
+    press('Supprimer');
+    expect(order()).toEqual(['a']);
+    expect(fixture.nativeElement.textContent).not.toContain('Supprimer');
   });
 });

@@ -3,11 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   input,
+  signal,
 } from '@angular/core';
 
 import { AeIcon } from '../core/icon';
 import { IconName } from '../core/icon-name';
+import { AeDisplayTicker } from './ticker';
 
 /**
  * How the panels share a screen: one, a large one and a narrow one, or a large one and two narrow
@@ -17,8 +20,8 @@ export type DisplayLayout = 'one' | 'two' | 'three';
 
 /**
  * Whole screen of a hall or a corridor, read from several metres and never touched. Its sizes follow
- * its own width: the same one, in a small box, is a faithful preview. Nothing scrolls. What is new
- * comes in once, then stays still.
+ * its own width: the same one, in a small box, is a faithful preview. When the page changes, make new
+ * panels: they come in from the right, and the header does not move.
  */
 @Component({
   selector: 'ae-display-frame',
@@ -36,6 +39,7 @@ export type DisplayLayout = 'one' | 'two' | 'three';
     '[class.ae-screen--portrait]': "orientation() === 'portrait'",
     '[class.is-side-first]': 'sideFirst()',
     '[attr.data-layout]': 'layout()',
+    '[attr.data-motion]': "still() ? 'none' : null",
   },
 })
 export class AeDisplayFrame {
@@ -45,15 +49,16 @@ export class AeDisplayFrame {
   readonly side = input(560);
   /** With two panels in landscape, the narrow one comes first: for a poster */
   readonly sideFirst = input(false, { transform: booleanAttribute });
+  /** Nothing moves, for a device that is too slow. The pages still follow each other */
+  readonly still = input(false, { transform: booleanAttribute });
 }
 
-export type DisplayMoment = 'lessons' | 'break' | 'meal' | 'over' | 'holidays';
+export type DisplayMoment = 'break' | 'meal' | 'over' | 'holidays';
 
 const MOMENTS: Record<
   DisplayMoment,
   { icon: IconName; title: string; before: string }
 > = {
-  lessons: { icon: 'bell', title: 'Prochaine sonnerie', before: 'à ' },
   break: { icon: 'coffee', title: 'Récréation', before: 'Reprise à ' },
   meal: {
     icon: 'fork-knife',
@@ -64,31 +69,69 @@ const MOMENTS: Record<
   holidays: { icon: 'calendar-blank', title: 'Vacances', before: 'Reprise ' },
 };
 
+const TURN_SECONDS = 10;
+
+interface HeaderNews {
+  /** Two news with the same key are the same: nothing comes in again */
+  key: string;
+  message?: string;
+  icon?: IconName;
+  title?: string;
+  detail?: string;
+}
+
 /**
- * Top of every screen: the hour, the day, then what comes next or where the screen is. When the network is down, it says
- * how old the page is.
+ * Top of every screen: the hour, the day, then where the screen is, what happens now or a message.
+ * When there are several, they take turns. When the network is down, it says how old the page is.
  */
 @Component({
   selector: 'ae-display-header',
-  imports: [AeIcon],
+  imports: [AeIcon, AeDisplayTicker],
   template: `
-    <strong class="ae-screenhead__time">{{ time() }}</strong>
+    @if (pages() > 1) {
+      <span
+        class="ae-screenhead__pages"
+        role="img"
+        [attr.aria-label]="'Page ' + page() + ' sur ' + pages()"
+      >
+        @for (part of parts(); track $index) {
+          <span
+            [class.is-past]="part < page()"
+            [class.is-now]="part === page()"
+          >
+            <span [style.animation-duration]="pageSeconds() + 's'"></span>
+          </span>
+        }
+      </span>
+    }
+    @for (hour of [time()]; track hour) {
+      <strong class="ae-screenhead__time">{{ hour }}</strong>
+    }
     <span class="ae-screenhead__day">
       <strong>{{ date() }}</strong>
       @if (week()) {
         &ngsp;<span class="ae-screenhead__week">Semaine {{ week() }}</span>
       }
     </span>
-    @if (shown().length) {
+    @if (news().length) {
       <span class="ae-screenhead__line"></span>
     }
     <span class="ae-screenhead__moment">
-      @for (moment of shown(); track moment.title) {
-        <ae-icon weight="bold" [name]="moment.icon" />
-        <span class="ae-screenhead__next">
-          <strong>{{ moment.title }}</strong>
-          @if (moment.detail) {
-            &ngsp;<span>{{ moment.detail }}</span>
+      @for (item of shown(); track item.key) {
+        <span class="ae-screenhead__news">
+          @if (item.message) {
+            <ae-display-ticker
+              [text]="item.message"
+              (reading)="reading.set($event)"
+            />
+          } @else {
+            <ae-icon weight="bold" [name]="item.icon!" />
+            <span class="ae-screenhead__next">
+              <strong>{{ item.title }}</strong>
+              @if (item.detail) {
+                &ngsp;<span>{{ item.detail }}</span>
+              }
+            </span>
           }
         </span>
       }
@@ -98,7 +141,7 @@ const MOMENTS: Record<
         <ae-icon weight="bold" name="cloud-slash" />Mis à jour à
         {{ staleSince() }}
       </strong>
-    } @else {
+    } @else if (!shown()[0]?.message) {
       <span class="ae-screenhead__school">{{ school() }}</span>
     }
     <span class="ae-screenhead__mark" aria-hidden="true">
@@ -110,7 +153,7 @@ const MOMENTS: Record<
     </span>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-screenhead' },
+  host: { class: 'ae-screenhead', '[class.has-pages]': 'pages() > 1' },
 })
 export class AeDisplayHeader {
   /** For example "9 h 58" */
@@ -121,29 +164,77 @@ export class AeDisplayHeader {
   readonly school = input.required<string>();
   readonly short = input('');
   readonly logo = input<string>();
-  readonly moment = input<DisplayMoment>('lessons');
-  /** Where the screen is, for example "Bâtiment B, 2e étage". Hidden when something comes next */
-  readonly place = input<string>();
+  /** Nothing during the lessons */
+  readonly moment = input<DisplayMoment>();
   /** Name of the holidays, instead of the usual title */
   readonly title = input<string>();
-  /** Hour of the next bell. Once the lessons are over, for example "Demain, début à 8 h" */
+  /** When the lessons start again. Once they are over, for example "Demain, début à 8 h" */
   readonly next = input<string>();
+  /** Where the screen is, for example "Bâtiment B, 2e étage". Hidden while something happens */
+  readonly place = input<string>();
+  /** Messages of the school, the oldest first */
+  readonly messages = input<string[]>([]);
+  /** From 1. With "pages", shows how far the screen is, one part for each page */
+  readonly page = input(1);
+  readonly pages = input(1);
+  /** How long the current page stays */
+  readonly pageSeconds = input(10);
   /** Hour of the last answer, only when the network is down */
   readonly staleSince = input<string>();
 
-  /** One at most. A list, so that another title is a new element, which comes in */
+  protected readonly parts = computed(() =>
+    Array.from({ length: this.pages() }, (_, index) => index + 1),
+  );
+  /** The same news in another answer of the server do not start the turn again */
+  protected readonly news = computed<HeaderNews[]>(
+    () => [
+      ...this.information(),
+      ...[...new Set(this.messages())].map((message) => ({
+        key: `message ${message}`,
+        message,
+      })),
+    ],
+    {
+      equal: (before, after) =>
+        before.length === after.length &&
+        before.every(({ key }, index) => key === after[index].key),
+    },
+  );
   protected readonly shown = computed(() => {
-    const { icon, title, before } = MOMENTS[this.moment()];
-    const next = this.next();
-    const place = this.place();
-    if (this.moment() !== 'lessons' || next)
-      return [
-        { icon, title: this.title() ?? title, detail: next && before + next },
-      ];
-    return place
-      ? [{ icon: 'map-pin' as IconName, title: place, detail: undefined }]
-      : [];
+    const news = this.news();
+    return news.length ? [news[this.turn() % news.length]] : [];
   });
+  /** Seconds that the current message needs to go by */
+  protected readonly reading = signal(0);
+  private readonly turn = signal(0);
+
+  constructor() {
+    effect((onCleanup) => {
+      this.turn();
+      if (this.news().length < 2) return;
+      const timer = setTimeout(
+        () => {
+          this.reading.set(0);
+          this.turn.update((turn) => turn + 1);
+        },
+        Math.max(TURN_SECONDS, this.reading()) * 1000,
+      );
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
+
+  private information(): HeaderNews[] {
+    const now = this.moment();
+    const place = this.place();
+    if (!now)
+      return place
+        ? [{ key: `place ${place}`, icon: 'map-pin', title: place }]
+        : [];
+    const { icon, before, title: usual } = MOMENTS[now];
+    const title = this.title() ?? usual;
+    const detail = this.next() && before + this.next();
+    return [{ key: `${title} ${detail}`, icon, title, detail }];
+  }
 }
 
 /**
