@@ -188,6 +188,9 @@
 .ph.ph-envelope-simple::before {
   content: "\e218";
 }
+.ph.ph-eraser::before {
+  content: "\e21e";
+}
 .ph.ph-eye::before {
   content: "\e220";
 }
@@ -236,8 +239,14 @@
 .ph.ph-grid-four::before {
   content: "\e296";
 }
+.ph.ph-hand-palm::before {
+  content: "\e57e";
+}
 .ph.ph-handshake::before {
   content: "\e582";
+}
+.ph.ph-hourglass-medium::before {
+  content: "\e2b8";
 }
 .ph.ph-house::before {
   content: "\e2c2";
@@ -614,6 +623,9 @@
 .ph-bold.ph-envelope-simple::before {
   content: "\e218";
 }
+.ph-bold.ph-eraser::before {
+  content: "\e21e";
+}
 .ph-bold.ph-eye::before {
   content: "\e220";
 }
@@ -662,8 +674,14 @@
 .ph-bold.ph-grid-four::before {
   content: "\e296";
 }
+.ph-bold.ph-hand-palm::before {
+  content: "\e57e";
+}
 .ph-bold.ph-handshake::before {
   content: "\e582";
+}
+.ph-bold.ph-hourglass-medium::before {
+  content: "\e2b8";
 }
 .ph-bold.ph-house::before {
   content: "\e2c2";
@@ -1040,6 +1058,9 @@
 .ph-fill.ph-envelope-simple::before {
   content: "\e218";
 }
+.ph-fill.ph-eraser::before {
+  content: "\e21e";
+}
 .ph-fill.ph-eye::before {
   content: "\e220";
 }
@@ -1088,8 +1109,14 @@
 .ph-fill.ph-grid-four::before {
   content: "\e296";
 }
+.ph-fill.ph-hand-palm::before {
+  content: "\e57e";
+}
 .ph-fill.ph-handshake::before {
   content: "\e582";
+}
+.ph-fill.ph-hourglass-medium::before {
+  content: "\e2b8";
 }
 .ph-fill.ph-house::before {
   content: "\e2c2";
@@ -1751,6 +1778,14 @@
   content: "\e219";
   margin-left: -1em;
 }
+.ph-duotone.ph-eraser::before {
+  content: "\e21e";
+  opacity: 0.2;
+}
+.ph-duotone.ph-eraser::after {
+  content: "\e21f";
+  margin-left: -1em;
+}
 .ph-duotone.ph-eye::before {
   content: "\e220";
   opacity: 0.2;
@@ -1879,12 +1914,28 @@
   content: "\e297";
   margin-left: -1em;
 }
+.ph-duotone.ph-hand-palm::before {
+  content: "\e57e";
+  opacity: 0.2;
+}
+.ph-duotone.ph-hand-palm::after {
+  content: "\e57f";
+  margin-left: -1em;
+}
 .ph-duotone.ph-handshake::before {
   content: "\e582";
   opacity: 0.2;
 }
 .ph-duotone.ph-handshake::after {
   content: "\e583";
+  margin-left: -1em;
+}
+.ph-duotone.ph-hourglass-medium::before {
+  content: "\e2b8";
+  opacity: 0.2;
+}
+.ph-duotone.ph-hourglass-medium::after {
+  content: "\e2b9";
   margin-left: -1em;
 }
 .ph-duotone.ph-house::before {

@@ -7,7 +7,7 @@ Angular components of the Gadia design system. Fonts and icons come with the pac
 The package is attached to each [release](https://github.com/GadiaApp/aether-ui/releases):
 
 ```bash
-bun add https://github.com/GadiaApp/aether-ui/releases/download/v0.1.0/gadia-aether-ui-0.1.0.tgz
+bun add https://github.com/GadiaApp/aether-ui/releases/download/v0.3.0/gadia-aether-ui-0.3.0.tgz
 ```
 
 Then import the styles, with or without Tailwind 4:
