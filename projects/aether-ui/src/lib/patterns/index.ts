@@ -13,3 +13,4 @@ export * from './roll-call-touch';
 export * from './school-life';
 export * from './subject';
 export * from './timetable';
+export * from './subject-color-picker';

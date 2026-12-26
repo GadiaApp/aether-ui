@@ -19,6 +19,7 @@
 @import "./lessons.css" layer(components);
 @import "./building.css" layer(components);
 @import "./displays.css" layer(components);
+@import "./generic.css" layer(components);
 @import "./states.css" layer(components);
 @import "./overlays.css" layer(components);
 @import "./print.css";
