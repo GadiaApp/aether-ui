@@ -36,6 +36,7 @@ import {
   AeLessonRow,
   AeLessonToFix,
   AeNotifyBlock,
+  AeOverviewSheet,
   AeOverviewTable,
   AeOverviewWeek,
   AePrintSheet,
@@ -68,6 +69,7 @@ import {
     AeLessonRow,
     AeLessonToFix,
     AeNotifyBlock,
+    AeOverviewSheet,
     AeOverviewTable,
     AeOverviewWeek,
     AePageHeader,
@@ -311,6 +313,7 @@ import {
         [(freeAt)]="freeAt"
       />
       <ae-overview-week
+        opensRows
         label="Classes, semaine A"
         rowLabel="Classe"
         [days]="overviewDays"
@@ -327,6 +330,19 @@ import {
           [courses]="courses"
           [startHour]="8"
           [endHour]="12"
+        />
+      </ae-print-sheet>
+      <ae-print-sheet
+        landscape
+        heading="Mardi 9 mars 2027, semaine A"
+        subtitle="Lycée Marguerite-Yourcenar"
+        printedOn="9 mars 2027 à 7 h 40"
+      >
+        <ae-overview-sheet
+          label="Les classes, mardi 9 mars"
+          rowLabel="Classe"
+          [hours]="['8 h', '8 h 55', '10 h 05', '11 h']"
+          [rows]="sheetRows"
         />
       </ae-print-sheet>
     </section>
@@ -486,6 +502,32 @@ export class SchoolDayPage {
   protected readonly overviewDays = [
     { label: 'Lundi', hours: ['8 h', '8 h 55', '10 h 05', '11 h'] },
     { label: 'Mardi', hours: ['8 h', '8 h 55', '10 h 05', '11 h'] },
+  ];
+  protected readonly sheetRows: OverviewRow[] = [
+    {
+      id: '2b',
+      label: '2de B',
+      slots: [
+        { courses: [] },
+        {
+          courses: [
+            {
+              subject: 'Mathématiques',
+              room: 'B204',
+              teacher: 'E. Rey',
+              variant: 'substitute',
+            },
+          ],
+        },
+        { courses: [{ subject: 'Histoire', variant: 'cancelled' }] },
+        {
+          courses: [
+            { subject: 'Espagnol', room: 'A112', teacher: 'A. Ruiz' },
+            { subject: 'Allemand', room: 'A104', teacher: 'E. Klein' },
+          ],
+        },
+      ],
+    },
   ];
   protected readonly weekRows: OverviewRow[] = [
     {

@@ -975,6 +975,56 @@
     color: #000;
     background: #fff;
   }
+  .ae-printsheet--landscape {
+    page: ae-landscape;
+  }
+  @media print {
+    .ae-printsheet {
+      padding: 0;
+    }
+  }
+  .ae-printsheet .ae-overview__table--week {
+    min-width: 0;
+  }
+  .ae-printsheet .ae-overview__name {
+    color: #000;
+    text-decoration: none;
+  }
+  .ae-oversheet {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 0.625rem;
+    line-height: 1.3;
+  }
+  .ae-oversheet :is(th, td) {
+    padding: 3px 5px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    border: 1px solid #000;
+  }
+  .ae-oversheet tr {
+    break-inside: avoid;
+  }
+  .ae-oversheet p {
+    margin: 0;
+  }
+  .ae-overview__name {
+    padding: 4px 0;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 3px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .ae-overview__name:hover {
+    text-decoration-color: currentColor;
+  }
   .ae-printsheet__head {
     display: flex;
     align-items: baseline;
@@ -1458,4 +1508,9 @@
     background: var(--color-surface);
     border-radius: var(--radius-pill);
   }
+}
+
+@page ae-landscape {
+  size: A4 landscape;
+  margin: 9mm;
 }

@@ -2,6 +2,8 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
+  AeOverviewSheet,
+  AeOverviewTable,
   AeOverviewWeek,
   AeScheduleWeek,
   AeSwipe,
@@ -10,7 +12,13 @@ import {
 } from '@gadia/aether-ui/timetable';
 
 @Component({
-  imports: [AeOverviewWeek, AeScheduleWeek, AeSwipe],
+  imports: [
+    AeOverviewSheet,
+    AeOverviewTable,
+    AeOverviewWeek,
+    AeScheduleWeek,
+    AeSwipe,
+  ],
   template: `
     <ae-schedule-week
       label="Semaine"
@@ -30,6 +38,21 @@ import {
       ]"
       [rows]="rows"
     />
+    <ae-overview-table
+      readOnly
+      opensRows
+      label="Lundi"
+      rowLabel="Classe"
+      [hours]="['8 h', '9 h', '10 h']"
+      [rows]="rows"
+      (rowChosen)="opened = $event.id"
+    />
+    <ae-overview-sheet
+      label="Lundi"
+      rowLabel="Classe"
+      [hours]="['8 h', '9 h', '10 h']"
+      [rows]="rows"
+    />
     <div aeSwipe id="swipe" (swiped)="moves.push($event)"></div>
   `,
 })
@@ -43,6 +66,7 @@ class Host {
     { from: 9.25, to: 10.25 },
   ];
   readonly moves: number[] = [];
+  opened = '';
   readonly lessons = signal<ScheduleLesson[]>([
     {
       id: 'a',
@@ -150,6 +174,21 @@ describe('reading a timetable', () => {
     expect(cells[2].querySelector('[title]')?.getAttribute('title')).toBe(
       'EPS, annulé',
     );
+  });
+
+  it('opens a line by its name, without a stop on each course', () => {
+    const table = page.querySelector('ae-overview-table')!;
+    const buttons = table.querySelectorAll<HTMLElement>('tbody button');
+    expect([...buttons].map(textOf)).toEqual(['2de B']);
+    buttons[0].click();
+    expect(fixture.componentInstance.opened).toBe('1');
+  });
+
+  it('prints words only, and writes a cancelled course in full', () => {
+    const cells = page.querySelectorAll('ae-overview-sheet td');
+    expect(textOf(cells[0])).toBe('Français B204 Anglais'.replace(' B', 'B'));
+    expect(textOf(cells[2])).toBe('EPS ANNULÉ');
+    expect(cells[2].querySelector('s')).not.toBeNull();
   });
 
   it('only takes a long and flat gesture for a swipe', () => {

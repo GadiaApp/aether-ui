@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -70,7 +71,17 @@ export interface OverviewRow {
         @for (row of shown(); track row.id) {
           <tr>
             <th scope="row">
-              {{ row.label }}
+              @if (opensRows()) {
+                <button
+                  type="button"
+                  class="ae-overview__name"
+                  (click)="rowChosen.emit(row)"
+                >
+                  {{ row.label }}
+                </button>
+              } @else {
+                {{ row.label }}
+              }
               @if (row.detail) {
                 &ngsp;<span class="ae-small ae-subtle">{{ row.detail }}</span>
               }
@@ -81,19 +92,31 @@ export interface OverviewRow {
                 [class.is-chosen]="slot.chosen"
               >
                 @for (course of slot.courses; track $index) {
-                  <button
-                    aeCourse
-                    type="button"
-                    size="compact"
-                    class="ae-course--interactive"
-                    [subject]="course.subject"
-                    [code]="course.code"
-                    [color]="course.color"
-                    [room]="course.room"
-                    [teacher]="course.teacher"
-                    [variant]="course.variant ?? 'normal'"
-                    (click)="chosen.emit(course)"
-                  ></button>
+                  @if (readOnly()) {
+                    <ae-course
+                      size="compact"
+                      [subject]="course.subject"
+                      [code]="course.code"
+                      [color]="course.color"
+                      [room]="course.room"
+                      [teacher]="course.teacher"
+                      [variant]="course.variant ?? 'normal'"
+                    />
+                  } @else {
+                    <button
+                      aeCourse
+                      type="button"
+                      size="compact"
+                      class="ae-course--interactive"
+                      [subject]="course.subject"
+                      [code]="course.code"
+                      [color]="course.color"
+                      [room]="course.room"
+                      [teacher]="course.teacher"
+                      [variant]="course.variant ?? 'normal'"
+                      (click)="chosen.emit(course)"
+                    ></button>
+                  }
                 } @empty {
                   <span
                     [class.ae-overview__free]="slot.chosen"
@@ -130,6 +153,11 @@ export class AeOverviewTable {
   /** Which hour, from 0, shows who is free */
   readonly freeAt = model<number | null>(null);
   readonly chosen = output<OverviewCourse>();
+  /** The courses are only read: the keyboard does not stop on each of them */
+  readonly readOnly = input(false, { transform: booleanAttribute });
+  /** The name of a line can be pressed, to open what it names */
+  readonly opensRows = input(false, { transform: booleanAttribute });
+  readonly rowChosen = output<OverviewRow>();
 
   protected readonly shown = computed(() =>
     this.rows().map((row) => {
@@ -191,7 +219,19 @@ const describeCourse = ({ subject, room, teacher, variant }: OverviewCourse) =>
       <tbody>
         @for (row of shown(); track row.id) {
           <tr>
-            <th scope="row">{{ row.label }}</th>
+            <th scope="row">
+              @if (opensRows()) {
+                <button
+                  type="button"
+                  class="ae-overview__name"
+                  (click)="rowChosen.emit(row)"
+                >
+                  {{ row.label }}
+                </button>
+              } @else {
+                {{ row.label }}
+              }
+            </th>
             @for (slot of row.slots; track $index) {
               <td
                 [attr.colspan]="slot.columns ?? null"
@@ -237,6 +277,9 @@ export class AeOverviewWeek {
   readonly days = input.required<OverviewDay[]>();
   /** The slots of a line follow those of all the days, one after the other */
   readonly rows = input.required<OverviewRow[]>();
+  /** The name of a line can be pressed, to open what it names */
+  readonly opensRows = input(false, { transform: booleanAttribute });
+  readonly rowChosen = output<OverviewRow>();
 
   protected readonly hours = computed(() =>
     this.days().flatMap(({ hours }) =>
@@ -261,6 +304,69 @@ export class AeOverviewWeek {
 }
 
 /**
+ * A day of the whole school, to print: words only, so that forty lines stay on few sheets.
+ */
+@Component({
+  selector: 'ae-overview-sheet',
+  template: `
+    <table class="ae-oversheet">
+      <caption class="ae-sr">
+        {{ label() }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ rowLabel() }}</th>
+          @for (hour of hours(); track $index) {
+            <th scope="col">{{ hour }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            @for (slot of row.slots; track $index) {
+              <td [attr.colspan]="slot.columns ?? null">
+                @for (course of slot.courses; track $index) {
+                  <p>
+                    @if (course.variant === 'cancelled') {
+                      <s>{{ course.subject }}</s> <strong> ANNULÉ</strong>
+                    } @else {
+                      <strong>{{ course.subject }}</strong><br />{{
+                        placeOf(course)
+                      }}
+                      @if (course.variant === 'substitute') {
+                        <strong>(R)</strong>
+                      }
+                    }
+                  </p>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="ae-caption">
+      <strong>(R)</strong> : remplacement. Un cours annulé est barré et porte le
+      mot ANNULÉ.
+    </p>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AeOverviewSheet {
+  readonly label = input.required<string>();
+  /** What a line is: "Classe", "Professeur" or "Salle" */
+  readonly rowLabel = input.required<string>();
+  /** Written as they are read, for example "8 h 05" */
+  readonly hours = input.required<string[]>();
+  readonly rows = input.required<OverviewRow[]>();
+
+  protected readonly placeOf = ({ room, teacher }: OverviewCourse) =>
+    [room, teacher].filter(Boolean).join(' · ');
+}
+
+/**
  * Sheet to print, in black and white: what is placed inside loses its colours, and keeps its words.
  */
 @Component({
@@ -282,7 +388,11 @@ export class AeOverviewWeek {
     <ng-content />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-printsheet', 'data-theme': 'light' },
+  host: {
+    class: 'ae-printsheet',
+    'data-theme': 'light',
+    '[class.ae-printsheet--landscape]': 'landscape()',
+  },
 })
 export class AePrintSheet {
   readonly heading = input.required<string>();
@@ -290,4 +400,6 @@ export class AePrintSheet {
   readonly subtitle = input<string>();
   /** For example "9 mars 2027 à 9 h 58" */
   readonly printedOn = input.required<string>();
+  /** The paper is turned on its side */
+  readonly landscape = input(false, { transform: booleanAttribute });
 }
