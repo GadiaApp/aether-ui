@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ViewEncapsulation } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
@@ -7,11 +7,14 @@ import {
   AeImportanceScale,
   AeRankedPlaces,
   AeRunSteps,
+  AeTimetable,
   AeWeekCalendar,
   Degree,
   Importance,
   RankedPlace,
   SchoolWeek,
+  TimetableCourse,
+  TimetablePlace,
   Unavailability,
   WeekKind,
 } from './public-api';
@@ -208,5 +211,146 @@ describe('building a timetable', () => {
       press('ArrowDown');
       expect(document.activeElement).toBe(cell('0-1'));
     });
+  });
+});
+
+@Component({
+  imports: [AeTimetable],
+  template: `
+    <ae-timetable
+      label="Semaine"
+      [days]="days"
+      [slots]="slots"
+      [closures]="[{ day: 1, from: 9, to: 11, label: 'Pas de cours' }]"
+      [courses]="courses()"
+      [places]="places"
+      [conflictsOpen]="open()"
+      [startHour]="8"
+      [endHour]="11"
+      (placed)="placed.push($event.id)"
+      (chosen)="chosen.push($event.id)"
+      (dropped)="dropped = dropped + 1"
+    />
+  `,
+  styles: `
+    .ae-timetable {
+      display: grid;
+      grid-template-columns: 60px 200px 200px;
+    }
+    .ae-timetable__col {
+      position: relative;
+    }
+    .ae-timetable__slot {
+      position: absolute;
+    }
+    .ae-timetable__slot > button {
+      width: 100%;
+      height: 100%;
+    }
+  `,
+  encapsulation: ViewEncapsulation.None,
+})
+class GridHost {
+  readonly days = [
+    { label: 'Lundi', date: '' },
+    { label: 'Mardi', date: '' },
+  ];
+  readonly slots = [
+    { from: 8, to: 9 },
+    { from: 9, to: 10 },
+    { from: 10, to: 11 },
+  ];
+  readonly open = signal(true);
+  readonly courses = signal<TimetableCourse[]>([
+    { id: 'c1', day: 0, from: 8, to: 9, subject: 'Anglais', selected: true },
+    {
+      id: 'c2',
+      day: 0,
+      from: 9,
+      to: 10,
+      subject: 'Latin',
+      week: 'A',
+      aim: { state: 'impossible', reason: 'La salle est prise.' },
+    },
+  ]);
+  readonly places: TimetablePlace[] = [
+    { id: 'under', day: 0, from: 8, to: 9 },
+    { id: 'shared', day: 0, from: 9, to: 10, week: 'B' },
+    { id: 'late', day: 0, from: 10, to: 11, conflict: 'Classe prise.' },
+    { id: 'free', day: 1, from: 8, to: 9 },
+  ];
+  readonly placed: (string | undefined)[] = [];
+  readonly chosen: (string | undefined)[] = [];
+  dropped = 0;
+}
+
+describe('the grid while a course is being placed', () => {
+  let fixture: ComponentFixture<GridHost>;
+  let host: GridHost;
+  const all = <T extends HTMLElement>(selector: string) =>
+    [...fixture.nativeElement.querySelectorAll(selector)] as T[];
+  const press = (key: string) =>
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    );
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(GridHost);
+    host = fixture.componentInstance;
+    document.body.append(fixture.nativeElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+  });
+
+  afterEach(() => fixture.destroy());
+
+  it('hides a place under a course, unless their weeks differ', () => {
+    for (const place of all('.ae-timetable__place')) place.click();
+    expect(host.placed).toEqual(['shared', 'free']);
+    const [, latin, shared] = all('.ae-timetable__slot');
+    expect(shared.style.height).toBe(latin.style.height);
+    expect(parseFloat(shared.style.top)).toBeGreaterThan(
+      parseFloat(latin.style.top),
+    );
+    expect(shared.textContent).toContain('Lundi, 9\u00a0h, semaine B');
+  });
+
+  it('lets a conflict be pressed only when the page asks for it', async () => {
+    all('button.ae-timetable__conflict')[0].click();
+    expect(host.placed).toEqual(['late']);
+    host.open.set(false);
+    await fixture.whenStable();
+    expect(all('button.ae-timetable__conflict').length).toBe(0);
+    expect(all('.ae-timetable__conflict')[0].textContent).toContain(
+      'Classe prise.',
+    );
+  });
+
+  it('says which course is chosen, and why another is in the way', () => {
+    const [english, latin] = all('button[aeCourse]');
+    expect(english.getAttribute('aria-pressed')).toBe('true');
+    expect(latin.getAttribute('aria-pressed')).toBeNull();
+    expect(latin.textContent).toContain('La salle est prise.');
+    latin.click();
+    expect(host.chosen).toEqual(['c2']);
+  });
+
+  it('goes around with the arrows, and gives up with Escape', () => {
+    all('button[aeCourse]')[0].focus();
+    press('ArrowRight');
+    expect(document.activeElement).toBe(all('.ae-timetable__place')[1]);
+    press('ArrowLeft');
+    press('ArrowDown');
+    expect(document.activeElement).toBe(all('button[aeCourse]')[1]);
+    press('Escape');
+    expect(host.dropped).toBe(1);
+  });
+
+  it('writes the periods of the day, and where there is no course', () => {
+    const [first] = all('.ae-timetable__hour');
+    expect(first.textContent!.replace(/\s+/g, ' ').trim()).toBe('8 h9 h');
+    expect(all('.ae-timetable__closed')[0].textContent?.trim()).toBe(
+      'Pas de cours',
+    );
   });
 });

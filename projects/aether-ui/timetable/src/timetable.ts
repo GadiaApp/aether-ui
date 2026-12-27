@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
   input,
   output,
 } from '@angular/core';
@@ -13,7 +15,7 @@ import {
   subjectClass,
 } from '@gadia/aether-ui';
 
-import { PLACE_STATES } from './place-state';
+import { PLACE_STATES, PlaceState } from './place-state';
 
 const VARIANTS = {
   ...COURSE_CHANGES,
@@ -42,6 +44,14 @@ export type CourseMark = keyof typeof MARKS;
 export type CourseSize = 'full' | 'compact' | 'tiny';
 
 /**
+ * What this course is worth for the one being placed: they can be exchanged, or it is in the way.
+ */
+export interface CourseAim {
+  state: PlaceState;
+  reason: string;
+}
+
+/**
  * One course. The colour of the subject is never alone: its name or its code is written.
  */
 @Component({
@@ -68,7 +78,7 @@ export type CourseSize = 'full' | 'compact' | 'tiny';
       </span>
     }
     @if (start()) {
-      <span class="ae-course__time" [class.ae-sr]="size() !== 'full'">
+      <span class="ae-course__time" [class.ae-sr]="isTimeHidden()">
         {{ start() }} – {{ end() }}
       </span>
     }
@@ -80,6 +90,12 @@ export type CourseSize = 'full' | 'compact' | 'tiny';
       >
         <ae-icon size="sm" weight="fill" [name]="mark.icon" />
         &ngsp;<span [class.ae-sr]="!mark.written">{{ mark.label }}</span>
+      </span>
+    }
+    @if (aimed(); as shown) {
+      <span class="ae-course__mark" [attr.title]="shown.reason">
+        <ae-icon size="sm" weight="fill" [name]="shown.icon" />
+        &ngsp;<span class="ae-sr">{{ shown.label }}. {{ shown.reason }}</span>
       </span>
     }
     @if (week()) {
@@ -105,17 +121,31 @@ export class AeCourse {
   readonly marks = input<CourseMark[]>([]);
   /** When the course only takes place one week out of two */
   readonly week = input<'A' | 'B'>();
+  /** While another course is being placed. It takes the place of the marks */
+  readonly aim = input<CourseAim>();
 
   protected readonly shownMarks = computed(() =>
-    this.marks().map((mark) => MARKS[mark]),
+    this.aim() ? [] : this.marks().map((mark) => MARKS[mark]),
   );
+  /** A mark in words takes the line of the hours, which the timetable shows beside */
+  protected readonly isTimeHidden = computed(
+    () =>
+      this.size() !== 'full' || this.shownMarks().some((one) => one.written),
+  );
+  protected readonly aimed = computed(() => {
+    const aim = this.aim();
+    return aim && { ...PLACE_STATES[aim.state], reason: aim.reason };
+  });
   protected readonly change = computed(() => {
     const variant = this.variant();
     return variant === 'normal' ? null : VARIANTS[variant];
   });
   protected readonly classes = computed(() => {
     const color = subjectClass(this.code() ?? this.subject(), this.color());
-    const marks = this.marks().map((mark) => ` is-${mark}`);
+    const aim = this.aim();
+    const marks = aim
+      ? [` is-aimed is-${aim.state}`]
+      : this.marks().map((mark) => ` is-${mark}`);
     if (this.week()) marks.push(' has-week');
     return `ae-course ae-course--${this.size()} ae-course--${this.variant()} ${color}${marks.join('')}`;
   });
@@ -125,6 +155,8 @@ export class AeCourse {
  * Course placed in a week. Hours are decimal numbers: 8.5 is half past eight.
  */
 export interface TimetableCourse {
+  /** Given back as it is, to find the course again */
+  id?: string;
   day: number;
   from: number;
   to: number;
@@ -138,6 +170,9 @@ export interface TimetableCourse {
   marks?: CourseMark[];
   /** When the course only takes place one week out of two */
   week?: 'A' | 'B';
+  /** The one that is being placed, or looked at */
+  selected?: boolean;
+  aim?: CourseAim;
 }
 
 /**
@@ -145,6 +180,8 @@ export interface TimetableCourse {
  * it cannot. Both say why.
  */
 export interface TimetablePlace {
+  /** Given back as it is, to find the place again */
+  id?: string;
   day: number;
   from: number;
   to: number;
@@ -152,6 +189,20 @@ export interface TimetablePlace {
   discouraged?: string;
   /** Free room for this place */
   room?: string;
+  /** When the course would only take place one week out of two */
+  week?: 'A' | 'B';
+}
+
+/** One period of the school day */
+export interface TimetablePeriod {
+  from: number;
+  to: number;
+}
+
+/** Part of a day without any course */
+export interface TimetableClosure extends TimetablePeriod {
+  day: number;
+  label: string;
 }
 
 export interface TimetableBreak {
@@ -170,6 +221,11 @@ interface PlacedCourse {
   lane: number;
   lanes: number;
   /** Two courses that take turns, week A then week B, share one place: A above, B below */
+  half?: 'top' | 'bottom';
+}
+
+interface Placed {
+  course: TimetablePeriod;
   half?: 'top' | 'bottom';
 }
 
@@ -218,6 +274,62 @@ export function placeCourses(courses: TimetableCourse[]): PlacedCourse[] {
   return placed;
 }
 
+const crosses = (first: TimetablePeriod, second: TimetablePeriod) =>
+  first.from < second.to && second.from < first.to;
+
+/**
+ * A course of the weeks A only leaves room for a place of the weeks B under it.
+ */
+const isShared = (course: TimetableCourse, place: TimetablePlace) =>
+  course.week !== undefined &&
+  place.week !== undefined &&
+  course.week !== place.week;
+
+function leaveRoom(items: PlacedCourse[], places: TimetablePlace[]) {
+  for (const item of items) {
+    const { course } = item;
+    const isJoined = places.some(
+      (place) => crosses(course, place) && isShared(course, place),
+    );
+    if (isJoined) item.half ??= course.week === 'A' ? 'top' : 'bottom';
+  }
+  return items;
+}
+
+const ARROWS: Record<string, readonly [number, number]> = {
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+};
+
+const centerOf = (element: Element) => {
+  const { left, top, width, height } = element.getBoundingClientRect();
+  return [left + width / 2, top + height / 2] as const;
+};
+
+/**
+ * The nearest element in a direction. Being out of line counts three times more than being far.
+ */
+function nearest(
+  from: Element,
+  others: HTMLElement[],
+  [across, down]: readonly [number, number],
+) {
+  const [x, y] = centerOf(from);
+  const found = others
+    .filter((other) => other !== from)
+    .map((other) => {
+      const [otherX, otherY] = centerOf(other);
+      const ahead = (otherX - x) * across + (otherY - y) * down;
+      const aside = Math.abs(across ? otherY - y : otherX - x);
+      return { other, ahead, cost: ahead + 3 * aside };
+    })
+    .filter(({ ahead }) => ahead > 8)
+    .sort((first, second) => first.cost - second.cost);
+  return found.at(0)?.other;
+}
+
 /**
  * Below this height, in pixels, a course only has room for two lines, then for one
  */
@@ -247,10 +359,19 @@ const COMPACT_HEIGHT = 34;
       aria-hidden="true"
       [style.height.px]="height()"
     >
-      @for (hour of hours(); track hour) {
-        <span class="ae-timetable__hour" [style.top.px]="topOf(hour)">
-          {{ write(hour) }}
+      @for (period of slots(); track period.from) {
+        <span
+          class="ae-timetable__hour ae-timetable__hour--slot"
+          [style.top.px]="topOf(period.from)"
+        >
+          <strong>{{ write(period.from) }}</strong>{{ write(period.to) }}
         </span>
+      } @empty {
+        @for (hour of hours(); track hour) {
+          <span class="ae-timetable__hour" [style.top.px]="topOf(hour)">
+            {{ write(hour) }}
+          </span>
+        }
       }
     </div>
     @for (day of columns(); track $index; let index = $index) {
@@ -261,8 +382,17 @@ const COMPACT_HEIGHT = 34;
         [attr.aria-current]="index === today() ? 'date' : null"
         [style.height.px]="height()"
       >
-        @for (hour of hours(); track hour) {
+        @for (hour of lines(); track hour) {
           <span class="ae-timetable__line" [style.top.px]="topOf(hour)"></span>
+        }
+        @for (closure of day.closures; track closure.from) {
+          <p
+            class="ae-timetable__closed"
+            [style.top.px]="topOf(closure.from)"
+            [style.height.px]="heightOf(closure)"
+          >
+            {{ closure.label }}
+          </p>
         }
         @for (pause of breaks(); track $index) {
           <span
@@ -291,6 +421,9 @@ const COMPACT_HEIGHT = 34;
               [variant]="item.course.variant ?? 'normal'"
               [marks]="item.course.marks ?? []"
               [week]="item.course.week"
+              [aim]="item.course.aim"
+              [class.is-selected]="item.course.selected"
+              [attr.aria-pressed]="item.course.selected"
               [start]="write(item.course.from)"
               [end]="write(item.course.to)"
               [size]="sizeOf(item)"
@@ -301,11 +434,40 @@ const COMPACT_HEIGHT = 34;
         @for (place of day.places; track $index) {
           <div
             class="ae-timetable__slot"
-            [style.top.px]="topOf(place.from)"
-            [style.height.px]="heightOf(place)"
+            [style.top.px]="placeTop({ course: place, half: halfOf(place) })"
+            [style.height.px]="
+              placeHeight({ course: place, half: halfOf(place) })
+            "
           >
-            @if (place.conflict) {
-              <p class="ae-timetable__conflict">
+            @if (place.conflict && conflictsOpen()) {
+              <button
+                type="button"
+                class="ae-timetable__conflict"
+                [class.is-half]="place.week"
+                (click)="placed.emit(place)"
+              >
+                @if (place.week) {
+                  <span class="ae-course__week" aria-hidden="true">{{
+                    place.week
+                  }}</span>
+                }
+                <strong>
+                  <ae-icon size="sm" weight="bold" name="prohibit" />{{
+                    states.impossible.label
+                  }}<span class="ae-sr"
+                    >, {{ day.name }}, {{ write(place.from)
+                    }}{{ weekOf(place) }}</span
+                  >
+                </strong>
+                &ngsp;<span>{{ place.conflict }}</span>
+              </button>
+            } @else if (place.conflict) {
+              <p class="ae-timetable__conflict" [class.is-half]="place.week">
+                @if (place.week) {
+                  <span class="ae-course__week" aria-hidden="true">{{
+                    place.week
+                  }}</span>
+                }
                 <strong>
                   <ae-icon size="sm" weight="bold" name="prohibit" />{{
                     states.impossible.label
@@ -318,10 +480,16 @@ const COMPACT_HEIGHT = 34;
                 type="button"
                 class="ae-timetable__place"
                 [class.is-discouraged]="place.discouraged"
+                [class.is-half]="place.week"
                 (click)="placed.emit(place)"
                 (dragover)="$event.preventDefault()"
                 (drop)="$event.preventDefault(); placed.emit(place)"
               >
+                @if (place.week) {
+                  <span class="ae-course__week" aria-hidden="true">{{
+                    place.week
+                  }}</span>
+                }
                 <strong>
                   <ae-icon
                     size="sm"
@@ -332,7 +500,8 @@ const COMPACT_HEIGHT = 34;
                       ? states.discouraged.label
                       : states.free.label
                   }}<span class="ae-sr"
-                    >, {{ day.name }}, {{ write(place.from) }}</span
+                    >, {{ day.name }}, {{ write(place.from)
+                    }}{{ weekOf(place) }}</span
                   >
                 </strong>
                 @if (place.discouraged ?? place.room; as detail) {
@@ -378,6 +547,7 @@ const COMPACT_HEIGHT = 34;
     role: 'group',
     '[attr.aria-label]': 'label()',
     '[style.--tt-days]': 'days().length',
+    '(keydown)': 'move($event)',
   },
 })
 export class AeTimetable {
@@ -385,7 +555,12 @@ export class AeTimetable {
   readonly days = input.required<TimetableDayName[]>();
   readonly courses = input.required<TimetableCourse[]>();
   readonly breaks = input<TimetableBreak[]>([]);
+  /** Periods of the school day, to write instead of every hour */
+  readonly slots = input<TimetablePeriod[]>([]);
+  readonly closures = input<TimetableClosure[]>([]);
   readonly places = input<TimetablePlace[]>([]);
+  /** Lets a place in conflict be pressed: the page then asks what to do */
+  readonly conflictsOpen = input(false);
   /** Course being placed, where it would go */
   readonly held = input<TimetableCourse>();
   readonly startHour = input(8);
@@ -398,7 +573,10 @@ export class AeTimetable {
   readonly today = input<number>();
   readonly chosen = output<TimetableCourse>();
   readonly placed = output<TimetablePlace>();
+  /** Escape was pressed: the person gives up placing the course */
+  readonly dropped = output<void>();
 
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly write = formatHour;
   protected readonly states = PLACE_STATES;
   protected readonly height = computed(
@@ -410,15 +588,29 @@ export class AeTimetable {
       (_, index) => this.startHour() + index,
     ),
   );
+  protected readonly lines = computed(() => {
+    const slots = this.slots();
+    return slots.length > 0 ? slots.map(({ from }) => from) : this.hours();
+  });
   protected readonly columns = computed(() =>
-    this.days().map(({ label, date }, index) => ({
-      name: `${label} ${date}`,
-      courses: placeCourses(this.courses().filter(({ day }) => day === index)),
-      places: this.places().filter(
-        (place) => place.day === index && !this.isTaken(place),
-      ),
-      held: this.held()?.day === index ? this.held() : undefined,
-    })),
+    this.days().map(({ label, date }, index) => {
+      const courses = this.courses().filter(({ day }) => day === index);
+      const places = this.places().filter(
+        (place) =>
+          place.day === index &&
+          !this.isTaken(place) &&
+          !courses.some(
+            (course) => crosses(course, place) && !isShared(course, place),
+          ),
+      );
+      return {
+        name: `${label} ${date}`.trim(),
+        courses: leaveRoom(placeCourses(courses), places),
+        places,
+        closures: this.closures().filter(({ day }) => day === index),
+        held: this.held()?.day === index ? this.held() : undefined,
+      };
+    }),
   );
   protected readonly isNowShown = computed(() => {
     const now = this.now();
@@ -434,11 +626,37 @@ export class AeTimetable {
     return (to - from) * this.hourHeight();
   }
 
-  protected placeHeight({ course, half }: PlacedCourse) {
+  protected halfOf({ week }: TimetablePlace) {
+    if (!week) return undefined;
+    return week === 'A' ? ('top' as const) : ('bottom' as const);
+  }
+
+  protected weekOf({ week }: TimetablePlace) {
+    return week ? `, semaine ${week}` : '';
+  }
+
+  /** The arrows go from one course or place to the next, as on a map */
+  protected move(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      this.dropped.emit();
+      return;
+    }
+    const direction = ARROWS[event.key];
+    const focused = document.activeElement;
+    if (!direction || !focused) return;
+    const buttons = [
+      ...this.element.nativeElement.querySelectorAll('button'),
+    ] as HTMLElement[];
+    if (!buttons.includes(focused as HTMLElement)) return;
+    event.preventDefault();
+    nearest(focused, buttons, direction)?.focus();
+  }
+
+  protected placeHeight({ course, half }: Placed) {
     return this.heightOf(course) / (half ? 2 : 1);
   }
 
-  protected placeTop(item: PlacedCourse) {
+  protected placeTop(item: Placed) {
     const below = item.half === 'bottom' ? this.placeHeight(item) : 0;
     return this.topOf(item.course.from) + below;
   }

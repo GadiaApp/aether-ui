@@ -452,6 +452,71 @@
       var(--color-surface-sunken);
     border: var(--stroke-hairline) solid var(--color-border);
   }
+  :is(.ae-timetable__place, .ae-timetable__conflict).is-half {
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px 0 34px;
+    white-space: nowrap;
+  }
+  .is-half > strong + span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  button.ae-timetable__conflict {
+    cursor: pointer;
+  }
+  .ae-timetable__hour--slot {
+    display: flex;
+    flex-direction: column;
+    line-height: 16px;
+  }
+  .ae-timetable__hour--slot strong {
+    font-size: var(--text-small-size);
+    color: var(--color-content);
+  }
+  .ae-timetable__closed {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: grid;
+    margin: 0;
+    padding: var(--space-2);
+    place-items: center;
+    font-size: var(--text-small-size);
+    text-align: center;
+    color: var(--color-content-muted);
+    background: var(--color-surface-sunken);
+  }
+  .ae-course.is-selected {
+    outline: 3px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  .ae-course.is-aimed .ae-course__subject {
+    padding-right: 20px;
+  }
+  .ae-course.is-aimed.is-free {
+    outline: var(--stroke-medium) solid var(--color-success);
+    outline-offset: -2px;
+  }
+  .ae-course.is-aimed.is-free .ae-course__mark {
+    color: var(--color-success-content);
+  }
+  .ae-course.is-aimed.is-discouraged {
+    outline: var(--stroke-thin) dashed var(--color-warning-content);
+    outline-offset: -2px;
+  }
+  .ae-course.is-aimed.is-discouraged .ae-course__mark {
+    color: var(--color-warning-content);
+  }
+  .ae-course.is-aimed.is-impossible {
+    color: var(--color-content-muted);
+    background:
+      radial-gradient(var(--color-border-strong) 1px, transparent 1.4px) 0 0 /
+        9px 9px,
+      var(--color-surface-sunken);
+  }
   .ae-course:is(.is-moving, .is-added)::after {
     content: "";
     position: absolute;
