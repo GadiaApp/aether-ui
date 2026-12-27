@@ -140,8 +140,19 @@
     font-size: calc(40 * var(--display-unit));
     font-weight: var(--weight-bold);
   }
+  .ae-screenhead__next {
+    min-width: 0;
+  }
   .ae-screenhead .ae-screenhead__next > strong {
     font-weight: var(--weight-semibold);
+  }
+  .ae-screenhead__school,
+  .ae-screenhead__next > strong:only-child {
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
   .ae-screenhead__week,
   .ae-screenhead__school {
@@ -157,6 +168,12 @@
   .ae-screenhead__moment {
     flex: 1;
     min-width: 0;
+  }
+  .ae-screenhead__moment:has(.ae-screenhead__next) {
+    min-width: calc(400 * var(--display-unit));
+  }
+  .ae-screenhead__moment:has(.ae-screenhead__next > span) {
+    flex: 1 0 auto;
   }
   .ae-screenhead__news,
   .ae-ticker {
@@ -208,10 +225,10 @@
     border-radius: var(--radius-pill);
   }
   .ae-screenhead__school {
-    max-width: calc(430 * var(--display-unit));
+    flex: 0 1 auto;
+    max-width: calc(700 * var(--display-unit));
     text-align: right;
     text-wrap: balance;
-    white-space: normal;
   }
   .ae-screenhead__mark {
     display: grid;

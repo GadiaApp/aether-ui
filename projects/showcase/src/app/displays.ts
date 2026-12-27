@@ -952,7 +952,8 @@ const poster = (width: number, height: number, title: string) =>
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DisplaysPage {
-  protected readonly school = 'Lycée Marguerite-Yourcenar';
+  protected readonly school =
+    'Lycée général et technologique Marguerite-Yourcenar';
   protected readonly layout = signal<DisplayLayout>('two');
   protected readonly day: Change[] = CHANGES.map((change, index) => ({
     ...change,
