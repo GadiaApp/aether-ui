@@ -145,16 +145,14 @@ import {
         </ul>
       </div>
       <ae-counts [counts]="counts" (chosen)="$event.event.preventDefault()" />
-      <ae-card variant="flush">
-        <ae-accordion arrow="start">
-          <ae-accordion-item heading="12 élèves ajoutés">
-            Awa Traoré, Zoé Garcia…
-          </ae-accordion-item>
-          <ae-accordion-item heading="2 classes ajoutées" [open]="true">
-            4e A et 4e B
-          </ae-accordion-item>
-        </ae-accordion>
-      </ae-card>
+      <ae-accordion arrow="start">
+        <ae-accordion-item heading="12 élèves ajoutés">
+          Awa Traoré, Zoé Garcia…
+        </ae-accordion-item>
+        <ae-accordion-item heading="2 classes ajoutées" [open]="true">
+          4e A et 4e B
+        </ae-accordion-item>
+      </ae-accordion>
     </section>
 
     <section class="show-block">

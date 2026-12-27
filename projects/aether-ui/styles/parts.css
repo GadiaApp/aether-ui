@@ -119,6 +119,10 @@ button.ae-line {
   padding-inline: var(--space-2);
 }
 
+.ae-accordion--start {
+  display: block;
+  box-shadow: var(--card-shadow);
+}
 .ae-accordion--start > * + * {
   border-top: var(--stroke-hairline) solid var(--color-border);
 }
