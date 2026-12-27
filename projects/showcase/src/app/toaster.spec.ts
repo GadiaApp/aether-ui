@@ -26,8 +26,8 @@ describe('messages', () => {
   it('leave the bar at the bottom of a computer free', async () => {
     frame.style.cssText = 'width: 1000px; height: 700px';
     const fixture = TestBed.createComponent(AeToasterOutlet);
-    document.body.append(fixture.nativeElement);
     TestBed.inject(AeToaster).show('Fiche enregistrée.');
+    fixture.detectChanges();
     await fixture.whenStable();
     const bottom = () => fixture.nativeElement.getBoundingClientRect().bottom;
     const bar = document.createElement('div');
