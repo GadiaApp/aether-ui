@@ -136,6 +136,12 @@ dialog.ae-panel {
   flex: 1;
   min-width: 0;
 }
+/* A bar at the bottom holds the main action of the page */
+@media (min-width: 641px) {
+  html:has(.ae-actionbar, .ae-summarybar) :not(dialog) > .ae-toaster[popover] {
+    bottom: 6rem;
+  }
+}
 @media (max-width: 640px) {
   .ae-toaster[popover],
   .ae-modal--side > .ae-toaster[popover] {
