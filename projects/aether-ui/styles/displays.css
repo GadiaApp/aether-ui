@@ -1710,7 +1710,10 @@
   }
   .ae-door__class {
     flex: none;
-    width: calc(84 * var(--door-unit));
+    min-width: calc(84 * var(--door-unit));
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .ae-door__note {
     display: flex;
@@ -1771,7 +1774,7 @@
     width: calc(104 * var(--door-unit));
   }
   .ae-door--landscape .ae-door__class {
-    width: calc(74 * var(--door-unit));
+    min-width: calc(74 * var(--door-unit));
   }
 
   .ae-screenpreview {
@@ -2072,7 +2075,7 @@
     background: var(--color-surface-sunken);
     border-radius: 7px;
   }
-  .ae-panels__preview > .ae-screen {
+  .ae-panels__preview .ae-screen {
     height: 100%;
   }
 

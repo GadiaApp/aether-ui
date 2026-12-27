@@ -143,7 +143,7 @@ const AFTERNOON: DoorLesson[] = [
     subject: 'Français',
     change: 'substitute',
   },
-  { time: '15 h 05', classroom: '1re G', subject: 'Anglais' },
+  { time: '15 h 05', classroom: 'Espagnol Tle 3', subject: 'Espagnol' },
 ];
 
 const poster = (width: number, height: number, title: string) =>
