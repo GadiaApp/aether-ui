@@ -185,7 +185,9 @@ describe('parts of any page', () => {
   });
 
   it('writes each period, and keeps a short one visible', () => {
-    expect(text('ae-period-bars')).toContain('Ada Du 1er sept.');
+    expect(text('ae-period-bars')).toContain(
+      'Qui enseigne, et quand Ada Du 1er sept.',
+    );
     const [whole, short] = all('.ae-periodbars__track > span');
     expect(parseFloat(whole.style.width)).toBeCloseTo(100, 0);
     expect(parseFloat(short.style.width)).toBe(1.5);
@@ -231,7 +233,10 @@ describe('parts of any page', () => {
   });
 
   it('reads whose menu it is', () => {
-    expect(text('button[aePersonButton]')).toBe('Menu de Ada Martin');
+    const read = all('button[aePersonButton] > span').map((one) =>
+      one.textContent!.trim(),
+    );
+    expect(read).toEqual(['Menu de', 'Ada Martin']);
   });
 
   it('hides the colour of a subject, and reads its name', () => {

@@ -28,12 +28,12 @@ export interface NamedPeriod {
 @Component({
   selector: 'ae-period-bars',
   template: `
-    <strong class="ae-small">{{ heading() }}</strong>
+    <strong class="ae-small">{{ heading() }}</strong>&ngsp;
     @for (period of shown(); track $index) {
       <div class="ae-periodbars__one">
         <span class="ae-small ae-periodbars__text">
           <span>{{ period.name }}</span>
-          <span class="ae-muted">{{ period.detail }}</span>
+          &ngsp;<span class="ae-muted">{{ period.detail }}</span>
         </span>
         <span class="ae-periodbars__track" aria-hidden="true">
           <span

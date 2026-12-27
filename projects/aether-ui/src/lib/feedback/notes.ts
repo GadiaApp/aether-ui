@@ -49,7 +49,7 @@ export class AeGaps {
     <ae-icon name="warning" />
     <span class="ae-missing__text">
       @if (heading()) {
-        <strong class="ae-ui">{{ heading() }}</strong>
+        <strong class="ae-ui">{{ heading() }}</strong>&ngsp;
       }
       <ng-content />
     </span>

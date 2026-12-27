@@ -28,7 +28,7 @@ export class AePicks {}
   template: `
     <ae-avatar decorative [name]="name()" />
     <strong class="ae-ui ae-picks__name">{{ name() }}</strong>
-    <ng-content />
+    &ngsp;<ng-content />
     @if (!fixed()) {
       <button
         aeIconButton

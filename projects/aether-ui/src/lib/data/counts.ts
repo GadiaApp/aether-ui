@@ -27,12 +27,12 @@ export interface Count {
               [href]="one.href"
               (click)="chosen.emit({ count: one, event: $event })"
               ><span class="ae-heading ae-num">{{ one.count }}</span>
-              <span class="ae-ui ae-muted">{{ one.label }}</span></a
+              &ngsp;<span class="ae-ui ae-muted">{{ one.label }}</span></a
             >
           } @else {
             <span
               ><span class="ae-heading ae-num">{{ one.count }}</span>
-              <span class="ae-ui ae-muted">{{ one.label }}</span></span
+              &ngsp;<span class="ae-ui ae-muted">{{ one.label }}</span></span
             >
           }
         </li>
