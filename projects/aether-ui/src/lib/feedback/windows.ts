@@ -51,6 +51,13 @@ export abstract class DialogWindow {
     this.open.set(false);
   }
 
+  /**
+   * The browser tells the end of a closing a little later: the window may be open again
+   */
+  protected ended() {
+    if (!this.dialog().nativeElement.open) this.close();
+  }
+
   protected cancel(event: Event) {
     if (event.target !== this.dialog().nativeElement) return;
     if (!this.dismissible()) event.preventDefault();
@@ -137,7 +144,7 @@ export abstract class DialogWindow {
       [style.--ae-modal-width]="width()"
       [attr.aria-labelledby]="titleId"
       [attr.aria-describedby]="description() ? titleId + '-text' : null"
-      (close)="close()"
+      (close)="ended()"
       [attr.closedby]="dismissible() ? null : 'none'"
       (cancel)="cancel($event)"
       (keydown.escape)="escape($event)"
@@ -187,7 +194,7 @@ export class AeModal extends DialogWindow {
       #dialog
       class="ae-sheet"
       [attr.aria-labelledby]="titleId"
-      (close)="close()"
+      (close)="ended()"
       [attr.closedby]="dismissible() ? null : 'none'"
       (cancel)="cancel($event)"
       (keydown.escape)="escape($event)"
@@ -217,7 +224,7 @@ export class AeSheet extends DialogWindow {}
       #dialog
       class="ae-panel"
       [attr.aria-labelledby]="titleId"
-      (close)="close()"
+      (close)="ended()"
       (keydown.escape)="hasOpenPart() || close()"
     >
       <div class="ae-modal__head">

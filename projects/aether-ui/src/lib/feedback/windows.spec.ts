@@ -226,7 +226,14 @@ describe('windows and messages together', () => {
     const top = (element: HTMLElement) => element.getBoundingClientRect().top;
     const distance = top(menu) - top(find('#scrolled'));
     const before = top(menu);
+    const scrolled = new Promise((resolve) =>
+      document.addEventListener('scroll', resolve, {
+        capture: true,
+        once: true,
+      }),
+    );
     find('#area').scrollTop = 40;
+    await scrolled;
     await settle();
     expect(top(menu)).not.toBe(before);
     expect(top(menu) - top(find('#scrolled'))).toBeCloseTo(distance, 0);
