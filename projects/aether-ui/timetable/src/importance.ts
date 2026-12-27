@@ -1,6 +1,8 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
+  computed,
   input,
   model,
 } from '@angular/core';
@@ -10,9 +12,16 @@ import {
   ɵValueControl as ValueControl,
 } from '@gadia/aether-ui';
 
-export type Importance = 'little' | 'medium' | 'high' | 'highest';
+export type Importance = 'none' | 'little' | 'medium' | 'high' | 'highest';
 
-const LEVELS: { value: Importance; short: string; full: string }[] = [
+interface Level {
+  value: Importance;
+  short: string;
+  full: string;
+}
+
+const NONE: Level = { value: 'none', short: 'Aucune', full: 'sans importance' };
+const LEVELS: Level[] = [
   { value: 'little', short: 'Peu', full: 'peu important' },
   { value: 'medium', short: 'Moyen', full: 'moyennement important' },
   { value: 'high', short: 'Important', full: 'important' },
@@ -27,7 +36,7 @@ const LEVELS: { value: Importance; short: string; full: string }[] = [
   template: `
     <span class="ae-ui ae-importance__label" [id]="name">{{ label() }}</span>
     <div class="ae-segment" role="radiogroup" [attr.aria-labelledby]="name">
-      @for (level of levels; track level.value) {
+      @for (level of levels(); track level.value) {
         <label
           class="ae-segment__item"
           [class.is-selected]="level.value === value()"
@@ -56,13 +65,18 @@ export class AeImportanceScale extends ValueControl<Importance> {
   readonly value = model<Importance>('medium');
   readonly label = input.required<string>();
 
-  protected readonly levels = LEVELS;
+  /** Lets the person say that it does not matter at all */
+  readonly optional = input(false, { transform: booleanAttribute });
+
+  protected readonly levels = computed(() =>
+    this.optional() ? [NONE, ...LEVELS] : LEVELS,
+  );
   protected readonly name = nextId('ae-importance');
 
   constructor() {
     super();
     this.mirror((control, index) => {
-      control.checked = LEVELS[index].value === this.value();
+      control.checked = this.levels()[index]?.value === this.value();
     });
   }
 }

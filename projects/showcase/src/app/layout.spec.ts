@@ -50,6 +50,20 @@ describe('layout', () => {
       expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(right);
   });
 
+  it('keeps every importance on the smallest phone', async () => {
+    for (const scale of find(
+      await open('construction'),
+      'ae-importance-scale',
+    )) {
+      scale.style.width = '288px';
+      const { right } = scale.getBoundingClientRect();
+      for (const level of scale.querySelectorAll('label'))
+        expect(level.getBoundingClientRect().right)
+          .withContext(level.textContent)
+          .toBeLessThanOrEqual(right);
+    }
+  });
+
   it('keeps the names, the hours and the courses of a week in their cells', async () => {
     const page = await open('journee');
     const [name] = find(page, 'ae-overview-week tbody th > *');
