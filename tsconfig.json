@@ -2,7 +2,20 @@
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "@gadia/aether-ui": ["./projects/aether-ui/src/public-api.ts"]
+      "@gadia/aether-ui": ["./projects/aether-ui/src/public-api.ts"],
+      "@gadia/aether-ui/attendance": [
+        "./projects/aether-ui/attendance/src/public-api.ts"
+      ],
+      "@gadia/aether-ui/displays": [
+        "./projects/aether-ui/displays/src/public-api.ts"
+      ],
+      "@gadia/aether-ui/school": [
+        "./projects/aether-ui/school/src/public-api.ts"
+      ],
+      "@gadia/aether-ui/timetable": [
+        "./projects/aether-ui/timetable/src/public-api.ts"
+      ],
+      "@gadia/aether-ui/*": ["./projects/aether-ui/styles/*"]
     },
     "strict": true,
     "noImplicitOverride": true,

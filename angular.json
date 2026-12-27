@@ -6,7 +6,7 @@
     "aether-ui": {
       "projectType": "library",
       "root": "projects/aether-ui",
-      "sourceRoot": "projects/aether-ui/src",
+      "sourceRoot": "projects/aether-ui",
       "prefix": "ae",
       "architect": {
         "build": {

@@ -7,17 +7,17 @@ import {
 import {
   AeAccordion,
   AeAccordionItem,
-  AeAttendanceChip,
   AeBulkActionBar,
   AeButton,
   AeCell,
   AeDataTable,
-  AeGrade,
   AePageHeader,
   formatNumber,
   TableColumn,
   TableSort,
 } from '@gadia/aether-ui';
+import { AeAttendanceChip } from '@gadia/aether-ui/attendance';
+import { AeGrade } from '@gadia/aether-ui/school';
 
 interface Pupil {
   id: string;

@@ -9,3 +9,4 @@ export * from './checkbox-group';
 export * from './code-input';
 export * from './result-picker';
 export * from './row-editor';
+export * from './setting-row';
