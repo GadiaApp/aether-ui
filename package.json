@@ -14,6 +14,7 @@
     "tokens": "node scripts/tokens.mjs",
     "assets": "node scripts/assets.mjs",
     "test:tokens": "node scripts/tokens.mjs --check && node --test scripts/contrast.test.mjs",
+    "test:entries": "node --test scripts/entries.test.mjs",
     "build:showcase": "ng build showcase",
     "test:showcase": "ng test showcase --watch=false --browsers=ChromeHeadless"
   },

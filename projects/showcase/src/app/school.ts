@@ -6,17 +6,27 @@ import {
 } from '@angular/core';
 import {
   AeActions,
-  AeAssessmentRow,
-  AeAttendanceChip,
   AeBadge,
   AeButton,
   AeCard,
   AeChildPicker,
-  AeCourse,
-  AeCourseToPlace,
+  AePageHeader,
+  AeSectionHeader,
+  AeSettingRow,
+  AeSwitch,
+} from '@gadia/aether-ui';
+import {
+  AeAttendanceChip,
+  AeRollCall,
+  AeRollCallRow,
+  AeRollCallTouchRow,
+  AeStudentCard,
+  AttendanceStatus,
+} from '@gadia/aether-ui/attendance';
+import {
+  AeAssessmentRow,
   AeCrcnMeter,
   AeCycleReview,
-  AeDayPicker,
   AeGrade,
   AeHomeworkRow,
   AeInternshipCard,
@@ -25,23 +35,19 @@ import {
   AeMealCard,
   AeMessageBubble,
   AeMessageRow,
-  AePageHeader,
   AePoll,
-  AeRollCall,
-  AeRollCallRow,
-  AeRollCallTouchRow,
-  AeSectionHeader,
-  AeSettingRow,
-  AeStudentCard,
   AeSubjectSummary,
-  AeSwitch,
+  MasteryLevel,
+} from '@gadia/aether-ui/school';
+import {
+  AeCourse,
+  AeCourseToPlace,
+  AeDayPicker,
   AeTimetable,
   AeTimetableDay,
-  AttendanceStatus,
-  MasteryLevel,
   TimetableCourse,
   TimetablePlace,
-} from '@gadia/aether-ui';
+} from '@gadia/aether-ui/timetable';
 
 @Component({
   selector: 'show-school',

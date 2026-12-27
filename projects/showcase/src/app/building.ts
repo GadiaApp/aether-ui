@@ -6,21 +6,23 @@ import {
 } from '@angular/core';
 import {
   AeActions,
+  AeButton,
+  AeCard,
+  AePageHeader,
+  AeSectionHeader,
+  AeSegmentedControl,
+} from '@gadia/aether-ui';
+import {
   AeAfter,
   AeAvailabilityGrid,
   AeBefore,
-  AeButton,
-  AeCard,
   AeCheckStep,
   AeGridCompare,
   AeHoursLeft,
   AeImportanceScale,
   AeOutcome,
-  AePageHeader,
   AeRankedPlaces,
   AeRunSteps,
-  AeSectionHeader,
-  AeSegmentedControl,
   AeTimetable,
   AeWeekCalendar,
   Importance,
@@ -30,7 +32,7 @@ import {
   TimetablePlace,
   Unavailability,
   WeekKind,
-} from '@gadia/aether-ui';
+} from '@gadia/aether-ui/timetable';
 
 const WEEKS: SchoolWeek[] = [
   {

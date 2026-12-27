@@ -25,6 +25,7 @@ jobs:
       - run: bun run format:check
       - run: bun run lint
       - run: bun run test:tokens
+      - run: bun run test:entries
       - run: bun run test
       - run: bun run test:showcase
       - run: bun run build
