@@ -368,6 +368,9 @@
 .ph.ph-question::before {
   content: "\e3e8";
 }
+.ph.ph-rows::before {
+  content: "\e5a2";
+}
 .ph.ph-shield-check::before {
   content: "\e40c";
 }
@@ -836,6 +839,9 @@
 .ph-bold.ph-question::before {
   content: "\e3e8";
 }
+.ph-bold.ph-rows::before {
+  content: "\e5a2";
+}
 .ph-bold.ph-shield-check::before {
   content: "\e40c";
 }
@@ -1303,6 +1309,9 @@
 }
 .ph-fill.ph-question::before {
   content: "\e3e8";
+}
+.ph-fill.ph-rows::before {
+  content: "\e5a2";
 }
 .ph-fill.ph-shield-check::before {
   content: "\e40c";
@@ -2355,6 +2364,14 @@
 }
 .ph-duotone.ph-question::after {
   content: "\e3eb";
+  margin-left: -1em;
+}
+.ph-duotone.ph-rows::before {
+  content: "\e5a2";
+  opacity: 0.2;
+}
+.ph-duotone.ph-rows::after {
+  content: "\e5a3";
   margin-left: -1em;
 }
 .ph-duotone.ph-shield-check::before {

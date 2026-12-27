@@ -120,6 +120,7 @@ export type IconName =
   | 'printer'
   | 'prohibit'
   | 'question'
+  | 'rows'
   | 'shield-check'
   | 'sidebar'
   | 'sidebar-simple'
