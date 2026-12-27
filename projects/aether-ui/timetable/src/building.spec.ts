@@ -9,6 +9,7 @@ import {
   AeRunSteps,
   AeTimetable,
   AeWeekCalendar,
+  AvailabilityDay,
   Degree,
   Importance,
   RankedPlace,
@@ -44,8 +45,8 @@ import {
     />
     <ae-availability-grid
       label="Indisponibilités"
-      [days]="days"
-      [hours]="['8 h', '9 h']"
+      [days]="days()"
+      [hours]="hours()"
       [week]="week()"
       [(degree)]="degree"
       [(value)]="value"
@@ -59,10 +60,11 @@ class Host {
   readonly week = signal<WeekKind | undefined>(undefined);
   readonly degree = signal<Degree | null>('required');
   readonly value = signal<Unavailability[]>([]);
-  readonly days = [
+  readonly hours = signal(['8 h', '9 h']);
+  readonly days = signal<AvailabilityDay[]>([
     { label: 'Lundi', slots: 2 },
     { label: 'Mercredi', slots: 1 },
-  ];
+  ]);
   readonly steps = [{ title: 'Un' }, { title: 'Deux' }, { title: 'Trois' }];
   readonly places: RankedPlace[] = [
     { id: 'a', when: 'Lundi 8 h', state: 'free', reason: 'Rien ne gêne' },
@@ -195,6 +197,26 @@ describe('building a timetable', () => {
     it('fills a day, without its closed hours', () => {
       all('.ae-availability__day')[1].click();
       expect(host.value()).toEqual([{ day: 1, slot: 0, degree: 'required' }]);
+    });
+
+    it('goes over the hours that a day does not have', async () => {
+      host.hours.set(['8 h', '8 h 30', '9 h']);
+      host.days.set([
+        { label: 'Lundi', slots: 3, closed: [0, 1] },
+        { label: 'Mardi', slots: 3, closed: [1] },
+      ]);
+      await fixture.whenStable();
+      expect(cell('0-0')).toBeUndefined();
+      expect(all('[data-cell][tabindex="0"]')).toEqual([cell('0-2')]);
+      all('.ae-availability__day')[1].click();
+      expect(host.value().map(({ slot }) => slot)).toEqual([0, 2]);
+      cell('1-0').focus();
+      const down = new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        bubbles: true,
+      });
+      cell('1-0').dispatchEvent(down);
+      expect(document.activeElement).toBe(cell('1-2'));
     });
 
     it('moves with the arrows, and stays on the open hours', () => {

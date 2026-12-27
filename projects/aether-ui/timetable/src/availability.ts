@@ -31,6 +31,8 @@ export interface AvailabilityDay {
   label: string;
   /** Number of hours that are open. The others are closed, such as a Wednesday afternoon */
   slots: number;
+  /** Lines among them without any lesson, from 0, when the days do not start at the same hours */
+  closed?: number[];
 }
 
 const BRUSHES: {
@@ -121,7 +123,7 @@ const STEPS: Record<string, [number, number]> = {
               [attr.data-cell]="cell.day + '-' + cell.slot"
               [attr.aria-pressed]="!!cell.found"
               [attr.tabindex]="
-                cell.day === at().day && cell.slot === at().slot ? 0 : -1
+                cell.day === stop().day && cell.slot === stop().slot ? 0 : -1
               "
               (focus)="at.set({ day: cell.day, slot: cell.slot })"
               (click)="paint([cell])"
@@ -168,19 +170,28 @@ export class AeAvailabilityGrid {
   protected readonly brushes = BRUSHES;
   protected readonly name = nextId('ae-availability');
   protected readonly at = signal({ day: 0, slot: 0 });
+  /** The hour that the Tab key reaches: the first open one when the last one is closed */
+  protected readonly stop = computed(() => {
+    const { day, slot } = this.at();
+    if (this.isOpen(day, slot)) return { day, slot };
+    const first = this.days().findIndex(
+      (_, index) => this.openSlots(index)[0] >= 0,
+    );
+    return { day: first, slot: this.openSlots(first).at(0) };
+  });
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
 
   protected readonly rows = computed(() =>
     this.hours().map((hour, slot) => ({
       hour,
-      cells: this.days().map(({ label, slots }, day) => {
+      cells: this.days().map(({ label }, day) => {
         const found = this.value().find(
           (one) => one.day === day && one.slot === slot,
         );
         return {
           day,
           slot,
-          open: slot < slots,
+          open: this.isOpen(day, slot),
           found,
           when: `${label} ${hour}`,
         };
@@ -189,8 +200,7 @@ export class AeAvailabilityGrid {
   );
 
   protected paintDay(day: number) {
-    const { slots } = this.days()[day];
-    this.paint(Array.from({ length: slots }, (_, slot) => ({ day, slot })));
+    this.paint(this.openSlots(day).map((slot) => ({ day, slot })));
   }
 
   protected paint(cells: { day: number; slot: number }[]) {
@@ -216,11 +226,24 @@ export class AeAvailabilityGrid {
     const cell = (event.target as HTMLElement).dataset['cell'];
     if (!step || !cell) return;
     event.preventDefault();
-    const [day, slot] = cell.split('-').map(Number);
+    let [day, slot] = cell.split('-').map(Number);
+    do {
+      day += step[0];
+      slot += step[1];
+    } while (this.days()[day]?.closed?.includes(slot));
     this.element
-      .querySelector<HTMLElement>(
-        `[data-cell="${day + step[0]}-${slot + step[1]}"]`,
-      )
+      .querySelector<HTMLElement>(`[data-cell="${day}-${slot}"]`)
       ?.focus();
+  }
+
+  private isOpen(day: number, slot: number) {
+    const { slots, closed } = this.days()[day] ?? { slots: 0 };
+    return slot < slots && !closed?.includes(slot);
+  }
+
+  private openSlots(day: number) {
+    return this.hours()
+      .map((_, slot) => slot)
+      .filter((slot) => this.isOpen(day, slot));
   }
 }
