@@ -226,6 +226,7 @@ const WEEKS: SchoolWeek[] = [
             aeBefore
             label="Grille actuelle de la 2de B"
             [days]="twoDays"
+            readOnly
             [courses]="before"
             [startHour]="8"
             [endHour]="11"
@@ -234,6 +235,7 @@ const WEEKS: SchoolWeek[] = [
             aeAfter
             label="Proposition pour la 2de B"
             [days]="twoDays"
+            readOnly
             [courses]="after"
             [startHour]="8"
             [endHour]="11"

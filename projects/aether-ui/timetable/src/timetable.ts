@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -409,26 +410,43 @@ const COMPACT_HEIGHT = 34;
             [style.left.%]="(100 * item.lane) / item.lanes"
             [style.width.%]="100 / item.lanes"
           >
-            <button
-              aeCourse
-              type="button"
-              class="ae-course--interactive"
-              [subject]="item.course.subject"
-              [code]="item.course.code"
-              [color]="item.course.color"
-              [room]="item.course.room"
-              [teacher]="item.course.teacher"
-              [variant]="item.course.variant ?? 'normal'"
-              [marks]="item.course.marks ?? []"
-              [week]="item.course.week"
-              [aim]="item.course.aim"
-              [class.is-selected]="item.course.selected"
-              [attr.aria-pressed]="item.course.selected"
-              [start]="write(item.course.from)"
-              [end]="write(item.course.to)"
-              [size]="sizeOf(item)"
-              (click)="chosen.emit(item.course)"
-            ></button>
+            @if (readOnly()) {
+              <ae-course
+                [subject]="item.course.subject"
+                [code]="item.course.code"
+                [color]="item.course.color"
+                [room]="item.course.room"
+                [teacher]="item.course.teacher"
+                [variant]="item.course.variant ?? 'normal'"
+                [marks]="item.course.marks ?? []"
+                [week]="item.course.week"
+                [aim]="item.course.aim"
+                [start]="write(item.course.from)"
+                [end]="write(item.course.to)"
+                [size]="sizeOf(item)"
+              />
+            } @else {
+              <button
+                aeCourse
+                type="button"
+                class="ae-course--interactive"
+                [subject]="item.course.subject"
+                [code]="item.course.code"
+                [color]="item.course.color"
+                [room]="item.course.room"
+                [teacher]="item.course.teacher"
+                [variant]="item.course.variant ?? 'normal'"
+                [marks]="item.course.marks ?? []"
+                [week]="item.course.week"
+                [aim]="item.course.aim"
+                [class.is-selected]="item.course.selected"
+                [attr.aria-pressed]="item.course.selected"
+                [start]="write(item.course.from)"
+                [end]="write(item.course.to)"
+                [size]="sizeOf(item)"
+                (click)="chosen.emit(item.course)"
+              ></button>
+            }
           </div>
         }
         @for (place of day.places; track $index) {
@@ -559,6 +577,8 @@ export class AeTimetable {
   readonly slots = input<TimetablePeriod[]>([]);
   readonly closures = input<TimetableClosure[]>([]);
   readonly places = input<TimetablePlace[]>([]);
+  /** Nothing can be pressed, and the places are not shown */
+  readonly readOnly = input(false, { transform: booleanAttribute });
   /** Lets a place in conflict be pressed: the page then asks what to do */
   readonly conflictsOpen = input(false);
   /** Course being placed, where it would go */
@@ -597,6 +617,7 @@ export class AeTimetable {
       const courses = this.courses().filter(({ day }) => day === index);
       const places = this.places().filter(
         (place) =>
+          !this.readOnly() &&
           place.day === index &&
           !this.isTaken(place) &&
           !courses.some(

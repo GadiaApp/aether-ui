@@ -20,20 +20,34 @@ export class AeAfter {}
 
 /**
  * Two grids side by side. A lesson that moves or that is new has a mark, "moving" or "added", in
- * both grids.
+ * both grids. On a small screen, each one scrolls by itself.
  */
 @Component({
   selector: 'ae-grid-compare',
   imports: [AeIcon],
   template: `
     <div class="ae-compare__grids">
-      <section [attr.aria-label]="before()">
+      <section>
         <h3 class="ae-compare__title">{{ before() }}</h3>
-        <ng-content select="[aeBefore]" />
+        <div
+          class="ae-compare__scroll"
+          role="region"
+          tabindex="0"
+          [attr.aria-label]="before()"
+        >
+          <ng-content select="[aeBefore]" />
+        </div>
       </section>
-      <section [attr.aria-label]="after()">
+      <section>
         <h3 class="ae-compare__title">{{ after() }}</h3>
-        <ng-content select="[aeAfter]" />
+        <div
+          class="ae-compare__scroll"
+          role="region"
+          tabindex="0"
+          [attr.aria-label]="after()"
+        >
+          <ng-content select="[aeAfter]" />
+        </div>
       </section>
     </div>
     <p class="ae-compare__legend">

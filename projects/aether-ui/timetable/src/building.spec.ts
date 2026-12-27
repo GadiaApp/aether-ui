@@ -263,6 +263,7 @@ describe('building a timetable', () => {
       [courses]="courses()"
       [places]="places"
       [conflictsOpen]="open()"
+      [readOnly]="isRead()"
       [startHour]="8"
       [endHour]="11"
       (placed)="placed.push($event.id)"
@@ -299,6 +300,7 @@ class GridHost {
     { from: 10, to: 11 },
   ];
   readonly open = signal(true);
+  readonly isRead = signal(false);
   readonly courses = signal<TimetableCourse[]>([
     { id: 'c1', day: 0, from: 8, to: 9, subject: 'Anglais', selected: true },
     {
@@ -382,6 +384,16 @@ describe('the grid while a course is being placed', () => {
     expect(document.activeElement).toBe(all('button[aeCourse]')[1]);
     press('Escape');
     expect(host.dropped).toBe(1);
+  });
+
+  it('has nothing to press when it is only read', async () => {
+    host.isRead.set(true);
+    await fixture.whenStable();
+    expect(all('button').length).toBe(0);
+    const [english, latin] = all('ae-course');
+    expect(english.textContent).toContain('Anglais');
+    expect(latin.textContent).toContain('Semaine A');
+    expect(all('.ae-timetable__place').length).toBe(0);
   });
 
   it('writes the periods of the day, and where there is no course', () => {
