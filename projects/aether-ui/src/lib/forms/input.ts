@@ -29,6 +29,8 @@ const LOOKS: Record<string, string> = {
   selector: 'input[aeInput], select[aeInput], textarea[aeInput]',
   host: {
     '[class]': 'look',
+    '[class.ae-input--filter]': 'filter() !== false',
+    '[class.ae-input--filter-whole]': "filter() === 'whole'",
     '[attr.id]': 'fieldId ?? id()',
     '[attr.aria-describedby]': 'descriptions()',
     '[attr.aria-invalid]': 'field?.invalid() || null',
@@ -37,6 +39,11 @@ const LOOKS: Record<string, string> = {
 })
 export class AeInput {
   readonly id = input<string>();
+  /** Above a list: only as wide as it needs. "whole" never cuts its longest choice */
+  readonly filter = input(false, {
+    transform: (filter: boolean | '' | 'whole') =>
+      filter === '' ? true : filter,
+  });
 
   protected readonly field = inject(AeField, { optional: true });
   protected readonly fieldId = this.field?.claim(inject(DestroyRef));

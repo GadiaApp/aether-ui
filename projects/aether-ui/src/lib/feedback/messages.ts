@@ -3,13 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  Directive,
   contentChild,
   input,
   output,
 } from '@angular/core';
 
 import { AeIconButton } from '../core/button';
-import { AeIcon } from '../core/icon';
+import { AeIcon, IconWeight } from '../core/icon';
 import { IconName } from '../core/icon-name';
 import { AeActions } from '../shared/slots';
 
@@ -85,21 +86,28 @@ export class AeBanner {
   selector: 'ae-strip',
   imports: [AeIcon],
   template: `
-    <ae-icon weight="fill" size="sm" [name]="icon() ?? toneIcon()" />
+    <ae-icon size="sm" [weight]="iconWeight()" [name]="icon() ?? toneIcon()" />
     <ng-content />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { role: 'status', '[class]': 'classes()' },
 })
 export class AeStrip {
-  readonly tone = input<'warning' | 'danger' | 'info'>('warning');
+  readonly tone = input<'warning' | 'danger' | 'info' | 'neutral'>('warning');
   readonly icon = input<IconName>();
+  readonly iconWeight = input<IconWeight>('fill');
 
   protected readonly toneIcon = computed(() => TONE_ICONS[this.tone()]);
   protected readonly classes = computed(
     () => `ae-strip ae-strip--${this.tone()}`,
   );
 }
+
+/**
+ * Link inside a thin message, easy to press with a finger.
+ */
+@Directive({ selector: 'a[aeStripLink]', host: { class: 'ae-strip__link' } })
+export class AeStripLink {}
 
 /**
  * Nothing to show, and what to do about it.

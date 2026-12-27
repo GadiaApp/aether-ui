@@ -12,6 +12,7 @@ import { FormsPage } from './forms';
 import { GenericPage } from './generic';
 import { MessagesPage } from './messages';
 import { NavigationPage } from './navigation';
+import { PartsPage } from './parts';
 
 /**
  * A page that uses another entry than the base is loaded on demand, with the sheets of this entry.
@@ -33,6 +34,7 @@ export const routes: Routes = [
       (await withSheets(import('./data'), attendance, school)).DataPage,
   },
   { path: 'outils', title: 'Outils', component: GenericPage },
+  { path: 'elements', title: 'Éléments', component: PartsPage },
   {
     path: 'ecole',
     title: 'École',

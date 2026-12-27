@@ -4,7 +4,7 @@ The design system of [Gadia](https://github.com/GadiaApp), as Angular components
 
 - `projects/aether-ui`: the library, `@gadia/aether-ui`. See its [README](projects/aether-ui/README.md) to use it.
 - `projects/aether-ui/{attendance,displays,school,timetable}`: the other entries, loaded only by the pages that use them. They import the base by the name of the package; the base never imports them.
-- `projects/showcase`: every component on ten pages, in both themes and both densities.
+- `projects/showcase`: every component on eleven pages, in both themes and both densities.
 - `design-system`: the values of the design system, the corrections made to them and why, and the list of icons.
 
 ## What belongs here

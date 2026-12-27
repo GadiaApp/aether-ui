@@ -6,12 +6,14 @@ import {
 } from '@angular/core';
 
 import { AeIcon } from '../core/icon';
+import { placeInPeriod } from '../shared/period';
 
-const DAY_MS = 86_400_000;
 const MONTH = new Intl.DateTimeFormat('fr-FR', {
   month: 'short',
   timeZone: 'UTC',
 });
+/** Least width of a bar, in percent */
+const SHORTEST = 0.7;
 /** Room that a letter takes, in percent of the width */
 const LETTER = 0.75;
 
@@ -37,8 +39,6 @@ export interface TimelineRow {
   /** Writes the names under the bars, when they are too thin to hold them */
   namesBelow?: boolean;
 }
-
-const dayOf = (date: string) => Date.parse(date) / DAY_MS;
 
 /**
  * A long period on one drawing. It only repeats dates that the page also writes: a screen reader
@@ -137,12 +137,8 @@ export class AeTimeline {
   });
 
   private place(from: string, to: string) {
-    const start = dayOf(this.from());
-    const length = dayOf(this.to()) - start + 1;
-    const at = (day: number) =>
-      Math.min(100, Math.max(0, ((day - start) / length) * 100));
-    const left = at(dayOf(from));
-    return { left, width: Math.max(0.7, at(dayOf(to) + 1) - left) };
+    const whole = { from: this.from(), to: this.to() };
+    return placeInPeriod({ from, to }, whole, SHORTEST);
   }
 }
 

@@ -46,9 +46,17 @@ export class AeBulkActionBar {
 /**
  * Parts that fold. With "single", opening one closes the others.
  */
-@Directive({ selector: 'ae-accordion', host: { class: 'ae-accordion' } })
+@Directive({
+  selector: 'ae-accordion',
+  host: {
+    class: 'ae-accordion',
+    '[class.ae-accordion--start]': "arrow() === 'start'",
+  },
+})
 export class AeAccordion {
   readonly single = input(false, { transform: booleanAttribute });
+  /** Before the headings, for a list of results that fold */
+  readonly arrow = input<'start' | 'end'>('end');
   private readonly items = new Set<AeAccordionItem>();
 
   register(item: AeAccordionItem) {
@@ -83,6 +91,9 @@ export class AeAccordion {
         [attr.aria-controls]="id + '-body'"
         (click)="toggle()"
       >
+        @if (accordion?.arrow() === 'start') {
+          <ae-icon class="ae-accordion__chevron" name="caret-right" size="sm" />
+        }
         @if (icon(); as name) {
           <ae-icon size="sm" [name]="name" />
         }
@@ -90,9 +101,11 @@ export class AeAccordion {
         @if (meta()) {
           <span class="ae-small ae-subtle">{{ meta() }}</span>
         }
-        <span class="ae-accordion__chevron">
-          <ae-icon name="caret-down" size="sm" />
-        </span>
+        @if (accordion?.arrow() !== 'start') {
+          <span class="ae-accordion__chevron">
+            <ae-icon name="caret-down" size="sm" />
+          </span>
+        }
       </button>
     </div>
     <div
@@ -116,7 +129,7 @@ export class AeAccordionItem {
   readonly open = model(false);
 
   protected readonly id = nextId('ae-accordion');
-  private readonly accordion = inject(AeAccordion, { optional: true });
+  protected readonly accordion = inject(AeAccordion, { optional: true });
 
   constructor() {
     this.accordion?.register(this);
