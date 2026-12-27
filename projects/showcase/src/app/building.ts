@@ -390,6 +390,7 @@ export class BuildingPage {
   protected readonly openDays = this.days.map(({ label }, day) => ({
     label,
     slots: day === 2 ? 2 : 4,
+    closed: day === 4 ? [0] : [],
   }));
   protected readonly hours = ['8 h', '8 h 55', '10 h 05', '11 h'];
   protected readonly unavailable = signal<Unavailability[]>([
