@@ -12,6 +12,7 @@ import {
   AeChecklist,
   AeChecklistItem,
   AeCodeInput,
+  AeCopyField,
   AeField,
   AeInlineQuestion,
   AeMenuDrawer,
@@ -47,6 +48,7 @@ const NAMES = [
     AeChecklist,
     AeChecklistItem,
     AeCodeInput,
+    AeCopyField,
     AeField,
     AeInlineQuestion,
     AeMenuDrawer,
@@ -136,6 +138,11 @@ const NAMES = [
       <div class="ae-cols-2-even">
         <ae-card heading="Code">
           <ae-code-input label="Code à six chiffres" [(value)]="code" />
+          <ae-copy-field
+            label="Adresse de l’agenda"
+            value="https://exemple.fr/calendrier/7f3a9c.ics"
+            help="Gardez-la pour vous : elle suffit pour lire vos cours."
+          />
           <ae-field label="Code reçu" error="Ce code n’est pas le bon.">
             <ae-code-input value="482913" />
           </ae-field>

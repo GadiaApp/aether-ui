@@ -29,6 +29,21 @@
   min-width: 0;
 }
 /**
+ * Text to copy, with its button.
+ */
+.ae-copy {
+  display: flex;
+  gap: var(--space-2);
+}
+.ae-copy > .ae-input {
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.ae-copy > .ae-btn {
+  flex: none;
+}
+/**
  * Choice of a child or of a day.
  */
 .ae-picker {
