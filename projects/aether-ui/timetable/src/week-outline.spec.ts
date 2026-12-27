@@ -49,7 +49,7 @@ describe('AeWeekOutline', () => {
     const tops = buttons.map(
       (one) => one.querySelector<HTMLElement>('.ae-outline__block')!.style.top,
     );
-    expect(tops).toEqual(['48px', '0px']);
+    expect(tops).toEqual(['64px', '0px']);
   });
 
   it('says what the drawing shows, and what is wrong', () => {

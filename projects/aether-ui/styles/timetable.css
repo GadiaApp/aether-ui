@@ -1551,6 +1551,11 @@
     font-size: var(--text-small-size);
     border-radius: 8px;
   }
+  @media (pointer: coarse) {
+    .ae-weeks__week {
+      min-height: 44px;
+    }
+  }
   .ae-weeks__week:hover {
     background: var(--color-surface-hover);
   }

@@ -28,8 +28,8 @@ export interface OutlineDay {
   problem?: boolean;
 }
 
-/** Height of an hour, in pixels */
-const HOUR = 48;
+/** Height of an hour, in pixels: a break of a quarter of an hour can still be read */
+const HOUR = 64;
 
 /**
  * The hours of each day of a usual week, side by side. Pressing a day chooses it.
@@ -64,7 +64,9 @@ const HOUR = 48;
               class="ae-outline__block ae-num"
               [class.is-rest]="block.rest"
               [style.top.px]="(block.from - start()) * hour"
-              [style.height.px]="(block.to - block.from) * hour - 3"
+              [style.height.px]="
+                (block.to - block.from) * hour - (block.rest ? 0 : 3)
+              "
               >{{ block.text }}</span
             >
           }
