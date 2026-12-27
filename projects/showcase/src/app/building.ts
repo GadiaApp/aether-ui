@@ -25,7 +25,9 @@ import {
   AeRunSteps,
   AeTimetable,
   AeWeekCalendar,
+  AeWeekOutline,
   Importance,
+  OutlineDay,
   RankedPlace,
   SchoolWeek,
   TimetableCourse,
@@ -86,6 +88,7 @@ const WEEKS: SchoolWeek[] = [
     AeSegmentedControl,
     AeTimetable,
     AeWeekCalendar,
+    AeWeekOutline,
   ],
   template: `
     <ae-page-header
@@ -147,6 +150,12 @@ const WEEKS: SchoolWeek[] = [
           [view]="view() ?? 'calendar'"
           (changed)="change($event.week, $event.kind)"
         />
+      </ae-card>
+    </section>
+    <section class="show-block">
+      <ae-section-header heading="Heures d’une semaine" />
+      <ae-card>
+        <ae-week-outline label="Jour à modifier" [days]="outline" />
       </ae-card>
     </section>
     <section class="show-block">
@@ -311,6 +320,29 @@ export class BuildingPage {
       aim: { state: 'impossible', reason: 'Cette séance est verrouillée.' },
     },
     { day: 4, from: 9, to: 10, subject: 'SVT', room: 'Labo 1', week: 'A' },
+  ];
+  protected readonly outline: OutlineDay[] = [
+    {
+      label: 'Lundi',
+      summary: '2 cours, de 8 h à 10 h 10',
+      blocks: [
+        { from: 8, to: 9, text: '8 h à 9 h' },
+        { from: 9, to: 9.25, text: 'Récréation', rest: true },
+        { from: 9.25, to: 10.17, text: '9 h 15 à 10 h 10' },
+      ],
+    },
+    {
+      label: 'Mardi',
+      summary: '1 cours, de 8 h à 9 h',
+      blocks: [{ from: 8, to: 9, text: '8 h à 9 h' }],
+      problem: true,
+    },
+    {
+      label: 'Mercredi',
+      summary: '1 cours, de 8 h à 9 h',
+      blocks: [{ from: 8, to: 9, text: '8 h à 9 h' }],
+      note: 'Après-midi fermé',
+    },
   ];
   protected readonly slots = [
     { from: 8, to: 9 },
