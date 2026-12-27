@@ -10,6 +10,7 @@ export * from './overview';
 export * from './place-state';
 export * from './places';
 export * from './replacement';
+export * from './schedule';
 export * from './steps';
 export * from './timetable';
 export * from './weeks';
