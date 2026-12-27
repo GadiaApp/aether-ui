@@ -34,6 +34,14 @@ describe('layout', () => {
     expect(knob.offsetHeight).toBe(20);
   });
 
+  it('prints the lessons without the colour of their subject', async () => {
+    const lessons = find(await open('journee'), 'ae-print-sheet .ae-course');
+    for (const lesson of lessons)
+      expect(getComputedStyle(lesson).backgroundColor).toBe(
+        'rgb(255, 255, 255)',
+      );
+  });
+
   it('shows the waiting lines of a table', async () => {
     for (const line of find(await open('donnees'), 'td .ae-skeleton'))
       expect(line.offsetHeight).toBeGreaterThan(10);

@@ -37,10 +37,13 @@ import {
   AeLessonToFix,
   AeNotifyBlock,
   AeOverviewTable,
+  AeOverviewWeek,
   AePrintSheet,
+  AeScheduleWeek,
   AeTimetable,
   LessonChange,
   OverviewRow,
+  ScheduleLesson,
   TimetableCourse,
 } from '@gadia/aether-ui/timetable';
 
@@ -66,8 +69,10 @@ import {
     AeLessonToFix,
     AeNotifyBlock,
     AeOverviewTable,
+    AeOverviewWeek,
     AePageHeader,
     AePrintSheet,
+    AeScheduleWeek,
     AeRecipientsSummary,
     AeRequestCard,
     AeRollCall,
@@ -283,6 +288,20 @@ import {
       </div>
     </section>
     <section class="show-block">
+      <ae-section-header heading="Semaine à lire" />
+      <ae-schedule-week
+        label="Emploi du temps d’Émile Colin"
+        [days]="scheduleDays"
+        [lessons]="lessons"
+        [slots]="slots"
+        [breaks]="[{ from: 9.8333, to: 10.0833 }]"
+        [closed]="[
+          { day: 2, from: 10.0833, to: 11.9167, label: 'Pas de cours' },
+        ]"
+        [today]="1"
+      />
+    </section>
+    <section class="show-block">
       <ae-section-header heading="Vue d’ensemble" />
       <ae-overview-table
         label="Classes, mardi 9 mars"
@@ -290,6 +309,12 @@ import {
         [hours]="hours"
         [rows]="rows"
         [(freeAt)]="freeAt"
+      />
+      <ae-overview-week
+        label="Classes, semaine A"
+        rowLabel="Classe"
+        [days]="overviewDays"
+        [rows]="weekRows"
       />
       <ae-print-sheet
         heading="2de B"
@@ -381,6 +406,115 @@ export class SchoolDayPage {
     { id: '5', name: 'Fatou Traoré', detail: 'Mère d’Awa Traoré' },
     { id: '6', name: 'Issa Traoré', detail: 'Père d’Awa Traoré' },
     { id: '7', name: 'Julie Leroy', detail: 'Mère de Tom Leroy' },
+  ];
+  protected readonly slots = [
+    { from: 8, to: 8.9167 },
+    { from: 8.9167, to: 9.8333 },
+    { from: 10.0833, to: 11 },
+    { from: 11, to: 11.9167 },
+  ];
+  protected readonly scheduleDays = [
+    { label: 'Lundi', date: '8 mars' },
+    { label: 'Mardi', date: '9 mars' },
+    { label: 'Mercredi', date: '10 mars' },
+    { label: 'Jeudi', date: '11 mars' },
+    { label: 'Vendredi', date: '12 mars' },
+  ];
+  protected readonly lessons: ScheduleLesson[] = [
+    {
+      id: '1',
+      day: 0,
+      ...this.slots[0],
+      subject: 'Français',
+      room: 'B204',
+      detail: 'Hélène Faure',
+    },
+    {
+      id: '2',
+      day: 1,
+      ...this.slots[1],
+      subject: 'Mathématiques',
+      room: 'B204',
+      moment: 'now',
+      change: 'substitute',
+      changeText: 'Remplacé par Enzo Rey',
+    },
+    {
+      id: '3',
+      day: 1,
+      ...this.slots[2],
+      subject: 'Histoire-géographie, géopolitique et sciences politiques',
+      room: 'B204',
+      detail: 'Marc Lemoine',
+      moment: 'next',
+    },
+    {
+      id: '4',
+      day: 1,
+      ...this.slots[3],
+      subject: 'Histoire-géographie',
+      room: 'B204',
+      detail: 'Marc Lemoine',
+      change: 'cancelled',
+    },
+    {
+      id: '5',
+      day: 3,
+      ...this.slots[2],
+      subject: 'Français',
+      room: 'A112',
+      detail: 'Hélène Faure',
+      change: 'room',
+    },
+    {
+      id: '6',
+      day: 4,
+      ...this.slots[0],
+      subject: 'Espagnol',
+      room: 'A112',
+      detail: 'Ana Ruiz',
+    },
+    {
+      id: '7',
+      day: 4,
+      ...this.slots[0],
+      subject: 'Allemand',
+      room: 'A104',
+      detail: 'Eva Klein',
+    },
+  ];
+  protected readonly overviewDays = [
+    { label: 'Lundi', hours: ['8 h', '8 h 55', '10 h 05', '11 h'] },
+    { label: 'Mardi', hours: ['8 h', '8 h 55', '10 h 05', '11 h'] },
+  ];
+  protected readonly weekRows: OverviewRow[] = [
+    {
+      id: '2b',
+      label: '2de B',
+      slots: [
+        { courses: [{ subject: 'Français', code: 'FR', room: 'B204' }] },
+        { courses: [{ subject: 'Français', code: 'FR', room: 'B204' }] },
+        { courses: [{ subject: 'Mathématiques', code: 'MA' }] },
+        {
+          courses: [
+            { subject: 'Anglais', code: 'AN', room: 'A112' },
+            { subject: 'Anglais', code: 'AN', room: 'A104' },
+          ],
+        },
+        { courses: [] },
+        { courses: [{ subject: 'Mathématiques', code: 'MA' }] },
+        {
+          courses: [
+            {
+              subject: 'Histoire-géographie',
+              code: 'HG',
+              variant: 'cancelled',
+            },
+          ],
+          columns: 2,
+        },
+      ],
+    },
   ];
   protected readonly log = [
     {

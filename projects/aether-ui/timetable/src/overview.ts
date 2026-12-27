@@ -145,6 +145,121 @@ export class AeOverviewTable {
   );
 }
 
+export interface OverviewDay {
+  label: string;
+  /** Written as they are read, for example "8 h 05" */
+  hours: string[];
+}
+
+const describeCourse = ({ subject, room, teacher, variant }: OverviewCourse) =>
+  [subject, room, teacher, variant === 'cancelled' ? 'annulé' : undefined]
+    .filter(Boolean)
+    .join(', ');
+
+/**
+ * The same lines for a whole week. A course only has its code: its text says everything else.
+ */
+@Component({
+  selector: 'ae-overview-week',
+  imports: [AeCourse],
+  template: `
+    <table class="ae-overview__table ae-overview__table--week">
+      <caption class="ae-sr">
+        {{ label() }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" rowspan="2">{{ rowLabel() }}</th>
+          @for (day of days(); track $index) {
+            <th
+              scope="colgroup"
+              class="ae-overview__firsthour"
+              [attr.colspan]="day.hours.length"
+            >
+              {{ day.label }}
+            </th>
+          }
+        </tr>
+        <tr>
+          @for (hour of hours(); track $index) {
+            <th scope="col" [class.ae-overview__firsthour]="hour.isFirst">
+              {{ hour.label }}
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of shown(); track row.id) {
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            @for (slot of row.slots; track $index) {
+              <td
+                [attr.colspan]="slot.columns ?? null"
+                [class.ae-overview__firsthour]="slot.isFirst"
+              >
+                @if (slot.courses[0]; as course) {
+                  <span class="ae-overview__cell" [attr.title]="slot.title">
+                    <ae-course
+                      size="tiny"
+                      aria-hidden="true"
+                      [subject]="course.subject"
+                      [code]="course.code"
+                      [color]="course.color"
+                      [variant]="course.variant ?? 'normal'"
+                    />
+                    @if (slot.courses.length > 1) {
+                      <span class="ae-overview__more" aria-hidden="true"
+                        >+{{ slot.courses.length - 1 }}</span
+                      >
+                    }
+                    <span class="ae-sr">{{ slot.title }}</span>
+                  </span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'ae-overview',
+    role: 'region',
+    tabindex: '0',
+    '[attr.aria-label]': 'label()',
+  },
+})
+export class AeOverviewWeek {
+  readonly label = input.required<string>();
+  /** What a line is: "Classe", "Professeur" or "Salle" */
+  readonly rowLabel = input.required<string>();
+  readonly days = input.required<OverviewDay[]>();
+  /** The slots of a line follow those of all the days, one after the other */
+  readonly rows = input.required<OverviewRow[]>();
+
+  protected readonly hours = computed(() =>
+    this.days().flatMap(({ hours }) =>
+      hours.map((label, index) => ({ label, isFirst: index === 0 })),
+    ),
+  );
+  protected readonly shown = computed(() =>
+    this.rows().map((row) => {
+      let next = 0;
+      const slots = row.slots.map((slot) => {
+        const isFirst = this.hours()[next]?.isFirst ?? false;
+        next += slot.columns ?? 1;
+        return {
+          ...slot,
+          isFirst,
+          title: slot.courses.map(describeCourse).join('. '),
+        };
+      });
+      return { ...row, slots };
+    }),
+  );
+}
+
 /**
  * Sheet to print, in black and white: what is placed inside loses its colours, and keeps its words.
  */
