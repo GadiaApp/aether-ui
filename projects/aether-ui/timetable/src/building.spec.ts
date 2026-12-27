@@ -37,7 +37,11 @@ import {
     />
     <ae-hours-left [shared]="shared()" [total]="4" />
     <ae-run-steps [steps]="steps" [current]="1" />
-    <ae-importance-scale label="Peu d’heures vides" [(value)]="importance" />
+    <ae-importance-scale
+      label="Peu d’heures vides"
+      [optional]="isOptional()"
+      [(value)]="importance"
+    />
     <ae-week-calendar
       [weeks]="weeks"
       [view]="view()"
@@ -56,6 +60,7 @@ import {
 class Host {
   readonly shared = signal(4);
   readonly importance = signal<Importance>('medium');
+  readonly isOptional = signal(false);
   readonly view = signal<'calendar' | 'list'>('calendar');
   readonly week = signal<WeekKind | undefined>(undefined);
   readonly degree = signal<Degree | null>('required');
@@ -153,6 +158,17 @@ describe('building a timetable', () => {
     expect(highest.getAttribute('aria-label')).toBe('très important');
     highest.click();
     expect(host.importance()).toBe('highest');
+  });
+
+  it('offers no importance at all only when asked', async () => {
+    expect(all('ae-importance-scale input').length).toBe(4);
+    host.isOptional.set(true);
+    await fixture.whenStable();
+    const [none, , medium] = all<HTMLInputElement>('ae-importance-scale input');
+    expect(none.getAttribute('aria-label')).toBe('sans importance');
+    expect(medium.checked).toBeTrue();
+    none.click();
+    expect(host.importance()).toBe('none');
   });
 
   it('changes a week in the calendar, never one of the holidays', () => {

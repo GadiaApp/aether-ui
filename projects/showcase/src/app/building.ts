@@ -190,6 +190,7 @@ const WEEKS: SchoolWeek[] = [
             [(value)]="importance"
           />
           <ae-importance-scale
+            optional
             label="Journées regroupées pour les professeurs"
           />
         </ae-card>
