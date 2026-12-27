@@ -172,6 +172,16 @@ describe('feedback', () => {
     expect(find('ae-modal button[aria-label="Fermer"]')).toBeNull();
   });
 
+  it('stays open when the end of a former closing comes late', async () => {
+    const dialog = find<HTMLDialogElement>('ae-modal dialog');
+    host.modal.set(true);
+    await nextEvent();
+    dialog.dispatchEvent(new Event('close'));
+    await nextEvent();
+    expect(host.modal()).toBeTrue();
+    expect(dialog.open).toBeTrue();
+  });
+
   it('opens a sheet', async () => {
     host.sheet.set(true);
     await nextEvent();
