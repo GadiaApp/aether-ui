@@ -60,7 +60,7 @@ import { provideValueAccessor, ValueControl } from './value-control';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideValueAccessor(() => AeCheckbox)],
-  host: { '[attr.aria-label]': 'null' },
+  host: { '[attr.aria-label]': 'null', '[class.ae-check--tall]': 'tall()' },
 })
 export class AeCheckbox extends ValueControl<boolean> {
   readonly value = model(false);
@@ -68,6 +68,8 @@ export class AeCheckbox extends ValueControl<boolean> {
   readonly hint = input<string>();
   readonly ariaLabel = input<string>(undefined, { alias: 'aria-label' });
   readonly indeterminate = input(false, { transform: booleanAttribute });
+  /** Takes a whole line of a list, for a finger */
+  readonly tall = input(false, { transform: booleanAttribute });
 
   protected readonly field = inject(AeField, { optional: true });
   protected readonly fieldId = this.field?.claim(inject(DestroyRef));

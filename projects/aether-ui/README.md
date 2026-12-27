@@ -7,7 +7,7 @@ Angular components of the Gadia design system. Fonts and icons come with the pac
 The package is attached to each [release](https://github.com/GadiaApp/aether-ui/releases):
 
 ```bash
-bun add https://github.com/GadiaApp/aether-ui/releases/download/v0.5.0/gadia-aether-ui-0.5.0.tgz
+bun add https://github.com/GadiaApp/aether-ui/releases/download/v0.6.0/gadia-aether-ui-0.6.0.tgz
 ```
 
 Then import the styles, with or without Tailwind 4:
@@ -76,6 +76,8 @@ The sheets are in the layer `components`, so the utilities of Tailwind still win
 - `aeActions` and `aeFooter` go directly inside their component. To submit a form from the footer of a window, give the form an id: `<form id="note">`, then `<button aeFooter aeButton type="submit" form="note">`.
 - For a drawer, give `placement="side"` to `ae-modal`. `ae-side-panel` is for details next to a list that stays usable.
 - Put one `<ae-toaster />` in the application, then call `AeToaster.show()`.
+- Lists on a phone: `aeLines` and `aeLine` go on the `ul`, `li`, `a` and `button` of the browser, so a line keeps its role and its place with the keyboard.
+- Page: `aeSkipLink`, `aeMenuColumn` and `aeStickyBar` hold its frame. `isWideScreen()` says whether a table fits, `injectFocus()` moves the focus once the page has changed.
 - `AeAppearance` holds the theme (`system`, `light`, `dark`) and the density, and remembers them on the device.
 - A part of a page can have its own: `data-theme="dark"`, `data-density="compact"`, `data-contrast="more"`. With `data-controls="full"`, a compact part keeps the height of its buttons, fields and lines.
 

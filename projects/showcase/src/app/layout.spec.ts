@@ -366,4 +366,26 @@ describe('layout', () => {
     for (const hidden of find(area, '.ae-sr'))
       expect(hidden.offsetParent!.closest('.ae-rowedit__scroll')).toBe(area);
   });
+
+  it('keeps the lines of a card easy to press, whatever they are', async () => {
+    for (const line of find(await open('elements'), '.ae-line'))
+      expect(line.offsetHeight)
+        .withContext(line.tagName)
+        .toBeGreaterThanOrEqual(line.closest('.ae-lines--roomy') ? 44 : 60);
+  });
+
+  it('lets a filter be wider than its choice, never than the page', async () => {
+    const [filter] = find(await open('elements'), '.ae-input--filter-whole');
+    filter.parentElement!.style.width = '120px';
+    expect(filter.offsetWidth).toBeLessThanOrEqual(120);
+  });
+
+  it('draws the edge of a card with its tone', async () => {
+    const page = await open('elements');
+    const edge = (selector: string) =>
+      getComputedStyle(find(page, selector)[0]).borderTopColor;
+    const plain = edge('.ae-card--roomy');
+    expect(edge('.ae-card--warning')).not.toBe(plain);
+    expect(edge('.ae-card--danger')).not.toBe(plain);
+  });
 });

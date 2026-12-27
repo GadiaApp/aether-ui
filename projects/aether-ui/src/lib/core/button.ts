@@ -30,6 +30,7 @@ import { buttonType, Pressable } from './pressable';
   host: {
     '[class]': 'classes()',
     '[class.ae-btn--block]': 'block()',
+    '[class.ae-btn--line]': "layout() === 'line'",
     '[class.is-loading]': 'loading()',
     '[class.is-disabled]': 'disabled()',
   },
@@ -43,6 +44,8 @@ export class AeButton extends Pressable {
   readonly iconWeight = input<IconWeight>('regular');
   readonly trailingIcon = input<IconName>();
   readonly block = input(false, { transform: booleanAttribute });
+  /** A line is a name to choose in a list, with a few words that can go to the next line */
+  readonly layout = input<'inline' | 'line'>('inline');
 
   protected readonly classes = computed(
     () => `ae-btn ae-btn--${this.variant()} ae-btn--${this.size()}`,
@@ -101,11 +104,14 @@ export class AeButtonGroup {}
   host: {
     class: 'ae-link',
     '[class.ae-link--quiet]': 'quiet()',
+    '[class.ae-link--title]': 'asTitle()',
     '[attr.type]': 'type',
   },
 })
 export class AeLink {
   readonly quiet = input(false, { transform: booleanAttribute });
+  /** Name that opens a file, first in its line: it looks like a title */
+  readonly asTitle = input(false, { transform: booleanAttribute });
 
   protected readonly type = buttonType();
 }

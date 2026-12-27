@@ -3,3 +3,7 @@ export * from './lists';
 export * from './checklist';
 export * from './sortable-list';
 export * from './timeline';
+export * from './lines';
+export * from './picks';
+export * from './counts';
+export * from './period-bars';

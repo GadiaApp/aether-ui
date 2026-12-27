@@ -18,4 +18,5 @@
 @import "./generic.css" layer(components);
 @import "./states.css" layer(components);
 @import "./overlays.css" layer(components);
+@import "./parts.css" layer(components);
 @import "./print.css";
