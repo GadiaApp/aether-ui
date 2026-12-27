@@ -104,8 +104,11 @@ const WEEKS: SchoolWeek[] = [
           <ae-timetable
             label="Semaine de la 2de B"
             [days]="days"
+            [slots]="slots"
+            [closures]="closures"
             [courses]="courses"
             [places]="places"
+            [conflictsOpen]="true"
             [startHour]="8"
             [endHour]="12"
           />
@@ -275,11 +278,54 @@ export class BuildingPage {
       room: 'A112',
       marks: ['conflict'],
     },
+    {
+      day: 0,
+      from: 9,
+      to: 10,
+      subject: 'Mathématiques',
+      room: 'B204',
+      selected: true,
+    },
+    {
+      day: 1,
+      from: 8,
+      to: 9,
+      subject: 'Histoire-géographie',
+      room: 'B204',
+      aim: { state: 'free', reason: 'Aucune gêne des deux côtés.' },
+    },
+    {
+      day: 3,
+      from: 8,
+      to: 9,
+      subject: 'EPS',
+      room: 'Gymnase',
+      aim: { state: 'discouraged', reason: 'Laisse une heure vide.' },
+    },
+    {
+      day: 4,
+      from: 8,
+      to: 9,
+      subject: 'Français',
+      room: 'B204',
+      aim: { state: 'impossible', reason: 'Cette séance est verrouillée.' },
+    },
+    { day: 4, from: 9, to: 10, subject: 'SVT', room: 'Labo 1', week: 'A' },
+  ];
+  protected readonly slots = [
+    { from: 8, to: 9 },
+    { from: 9, to: 10 },
+    { from: 10, to: 11 },
+    { from: 11, to: 12 },
+  ];
+  protected readonly closures = [
+    { day: 2, from: 11, to: 12, label: 'Pas de cours' },
   ];
   protected readonly places: TimetablePlace[] = [
     { day: 0, from: 10, to: 11, room: 'Salle B204' },
     { day: 1, from: 10, to: 11, discouraged: 'Deuxième heure ce jour-là' },
     { day: 2, from: 10, to: 11, conflict: 'Claire Martin a cours en 1re C' },
+    { day: 4, from: 9, to: 10, room: 'Labo 3', week: 'B' },
   ];
   protected readonly ranked: RankedPlace[] = [
     {
