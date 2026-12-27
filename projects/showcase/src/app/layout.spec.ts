@@ -75,6 +75,20 @@ describe('layout', () => {
     }
   });
 
+  it('scrolls two compared grids by themselves on a phone', async () => {
+    const [compare] = find(await open('construction'), 'ae-grid-compare');
+    compare.style.width = '288px';
+    const { right } = compare.getBoundingClientRect();
+    const boxes = [...compare.querySelectorAll('.ae-compare__scroll')];
+    expect(boxes.length).toBe(2);
+    for (const box of boxes) {
+      expect(box.getBoundingClientRect().right).toBeLessThanOrEqual(right);
+      expect(box.scrollWidth).toBeGreaterThan(box.clientWidth);
+      expect(box.getAttribute('tabindex')).toBe('0');
+    }
+    expect(compare.querySelectorAll('button').length).toBe(0);
+  });
+
   it('keeps the names, the hours and the courses of a week in their cells', async () => {
     const page = await open('journee');
     const [name] = find(page, 'ae-overview-week tbody th > *');

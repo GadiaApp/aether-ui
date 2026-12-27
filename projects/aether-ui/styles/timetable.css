@@ -1473,6 +1473,12 @@
   .ae-compare__grids > section {
     min-width: 0;
   }
+  .ae-compare__scroll {
+    overflow-x: auto;
+  }
+  .ae-compare__scroll > * {
+    min-width: 32rem;
+  }
   .ae-compare__title {
     margin-bottom: 6px;
     font-family: var(--font-ui);
