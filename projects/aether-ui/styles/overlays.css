@@ -123,6 +123,10 @@ dialog.ae-panel {
   color: var(--color-content);
   overflow: visible;
 }
+/* The buttons of a side panel are at the bottom right */
+.ae-modal--side > .ae-toaster[popover] {
+  inset: auto auto var(--space-4) var(--space-4);
+}
 .ae-toaster:popover-open {
   display: flex;
   flex-direction: column;
@@ -133,7 +137,8 @@ dialog.ae-panel {
   min-width: 0;
 }
 @media (max-width: 640px) {
-  .ae-toaster[popover] {
+  .ae-toaster[popover],
+  .ae-modal--side > .ae-toaster[popover] {
     inset: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--space-4)
       auto auto;
   }
