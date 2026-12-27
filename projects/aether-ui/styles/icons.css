@@ -77,6 +77,9 @@
 .ph.ph-buildings::before {
   content: "\e102";
 }
+.ph.ph-bus::before {
+  content: "\e106";
+}
 .ph.ph-calendar::before {
   content: "\e108";
 }
@@ -548,6 +551,9 @@
 .ph-bold.ph-buildings::before {
   content: "\e102";
 }
+.ph-bold.ph-bus::before {
+  content: "\e106";
+}
 .ph-bold.ph-calendar::before {
   content: "\e108";
 }
@@ -1018,6 +1024,9 @@
 }
 .ph-fill.ph-buildings::before {
   content: "\e102";
+}
+.ph-fill.ph-bus::before {
+  content: "\e106";
 }
 .ph-fill.ph-calendar::before {
   content: "\e108";
@@ -1588,6 +1597,14 @@
 }
 .ph-duotone.ph-buildings::after {
   content: "\e105";
+  margin-left: -1em;
+}
+.ph-duotone.ph-bus::before {
+  content: "\e106";
+  opacity: 0.2;
+}
+.ph-duotone.ph-bus::after {
+  content: "\e107";
   margin-left: -1em;
 }
 .ph-duotone.ph-calendar::before {

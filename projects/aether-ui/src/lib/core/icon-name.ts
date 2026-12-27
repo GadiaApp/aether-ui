@@ -23,6 +23,7 @@ export type IconName =
   | 'books'
   | 'briefcase'
   | 'buildings'
+  | 'bus'
   | 'calendar'
   | 'calendar-blank'
   | 'calendar-check'
