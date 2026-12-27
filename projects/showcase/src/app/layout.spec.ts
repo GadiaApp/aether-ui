@@ -64,6 +64,17 @@ describe('layout', () => {
     }
   });
 
+  it('keeps the state of a check on the smallest phone', async () => {
+    for (const step of find(await open('construction'), 'ae-check-step')) {
+      step.style.width = '240px';
+      const { right } = step.getBoundingClientRect();
+      const state = step.querySelector('.ae-checkstep__state')!;
+      expect(state.getBoundingClientRect().right)
+        .withContext(state.textContent!)
+        .toBeLessThanOrEqual(right);
+    }
+  });
+
   it('keeps the names, the hours and the courses of a week in their cells', async () => {
     const page = await open('journee');
     const [name] = find(page, 'ae-overview-week tbody th > *');

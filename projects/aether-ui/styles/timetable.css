@@ -1339,15 +1339,18 @@
     gap: 14px;
     padding: 18px 20px;
   }
+  .ae-checkstep > .ae-row-between {
+    flex-wrap: wrap;
+  }
   .ae-checkstep__state {
     display: inline-flex;
     flex: none;
+    max-width: 100%;
     align-items: center;
     gap: 5px;
     padding: 3px 10px;
     font-size: var(--text-small-size);
     font-weight: var(--weight-semibold);
-    white-space: nowrap;
     border: var(--stroke-hairline) solid;
     border-radius: var(--radius-pill);
   }
