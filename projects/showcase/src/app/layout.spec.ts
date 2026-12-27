@@ -42,6 +42,33 @@ describe('layout', () => {
       );
   });
 
+  it('keeps the days of a week on the smallest phone', async () => {
+    const [days] = find(await open('journee'), 'ae-day-nav');
+    days.style.width = '288px';
+    const { right } = days.getBoundingClientRect();
+    for (const button of days.querySelectorAll('button'))
+      expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(right);
+  });
+
+  it('keeps the names, the hours and the courses of a week in their cells', async () => {
+    const page = await open('journee');
+    const [name] = find(page, 'ae-overview-week tbody th > *');
+    name.textContent = 'Jean-Baptiste de Villeneuve-Bertrand';
+    for (const part of find(
+      page,
+      'ae-overview-week :is(thead tr + tr th, tbody th > *, .ae-course)',
+    )) {
+      const cell = part.closest('th, td')!.getBoundingClientRect();
+      expect(part.getBoundingClientRect().right)
+        .withContext(part.textContent)
+        .toBeLessThanOrEqual(cell.right + 1);
+      if (part.matches('thead *'))
+        expect(part.scrollWidth)
+          .withContext(part.textContent)
+          .toBeLessThanOrEqual(part.clientWidth + 1);
+    }
+  });
+
   it('shows the waiting lines of a table', async () => {
     for (const line of find(await open('donnees'), 'td .ae-skeleton'))
       expect(line.offsetHeight).toBeGreaterThan(10);

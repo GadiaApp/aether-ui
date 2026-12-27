@@ -179,6 +179,9 @@ export interface OverviewDay {
   hours: string[];
 }
 
+/** "10 h 05" on two lines: the columns of a week are narrow */
+const allowTwoLines = (hour: string) => hour.replace(/\u00a0(?=\d+$)/, ' ');
+
 const describeCourse = ({ subject, room, teacher, variant }: OverviewCourse) =>
   [subject, room, teacher, variant === 'cancelled' ? 'annulé' : undefined]
     .filter(Boolean)
@@ -224,6 +227,7 @@ const describeCourse = ({ subject, room, teacher, variant }: OverviewCourse) =>
                 <button
                   type="button"
                   class="ae-overview__name"
+                  [attr.title]="row.label"
                   (click)="rowChosen.emit(row)"
                 >
                   {{ row.label }}
@@ -283,7 +287,10 @@ export class AeOverviewWeek {
 
   protected readonly hours = computed(() =>
     this.days().flatMap(({ hours }) =>
-      hours.map((label, index) => ({ label, isFirst: index === 0 })),
+      hours.map((hour, index) => ({
+        label: allowTwoLines(hour),
+        isFirst: index === 0,
+      })),
     ),
   );
   protected readonly shown = computed(() =>
