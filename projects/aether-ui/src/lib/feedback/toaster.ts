@@ -72,7 +72,10 @@ export class AeToaster {
     if (this.list().length === 0) this.paused = false;
   }
 
-  /** While the pointer or the focus is on a message, none leaves */
+  /**
+   * While somebody points at a message or has the focus on it, none leaves. A message that appears
+   * under a pointer at rest is not pointed at: it leaves like the others.
+   */
   pause() {
     this.paused = true;
     for (const toast of this.list()) {
@@ -130,7 +133,7 @@ export class AeToaster {
     role: 'status',
     'aria-live': 'polite',
     'aria-atomic': 'false',
-    '(pointerenter)': 'toaster.pause()',
+    '(pointermove)': 'toaster.pause()',
     '(pointerleave)': 'toaster.resume()',
     '(focusin)': 'toaster.pause()',
     '(focusout)': 'toaster.resume()',
