@@ -111,7 +111,7 @@ a.ae-card {
 .ae-crumbs__item {
   color: var(--color-content-subtle);
   text-decoration: none;
-  padding: 2px 4px;
+  padding: 4px;
   border-radius: var(--radius-xs);
 }
 .ae-crumbs__item:hover {
