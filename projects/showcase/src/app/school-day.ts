@@ -10,19 +10,12 @@ import {
   AeCard,
   AeChildPicker,
   AeChoiceList,
-  AeDetailActions,
-  AeDetailBody,
-  AeDetailLayout,
-  AeFactList,
   AeField,
   AeIconButton,
   AeInput,
   AePageHeader,
   AeSectionHeader,
   AeStepForm,
-  DetailFact,
-  ItemPreview,
-  ItemStatus,
   subjectClass,
 } from '@gadia/aether-ui';
 import {
@@ -61,6 +54,13 @@ import {
   OverviewRow,
   ScheduleLesson,
   TimetableCourse,
+  AeDetailActions,
+  AeDetailBody,
+  AeDetailLayout,
+  AeFactList,
+  DetailFact,
+  ItemPreview,
+  ItemStatus,
 } from '@gadia/aether-ui/timetable';
 
 @Component({

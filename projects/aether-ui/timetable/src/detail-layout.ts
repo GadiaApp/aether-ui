@@ -19,12 +19,16 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { AeBadge } from '../core/badge';
-import { AeButton, AeIconButton } from '../core/button';
-import { AeSkeletonRows } from '../core/skeleton';
-import { nextId } from '../shared/ids';
-import { AeActions } from '../shared/slots';
-import { AeEmptyState } from './messages';
+import {
+  AeActions,
+  AeBadge,
+  AeButton,
+  AeEmptyState,
+  AeIconButton,
+  AeSkeletonRows,
+  ɵnextId as nextId,
+} from '@gadia/aether-ui';
+
 import { ItemStatus } from './preview';
 
 /** The inside of the detail */

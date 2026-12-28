@@ -11,14 +11,13 @@ import {
 } from '@angular/core';
 import {
   AeIcon,
-  AePreviewGroup,
   COURSE_CHANGES,
   CourseChange,
   formatHour,
-  ItemPreview,
   subjectClass,
 } from '@gadia/aether-ui';
 
+import { AePreviewGroup, ItemPreview } from './preview';
 import { AeRoving } from './roving';
 import {
   placeCourses,

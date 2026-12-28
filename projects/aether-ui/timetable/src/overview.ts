@@ -8,8 +8,9 @@ import {
   model,
   output,
 } from '@angular/core';
-import { AeIcon, AePreviewGroup, ItemPreview } from '@gadia/aether-ui';
+import { AeIcon } from '@gadia/aether-ui';
 
+import { AePreviewGroup, ItemPreview } from './preview';
 import { AeRoving } from './roving';
 import { AeCourse, CourseVariant } from './timetable';
 

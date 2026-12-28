@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import { AeIcon } from '../core/icon';
-import { IconName } from '../core/icon-name';
+import { AeIcon, IconName } from '@gadia/aether-ui';
 
 export interface DetailFact {
   label: string;

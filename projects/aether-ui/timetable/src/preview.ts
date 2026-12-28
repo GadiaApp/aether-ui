@@ -9,10 +9,13 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { AeBadge, BadgeTone } from '../core/badge';
-import { AeIcon } from '../core/icon';
-import { IconName } from '../core/icon-name';
-import { nextId } from '../shared/ids';
+import {
+  AeBadge,
+  AeIcon,
+  BadgeTone,
+  IconName,
+  ɵnextId as nextId,
+} from '@gadia/aether-ui';
 
 /** A state in words and with an icon: its colour never says it alone */
 export interface ItemStatus {

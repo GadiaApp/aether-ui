@@ -2,17 +2,15 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
+  AeLessonRow,
+  AeScheduleWeek,
+  ScheduleLesson,
   AeDetailActions,
   AeDetailBody,
   AeDetailLayout,
   AeFactList,
   ItemPreview,
   placeBeside,
-} from '@gadia/aether-ui';
-import {
-  AeLessonRow,
-  AeScheduleWeek,
-  ScheduleLesson,
 } from '@gadia/aether-ui/timetable';
 
 const lesson = (id: string, day: number, from: number): ScheduleLesson => ({
