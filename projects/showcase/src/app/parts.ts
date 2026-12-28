@@ -145,6 +145,7 @@ import {
         </ul>
       </div>
       <ae-counts [counts]="counts" (chosen)="$event.event.preventDefault()" />
+      <ae-counts heading="Cette année" layout="list" [counts]="year" />
       <ae-accordion arrow="start">
         <ae-accordion-item heading="12 élèves ajoutés">
           Awa Traoré, Zoé Garcia…
@@ -290,6 +291,11 @@ import {
 })
 export class PartsPage {
   protected readonly source = signal<string | null>('official');
+  protected readonly year = [
+    { label: 'absences', count: 4 },
+    { label: 'retard', count: 1 },
+    { label: 'demi-journées sans motif valable', count: 2 },
+  ];
   protected readonly counts: Count[] = [
     { label: 'ajouts', count: 14, href: 'elements' },
     { label: 'changements', count: 3, href: 'elements' },
