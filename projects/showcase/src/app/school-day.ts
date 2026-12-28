@@ -5,7 +5,9 @@ import {
   AeCard,
   AeChildPicker,
   AeChoiceList,
+  AeField,
   AeIconButton,
+  AeInput,
   AePageHeader,
   AeSectionHeader,
   AeStepForm,
@@ -63,7 +65,9 @@ import {
     AeContactRow,
     AeDayNav,
     AeFreshness,
+    AeField,
     AeIconButton,
+    AeInput,
     AeDayPicker,
     AeLessonPause,
     AeLessonRow,
@@ -233,6 +237,15 @@ import {
             [options]="motives"
             [(value)]="motive"
           />
+        </ae-step-form>
+        <ae-step-form
+          class="show-step"
+          heading="Annoncer une absence"
+          action="Prévenir le lycée"
+        >
+          <ae-field label="Jour">
+            <input aeInput type="date" value="2027-03-11" />
+          </ae-field>
         </ae-step-form>
       </div>
     </section>

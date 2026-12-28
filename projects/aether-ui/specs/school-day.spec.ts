@@ -101,6 +101,11 @@ const people = (count: number): Recipient[] =>
     >
       <ae-choice-list label="Motif" [options]="motives" [(value)]="motive" />
     </ae-step-form>
+    <ae-step-form
+      heading="Annoncer une absence"
+      action="Prévenir le lycée"
+      (next)="sent = true"
+    />
   `,
 })
 class Host {
@@ -145,6 +150,7 @@ class Host {
   kept?: Fact;
   change?: LessonChange;
   closed = false;
+  sent = false;
 }
 
 describe('school day', () => {
@@ -332,6 +338,18 @@ describe('school day', () => {
     expect(host.motive()).toBe('ill');
     find('ae-step-form button').click();
     expect(host.closed).toBe(true);
+  });
+
+  it('counts no step, and asks no question, when it is a single page', () => {
+    const single = 'ae-step-form:last-of-type';
+    expect(text(single)).toContain('Annoncer une absence');
+    expect(text(single)).not.toContain('Étape');
+    expect(fixture.nativeElement.querySelector(`${single} h3`)).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector(`${single} .ae-stepform__about`),
+    ).toBeNull();
+    find(`${single} [type="submit"]`).click();
+    expect(host.sent).toBe(true);
   });
 
   it('shares one place between week A, above, and week B', () => {
