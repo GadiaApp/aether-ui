@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -23,7 +24,7 @@ import {
  */
 @Component({
   selector: 'ae-lesson-row',
-  imports: [AeIcon],
+  imports: [AeIcon, NgTemplateOutlet],
   template: `
     <span class="ae-lesson__time">
       <strong>{{ write(from()) }}</strong>
@@ -32,7 +33,25 @@ import {
       >
     </span>
     &ngsp;
-    <div [class]="classes()">
+    @if (pressable()) {
+      <button
+        type="button"
+        [class]="classes() + ' ae-course--interactive'"
+        [class.is-selected]="chosen()"
+        [attr.aria-expanded]="chosen()"
+        (click)="pressed.emit()"
+      >
+        <ng-container [ngTemplateOutlet]="inside" />
+        @if (chosen()) {
+          <span class="ae-course__ring"></span>
+        }
+      </button>
+    } @else {
+      <div [class]="classes()">
+        <ng-container [ngTemplateOutlet]="inside" />
+      </div>
+    }
+    <ng-template #inside>
       @if (moment() === 'now') {
         <span class="ae-lesson__strip ae-lesson__strip--now">
           <ae-icon size="sm" weight="fill" name="clock" />En ce moment, jusqu’à
@@ -44,7 +63,7 @@ import {
           cours{{ startsIn() ? ', dans ' + startsIn() : '' }}
         </span>
       }
-      <div class="ae-lesson__main">
+      <span class="ae-lesson__main">
         <span class="ae-lesson__what">
           <strong class="ae-lesson__subject">{{ subject() }}</strong>
           @if (teacher()) {
@@ -58,7 +77,7 @@ import {
             ><span class="ae-sr">Salle </span>{{ name }}</strong
           >
         }
-      </div>
+      </span>
       @if (shownChange(); as shown) {
         &ngsp;<span class="ae-lesson__change">
           <ae-icon size="sm" weight="bold" [name]="shown.icon" />{{
@@ -66,7 +85,7 @@ import {
           }}
         </span>
       }
-    </div>
+    </ng-template>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -90,6 +109,10 @@ export class AeLessonRow {
   readonly change = input<CourseChange>();
   /** The change in full, for example "Remplacé par Hélène Faure" */
   readonly changeText = input<string>();
+  /** The lesson opens its detail */
+  readonly pressable = input(false, { transform: booleanAttribute });
+  readonly chosen = input(false);
+  readonly pressed = output<void>();
 
   protected readonly write = formatHour;
   protected readonly shownChange = computed(() => {

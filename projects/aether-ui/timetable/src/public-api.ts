@@ -15,3 +15,4 @@ export * from './steps';
 export * from './timetable';
 export * from './week-outline';
 export * from './weeks';
+export * from './roving';
