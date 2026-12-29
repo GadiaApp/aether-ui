@@ -405,7 +405,7 @@
     color: var(--color-warning-content);
     background: var(--color-warning-subtle);
   }
-  .ae-screentag--moved {
+  :is(.ae-screentag--added, .ae-screentag--moved) {
     color: var(--color-accent-content);
     background: var(--color-accent-subtle);
   }

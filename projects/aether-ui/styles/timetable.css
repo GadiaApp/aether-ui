@@ -741,6 +741,18 @@
     line-height: var(--text-ui-line);
     font-weight: var(--weight-bold);
   }
+  .ae-lesson__note {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 3px 12px 0 16px;
+    font-size: var(--text-ui-size);
+    line-height: var(--text-ui-line);
+  }
+  .ae-lesson__note > .ae-icon {
+    flex: none;
+    margin-top: 2px;
+  }
   .ae-lesson__card.ae-course--cancelled
     :is(.ae-lesson__subject, .ae-lesson__room) {
     color: var(--color-content-muted);
@@ -752,6 +764,16 @@
     color: var(--color-content-muted);
   }
   .ae-lesson--pause > .ae-row {
+    gap: 6px;
+  }
+  .ae-pickmany {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ae-pickmany__list {
+    display: flex;
+    flex-direction: column;
     gap: 6px;
   }
   .ae-daynav {
@@ -1095,6 +1117,10 @@
   }
   .ae-schedule__change {
     font-weight: var(--weight-bold);
+  }
+  .ae-schedule__note {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .ae-schedule__moment {
     font-weight: var(--weight-bold);

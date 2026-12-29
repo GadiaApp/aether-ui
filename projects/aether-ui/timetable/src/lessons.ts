@@ -85,6 +85,13 @@ import {
           }}
         </span>
       }
+      @if (note()) {
+        &ngsp;<span class="ae-lesson__note">
+          <ae-icon size="sm" name="note-pencil" /><span
+            ><span class="ae-sr">Mot : </span>{{ note() }}</span
+          >
+        </span>
+      }
     </ng-template>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,6 +116,8 @@ export class AeLessonRow {
   readonly change = input<CourseChange>();
   /** The change in full, for example "Remplacé par Hélène Faure" */
   readonly changeText = input<string>();
+  /** What to know or to bring, for example "Apporter la blouse" */
+  readonly note = input<string>();
   /** The lesson opens its detail */
   readonly pressable = input(false, { transform: booleanAttribute });
   readonly chosen = input(false);

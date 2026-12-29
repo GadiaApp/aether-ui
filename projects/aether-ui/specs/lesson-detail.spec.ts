@@ -125,6 +125,7 @@ describe('lesson that opens', () => {
   beforeEach(async () => {
     fixture = TestBed.createComponent(Host);
     host = fixture.componentInstance;
+    fixture.autoDetectChanges();
     document.body.append(page());
     await settle();
   });
@@ -203,7 +204,7 @@ describe('lesson that opens', () => {
 
   it('waits before the first preview, not before the next one', async () => {
     hover(items()[0]);
-    await settle(100);
+    await wait(100);
     expect(isShown()).toBeFalse();
     await settle(400);
     expect(isShown()).toBeTrue();

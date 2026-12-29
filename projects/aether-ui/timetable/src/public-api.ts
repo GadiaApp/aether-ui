@@ -9,6 +9,7 @@ export * from './fact-list';
 export * from './importance';
 export * from './lessons';
 export * from './overview';
+export * from './pick-many';
 export * from './place-state';
 export * from './places';
 export * from './preview';

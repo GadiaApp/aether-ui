@@ -56,6 +56,8 @@ export interface ScheduleLesson extends ScheduleSlot {
   /** The change in full, for example "Remplacé par Hélène Faure" */
   changeText?: string;
   moment?: 'now' | 'next';
+  /** What to know or to bring, for example "Apporter la blouse" */
+  note?: string;
 }
 
 const MOMENTS = { now: 'En ce moment', next: 'Prochain cours' } as const;
@@ -197,6 +199,13 @@ const MOMENTS = { now: 'En ce moment', next: 'Prochain cours' } as const;
           }}</span
         >
       }
+      @if (item.lesson.note) {
+        &ngsp;<span class="ae-schedule__line"
+          ><ae-icon size="sm" name="note-pencil" /><span class="ae-sr"
+            >Mot : </span
+          ><span class="ae-schedule__note">{{ item.lesson.note }}</span></span
+        >
+      }
       @if (item.moment) {
         &ngsp;<span class="ae-schedule__line ae-schedule__moment">{{
           item.moment
@@ -289,7 +298,13 @@ function describeChange({ change, changeText }: ScheduleLesson) {
 }
 
 const titleOf = (lesson: ScheduleLesson) =>
-  [lesson.subject, lesson.room, lesson.detail, describeChange(lesson)?.text]
+  [
+    lesson.subject,
+    lesson.room,
+    lesson.detail,
+    describeChange(lesson)?.text,
+    lesson.note,
+  ]
     .filter(Boolean)
     .join(', ');
 

@@ -57,6 +57,7 @@ import {
   AeDetailActions,
   AeDetailBody,
   AeDetailLayout,
+  AePickMany,
   AeFactList,
   DetailFact,
   ItemPreview,
@@ -80,6 +81,7 @@ import {
     AeDetailActions,
     AeDetailBody,
     AeDetailLayout,
+    AePickMany,
     AeFactList,
     AeFreshness,
     AeField,
@@ -314,6 +316,8 @@ import {
           subject="EPS"
           teacher="Thomas Girard"
           room="Gymnase"
+          change="added"
+          note="Apporter des chaussures propres"
           [from]="13.9167"
           [to]="16"
         />
@@ -375,6 +379,15 @@ import {
           { day: 2, from: 10.0833, to: 11.9167, label: 'Pas de cours' },
         ]"
         [today]="1"
+      />
+    </section>
+    <section class="show-block">
+      <ae-section-header heading="Plusieurs éléments parmi beaucoup" />
+      <ae-pick-many
+        label="Professeurs"
+        searchLabel="Chercher un professeur"
+        [items]="teachers"
+        [(chosen)]="pickedPeople"
       />
     </section>
     <section class="show-block">
@@ -557,6 +570,7 @@ export class SchoolDayPage {
       subject: 'Français',
       room: 'B204',
       detail: 'Hélène Faure',
+      note: 'Apporter le manuel',
     },
     {
       id: '2',
@@ -730,6 +744,12 @@ export class SchoolDayPage {
     { label: 'Jeudi', date: '11' },
     { label: 'Vendredi', date: '12' },
   ];
+  protected readonly teachers = [
+    { id: '1', name: 'Hélène Faure', hint: 'Français' },
+    { id: '2', name: 'Marc Lemoine', hint: 'Histoire-géographie' },
+    { id: '3', name: 'Enzo Rey', hint: 'Mathématiques' },
+  ];
+  protected readonly pickedPeople = signal(['1']);
   protected readonly changesOpen = signal(true);
   protected readonly changes: LessonChange[] = [
     {

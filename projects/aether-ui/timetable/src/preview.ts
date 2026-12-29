@@ -139,7 +139,6 @@ export function placeBeside(
     '(focusin)': 'focused($event)',
     '(focusout)': 'hide()',
     '(click)': 'hide()',
-    '(document:keydown.escape)': 'escape($event)',
   },
 })
 export class AePreviewGroup {
@@ -195,16 +194,17 @@ export class AePreviewGroup {
     this.waiting = setTimeout(() => this.hide(), 120);
   }
 
-  /** The first Escape is for the preview alone */
-  protected escape(event: Event) {
-    if (!this.anchor) return;
+  /** The first Escape is for the preview alone: it hears the key before the detail does */
+  private readonly escape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
     event.preventDefault();
     this.hide();
-  }
+  };
 
   protected hide() {
     clearTimeout(this.waiting);
     document.removeEventListener('scroll', this.follow, { capture: true });
+    document.removeEventListener('keydown', this.escape, { capture: true });
     if (!this.anchor) return;
     this.describe(this.anchor, false);
     this.anchor = null;
@@ -225,6 +225,7 @@ export class AePreviewGroup {
     this.anchor = anchor;
     this.shown.set(preview);
     this.describe(anchor, true);
+    document.addEventListener('keydown', this.escape, { capture: true });
     document.addEventListener('scroll', this.follow, {
       capture: true,
       passive: true,

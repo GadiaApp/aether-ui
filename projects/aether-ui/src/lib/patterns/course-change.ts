@@ -4,6 +4,7 @@ import { IconName } from '../core/icon-name';
  * What can happen to a course, always with a word and an icon.
  */
 export const COURSE_CHANGES = {
+  added: { label: 'Ajouté', icon: 'plus' },
   cancelled: { label: 'Annulé', icon: 'prohibit' },
   moved: { label: 'Déplacé', icon: 'arrows-left-right' },
   room: { label: 'Salle changée', icon: 'swap' },
