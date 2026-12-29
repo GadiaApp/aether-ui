@@ -312,7 +312,7 @@ const centerOf = (element: Element) => {
 /**
  * The nearest element in a direction. Being out of line counts three times more than being far.
  */
-function nearest(
+export function nearest(
   from: Element,
   others: HTMLElement[],
   [across, down]: readonly [number, number],

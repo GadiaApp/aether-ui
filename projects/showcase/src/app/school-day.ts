@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
 import {
   AeActions,
   AeButton,
@@ -11,6 +16,7 @@ import {
   AePageHeader,
   AeSectionHeader,
   AeStepForm,
+  subjectClass,
 } from '@gadia/aether-ui';
 import {
   AeAbsenceFileChip,
@@ -48,6 +54,14 @@ import {
   OverviewRow,
   ScheduleLesson,
   TimetableCourse,
+  AeDetailActions,
+  AeDetailBody,
+  AeDetailLayout,
+  AePickMany,
+  AeFactList,
+  DetailFact,
+  ItemPreview,
+  ItemStatus,
 } from '@gadia/aether-ui/timetable';
 
 @Component({
@@ -64,6 +78,11 @@ import {
     AeConflictingFacts,
     AeContactRow,
     AeDayNav,
+    AeDetailActions,
+    AeDetailBody,
+    AeDetailLayout,
+    AePickMany,
+    AeFactList,
     AeFreshness,
     AeField,
     AeIconButton,
@@ -297,10 +316,56 @@ import {
           subject="EPS"
           teacher="Thomas Girard"
           room="Gymnase"
+          change="added"
+          note="Apporter des chaussures propres"
           [from]="13.9167"
           [to]="16"
         />
       </div>
+    </section>
+    <section class="show-block">
+      <ae-section-header heading="Semaine qui s’ouvre" />
+      <ae-detail-layout
+        [open]="openLesson() !== null"
+        [key]="chosen()"
+        [heading]="openLesson()?.subject ?? ''"
+        subtitle="Semaine A, du 8 au 12 mars"
+        [colorClass]="openColor()"
+        [status]="openLesson()?.change === 'room' ? roomChanged : undefined"
+        [step]="step()"
+        (back)="step.set(undefined)"
+        (closed)="chosen.set(null)"
+      >
+        <ae-schedule-week
+          pressable
+          label="Emploi du temps à ouvrir"
+          [days]="scheduleDays"
+          [lessons]="lessons"
+          [slots]="slots"
+          [today]="1"
+          [preview]="previewOf"
+          [(chosen)]="chosen"
+        />
+        <ng-template aeDetail>
+          @if (step()) {
+            <p class="ae-ui">La suite de l’action, au même endroit.</p>
+          } @else {
+            <ae-fact-list [facts]="openFacts()" />
+          }
+        </ng-template>
+        <ng-template aeDetailActions>
+          @if (!step()) {
+            <button
+              aeButton
+              variant="primary"
+              (click)="step.set('Changer de salle')"
+            >
+              Changer de salle
+            </button>
+            <button aeButton>Annuler ce cours</button>
+          }
+        </ng-template>
+      </ae-detail-layout>
     </section>
     <section class="show-block">
       <ae-section-header heading="Semaine à lire" />
@@ -317,6 +382,15 @@ import {
       />
     </section>
     <section class="show-block">
+      <ae-section-header heading="Plusieurs éléments parmi beaucoup" />
+      <ae-pick-many
+        label="Professeurs"
+        searchLabel="Chercher un professeur"
+        [items]="teachers"
+        [(chosen)]="pickedPeople"
+      />
+    </section>
+    <section class="show-block">
       <ae-section-header heading="Vue d’ensemble" />
       <ae-overview-table
         label="Classes, mardi 9 mars"
@@ -329,6 +403,10 @@ import {
         opensRows
         label="Classes, semaine A"
         rowLabel="Classe"
+        pressable
+        [preview]="overviewPreview"
+        [chosenId]="openCourse()"
+        (chosen)="openCourse.set($event.id ?? null)"
         [days]="overviewDays"
         [rows]="weekRows"
       />
@@ -449,6 +527,41 @@ export class SchoolDayPage {
     { label: 'Jeudi', date: '11 mars' },
     { label: 'Vendredi', date: '12 mars' },
   ];
+  protected readonly chosen = signal<string | null>(null);
+  protected readonly step = signal<string | undefined>(undefined);
+  protected readonly openCourse = signal<string | null>(null);
+  protected readonly roomChanged = {
+    label: 'Salle changée',
+    icon: 'map-pin',
+    tone: 'info',
+  } satisfies ItemStatus;
+  protected readonly openLesson = computed(
+    () => this.lessons.find(({ id }) => id === this.chosen()) ?? null,
+  );
+  protected readonly openColor = computed(() =>
+    subjectClass(this.openLesson()?.subject ?? ''),
+  );
+  protected readonly openFacts = computed((): DetailFact[] => {
+    const lesson = this.openLesson();
+    if (!lesson) return [];
+    const was = lesson.change === 'room' ? 'B204' : undefined;
+    return [
+      { label: 'Salle', value: lesson.room ?? '', was, icon: 'map-pin' },
+      { label: 'Professeur', value: lesson.detail ?? '', icon: 'user' },
+    ];
+  });
+  protected readonly previewOf = (lesson: ScheduleLesson): ItemPreview => ({
+    title: lesson.subject,
+    lines: [
+      { icon: 'map-pin', text: lesson.room ?? '' },
+      { icon: 'user', text: lesson.detail ?? '' },
+    ],
+    status: lesson.change === 'room' ? this.roomChanged : undefined,
+  });
+  protected readonly overviewPreview = (): ItemPreview => ({
+    title: 'Histoire-géographie, géopolitique et sciences politiques',
+    lines: [{ icon: 'map-pin', text: 'B204' }],
+  });
   protected readonly lessons: ScheduleLesson[] = [
     {
       id: '1',
@@ -457,6 +570,7 @@ export class SchoolDayPage {
       subject: 'Français',
       room: 'B204',
       detail: 'Hélène Faure',
+      note: 'Apporter le manuel',
     },
     {
       id: '2',
@@ -547,20 +661,29 @@ export class SchoolDayPage {
       id: '2b',
       label: '2de B',
       slots: [
-        { courses: [{ subject: 'Français', code: 'FR', room: 'B204' }] },
-        { courses: [{ subject: 'Français', code: 'FR', room: 'B204' }] },
-        { courses: [{ subject: 'Mathématiques', code: 'MA' }] },
         {
           courses: [
-            { subject: 'Anglais', code: 'AN', room: 'A112' },
-            { subject: 'Anglais', code: 'AN', room: 'A104' },
+            { id: 'w1', subject: 'Français', code: 'FR', room: 'B204' },
+          ],
+        },
+        {
+          courses: [
+            { id: 'w2', subject: 'Français', code: 'FR', room: 'B204' },
+          ],
+        },
+        { courses: [{ id: 'w3', subject: 'Mathématiques', code: 'MA' }] },
+        {
+          courses: [
+            { id: 'w4', subject: 'Anglais', code: 'AN', room: 'A112' },
+            { id: 'w5', subject: 'Anglais', code: 'AN', room: 'A104' },
           ],
         },
         { courses: [] },
-        { courses: [{ subject: 'Mathématiques', code: 'MA' }] },
+        { courses: [{ id: 'w6', subject: 'Mathématiques', code: 'MA' }] },
         {
           courses: [
             {
+              id: 'w7',
               subject: 'Histoire-géographie',
               code: 'HG',
               variant: 'cancelled',
@@ -621,6 +744,12 @@ export class SchoolDayPage {
     { label: 'Jeudi', date: '11' },
     { label: 'Vendredi', date: '12' },
   ];
+  protected readonly teachers = [
+    { id: '1', name: 'Hélène Faure', hint: 'Français' },
+    { id: '2', name: 'Marc Lemoine', hint: 'Histoire-géographie' },
+    { id: '3', name: 'Enzo Rey', hint: 'Mathématiques' },
+  ];
+  protected readonly pickedPeople = signal(['1']);
   protected readonly changesOpen = signal(true);
   protected readonly changes: LessonChange[] = [
     {

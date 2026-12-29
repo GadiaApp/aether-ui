@@ -18,6 +18,7 @@ import { flowChanges } from './flow';
 const SHORT_TEXT = 140;
 
 const TAG_ICONS: Record<CourseChange, IconName> = {
+  added: 'plus',
   cancelled: 'prohibit',
   moved: 'clock-clockwise',
   room: 'door',

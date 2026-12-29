@@ -1,9 +1,12 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   Directive,
   input,
+  model,
   output,
 } from '@angular/core';
 import {
@@ -14,6 +17,8 @@ import {
   subjectClass,
 } from '@gadia/aether-ui';
 
+import { AePreviewGroup, ItemPreview } from './preview';
+import { AeRoving } from './roving';
 import {
   placeCourses,
   TimetableBreak,
@@ -51,122 +56,165 @@ export interface ScheduleLesson extends ScheduleSlot {
   /** The change in full, for example "Remplacé par Hélène Faure" */
   changeText?: string;
   moment?: 'now' | 'next';
+  /** What to know or to bring, for example "Apporter la blouse" */
+  note?: string;
 }
 
 const MOMENTS = { now: 'En ce moment', next: 'Prochain cours' } as const;
 
 /**
- * Week to read, not to change: the room is as visible as the subject, and each change is written.
+ * Week to read: the room is as visible as the subject, and each change is written.
  * The hours on the left are those of the lessons of the school.
  */
 @Component({
   selector: 'ae-schedule-week',
-  imports: [AeIcon],
+  imports: [AeIcon, AePreviewGroup, NgTemplateOutlet],
   template: `
-    <div class="ae-timetable__corner"></div>
-    @for (day of days(); track $index) {
-      <div
-        class="ae-timetable__day ae-schedule__day"
-        aria-hidden="true"
-        [class.is-today]="$index === today()"
-      >
-        <strong>{{ day.label }}</strong> {{ day.date
-        }}{{ $index === today() ? ', aujourd’hui' : '' }}
-      </div>
-    }
-    <div
-      class="ae-timetable__gutter"
-      aria-hidden="true"
-      [style.height.px]="height()"
-    >
-      @for (slot of slots(); track slot.from) {
-        <span class="ae-schedule__slot" [style.top.px]="topOf(slot.from)">
-          <strong>{{ write(slot.from) }}</strong>
-          &ngsp;<span>{{ write(slot.to) }}</span>
-        </span>
+    <ae-preview-group [content]="previewOf" [hideFor]="chosen()">
+      <div class="ae-timetable__corner"></div>
+      @for (day of days(); track $index) {
+        <div
+          class="ae-timetable__day ae-schedule__day"
+          aria-hidden="true"
+          [class.is-today]="$index === today()"
+        >
+          <strong>{{ day.label }}</strong> {{ day.date
+          }}{{ $index === today() ? ', aujourd’hui' : '' }}
+        </div>
       }
-    </div>
-    @for (day of columns(); track $index; let index = $index) {
       <div
-        class="ae-timetable__col"
-        role="group"
-        [attr.aria-label]="day.name"
-        [attr.aria-current]="index === today() ? 'date' : null"
+        class="ae-timetable__gutter"
+        aria-hidden="true"
         [style.height.px]="height()"
       >
         @for (slot of slots(); track slot.from) {
-          <span
-            class="ae-timetable__line"
-            [style.top.px]="topOf(slot.from)"
-          ></span>
+          <span class="ae-schedule__slot" [style.top.px]="topOf(slot.from)">
+            <strong>{{ write(slot.from) }}</strong>
+            &ngsp;<span>{{ write(slot.to) }}</span>
+          </span>
         }
-        @for (pause of breaks(); track pause.from) {
-          <span
-            class="ae-timetable__break"
-            [style.top.px]="topOf(pause.from)"
-            [style.height.px]="heightOf(pause)"
-          ></span>
-        }
-        @for (time of day.closed; track time.from) {
-          <p
-            class="ae-schedule__closed"
-            [style.top.px]="topOf(time.from)"
-            [style.height.px]="heightOf(time)"
-          >
-            {{ time.label }}
-          </p>
-        }
-        <ul class="ae-schedule__list">
-          @for (item of day.lessons; track item.lesson.id) {
-            <li
-              class="ae-timetable__slot"
-              [attr.aria-current]="item.lesson.moment === 'now' ? 'time' : null"
-              [style.top.px]="topOf(item.lesson.from)"
-              [style.height.px]="heightOf(item.lesson)"
-              [style.left.%]="item.left"
-              [style.width.%]="item.width"
-            >
-              <div [class]="item.classes" [attr.title]="item.title">
-                <span class="ae-sr"
-                  >De {{ write(item.lesson.from) }} à
-                  {{ write(item.lesson.to) }}.</span
-                >
-                <span class="ae-schedule__head">
-                  <strong class="ae-schedule__subject">{{
-                    item.lesson.subject
-                  }}</strong>
-                  @if (item.lesson.room) {
-                    &ngsp;<strong class="ae-schedule__room"
-                      ><span class="ae-sr">Salle </span
-                      >{{ item.lesson.room }}</strong
-                    >
-                  }
-                </span>
-                @if (item.lesson.detail) {
-                  &ngsp;<span class="ae-schedule__line ae-muted">{{
-                    item.lesson.detail
-                  }}</span>
-                }
-                @if (item.change; as change) {
-                  &ngsp;<span class="ae-schedule__line ae-schedule__change"
-                    ><ae-icon size="sm" weight="bold" [name]="change.icon" />{{
-                      change.text
-                    }}</span
-                  >
-                }
-                @if (item.moment) {
-                  &ngsp;<span class="ae-schedule__line ae-schedule__moment">{{
-                    item.moment
-                  }}</span>
-                }
-              </div>
-            </li>
-          }
-        </ul>
       </div>
-    }
+      @for (day of columns(); track $index; let index = $index) {
+        <div
+          class="ae-timetable__col"
+          role="group"
+          [attr.aria-label]="day.name"
+          [attr.aria-current]="index === today() ? 'date' : null"
+          [style.height.px]="height()"
+        >
+          @for (slot of slots(); track slot.from) {
+            <span
+              class="ae-timetable__line"
+              [style.top.px]="topOf(slot.from)"
+            ></span>
+          }
+          @for (pause of breaks(); track pause.from) {
+            <span
+              class="ae-timetable__break"
+              [style.top.px]="topOf(pause.from)"
+              [style.height.px]="heightOf(pause)"
+            ></span>
+          }
+          @for (time of day.closed; track time.from) {
+            <p
+              class="ae-schedule__closed"
+              [style.top.px]="topOf(time.from)"
+              [style.height.px]="heightOf(time)"
+            >
+              {{ time.label }}
+            </p>
+          }
+          <ul class="ae-schedule__list">
+            @for (item of day.lessons; track item.lesson.id) {
+              <li
+                class="ae-timetable__slot"
+                [attr.aria-current]="
+                  item.lesson.moment === 'now' ? 'time' : null
+                "
+                [style.top.px]="topOf(item.lesson.from)"
+                [style.height.px]="heightOf(item.lesson)"
+                [style.left.%]="item.left"
+                [style.width.%]="item.width"
+              >
+                @if (pressable()) {
+                  <button
+                    type="button"
+                    data-item
+                    [class]="item.classes + ' ae-course--interactive'"
+                    [class.is-selected]="item.lesson.id === chosen()"
+                    [attr.aria-expanded]="item.lesson.id === chosen()"
+                    [attr.data-preview]="preview() ? item.lesson.id : null"
+                    (click)="press(item.lesson.id)"
+                  >
+                    <ng-container
+                      [ngTemplateOutlet]="inside"
+                      [ngTemplateOutletContext]="{ $implicit: item }"
+                    />
+                    @if (item.lesson.id === chosen()) {
+                      <span class="ae-course__ring"></span>
+                      <span class="ae-course__open"
+                        ><ae-icon size="sm" weight="bold" name="caret-right"
+                      /></span>
+                    }
+                  </button>
+                } @else {
+                  <div
+                    [class]="item.classes"
+                    [attr.title]="preview() ? null : item.title"
+                    [attr.data-preview]="preview() ? item.lesson.id : null"
+                  >
+                    <ng-container
+                      [ngTemplateOutlet]="inside"
+                      [ngTemplateOutletContext]="{ $implicit: item }"
+                    />
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </ae-preview-group>
+    <ng-template #inside let-item>
+      <span class="ae-sr"
+        >De {{ write(item.lesson.from) }} à {{ write(item.lesson.to) }}.</span
+      >
+      <span class="ae-schedule__head">
+        <strong class="ae-schedule__subject">{{ item.lesson.subject }}</strong>
+        @if (item.lesson.room) {
+          &ngsp;<strong class="ae-schedule__room"
+            ><span class="ae-sr">Salle </span>{{ item.lesson.room }}</strong
+          >
+        }
+      </span>
+      @if (item.lesson.detail) {
+        &ngsp;<span class="ae-schedule__line ae-muted">{{
+          item.lesson.detail
+        }}</span>
+      }
+      @if (item.change; as change) {
+        &ngsp;<span class="ae-schedule__line ae-schedule__change"
+          ><ae-icon size="sm" weight="bold" [name]="change.icon" />{{
+            change.text
+          }}</span
+        >
+      }
+      @if (item.lesson.note) {
+        &ngsp;<span class="ae-schedule__line"
+          ><ae-icon size="sm" name="note-pencil" /><span class="ae-sr"
+            >Mot : </span
+          ><span class="ae-schedule__note">{{ item.lesson.note }}</span></span
+        >
+      }
+      @if (item.moment) {
+        &ngsp;<span class="ae-schedule__line ae-schedule__moment">{{
+          item.moment
+        }}</span>
+      }
+    </ng-template>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [AeRoving],
   host: {
     class: 'ae-timetable ae-schedule',
     role: 'group',
@@ -185,8 +233,18 @@ export class AeScheduleWeek {
   readonly hourHeight = input(74);
   /** Which day is today, from 0 */
   readonly today = input<number>();
+  /** Every lesson opens its detail */
+  readonly pressable = input(false, { transform: booleanAttribute });
+  /** The lesson whose detail is open. Pressing it again closes it: this is then null */
+  readonly chosen = model<string | null>(null);
+  /** What to read of a lesson without opening it. The detail has to say it too */
+  readonly preview = input<(lesson: ScheduleLesson) => ItemPreview | null>();
 
   protected readonly write = formatHour;
+  protected readonly previewOf = (id: string) => {
+    const lesson = this.lessons().find((one) => one.id === id);
+    return (lesson && this.preview()?.(lesson)) ?? null;
+  };
   private readonly shown = computed(() => [...this.slots(), ...this.lessons()]);
   private readonly start = computed(() =>
     Math.min(...this.shown().map(({ from }) => from), 24),
@@ -209,6 +267,10 @@ export class AeScheduleWeek {
 
   protected heightOf({ from, to }: ScheduleSlot) {
     return (to - from) * this.hourHeight();
+  }
+
+  protected press(id: string) {
+    this.chosen.set(id === this.chosen() ? null : id);
   }
 
   private placeDay(index: number) {
@@ -236,7 +298,13 @@ function describeChange({ change, changeText }: ScheduleLesson) {
 }
 
 const titleOf = (lesson: ScheduleLesson) =>
-  [lesson.subject, lesson.room, lesson.detail, describeChange(lesson)?.text]
+  [
+    lesson.subject,
+    lesson.room,
+    lesson.detail,
+    describeChange(lesson)?.text,
+    lesson.note,
+  ]
     .filter(Boolean)
     .join(', ');
 
