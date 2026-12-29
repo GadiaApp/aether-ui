@@ -13,6 +13,8 @@ import {
   placeBeside,
 } from '@gadia/aether-ui/timetable';
 
+import timetable from '../styles/timetable.css' with { loader: 'text' };
+
 const lesson = (id: string, day: number, from: number): ScheduleLesson => ({
   id,
   day,
@@ -103,6 +105,8 @@ const wait = (milliseconds: number) =>
 describe('lesson that opens', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
+  const style = document.createElement('style');
+  style.textContent = timetable;
   const page = () => fixture.nativeElement as HTMLElement;
   const items = () => [
     ...page().querySelectorAll<HTMLElement>('[data-preview]'),
@@ -124,13 +128,17 @@ describe('lesson that opens', () => {
     );
 
   beforeEach(async () => {
+    document.head.append(style);
     fixture = TestBed.createComponent(Host);
     host = fixture.componentInstance;
     fixture.autoDetectChanges();
     document.body.append(page());
     await settle();
   });
-  afterEach(() => page().remove());
+  afterEach(() => {
+    page().remove();
+    style.remove();
+  });
 
   it('opens beside, changes without closing, and closes when pressed again', async () => {
     items()[0].click();
