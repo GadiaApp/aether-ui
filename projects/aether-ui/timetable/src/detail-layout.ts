@@ -83,7 +83,7 @@ const LEAST_WIDTH = 760;
           class="ae-sheet ae-sheet--detail"
           [attr.aria-labelledby]="titleId"
           (cancel)="$event.preventDefault(); closed.emit()"
-          (click)="$event.target === sheet && closed.emit()"
+          (click)="closeOutside($event)"
         >
           <div
             class="ae-sheet__handle"
@@ -271,6 +271,14 @@ export class AeDetailLayout {
     if (!this.open() || !this.isDocked() || event.defaultPrevented) return;
     if (document.querySelector('dialog[open]:modal')) return;
     this.closed.emit();
+  }
+
+  /**
+   * A press beside the sheet reaches the dialog itself. This returns nothing: Angular cancels what
+   * a press does, such as ticking a box, when its handler returns false.
+   */
+  protected closeOutside({ target, currentTarget }: Event) {
+    if (target === currentTarget) this.closed.emit();
   }
 
   protected grab(event: PointerEvent) {

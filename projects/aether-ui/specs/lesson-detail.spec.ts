@@ -53,6 +53,7 @@ const lesson = (id: string, day: number, from: number): ScheduleLesson => ({
           <ae-fact-list
             [facts]="[{ label: 'Salle', value: 'B206', was: 'B204' }]"
           />
+          <input id="agree" type="checkbox" />
         </ng-template>
         @if (hasActions()) {
           <ng-template aeDetailActions>
@@ -160,6 +161,19 @@ describe('lesson that opens', () => {
     const sheet = page().querySelector('dialog')!;
     expect(sheet.matches(':modal')).toBeTrue();
     sheet.querySelector<HTMLElement>('button[aria-label="Fermer"]')!.click();
+    await settle();
+    expect(host.chosen()).toBeNull();
+  });
+
+  it('lets a box be ticked in what comes from the bottom, and closes from outside', async () => {
+    host.width.set(400);
+    items()[0].click();
+    await settle();
+    const box = page().querySelector<HTMLInputElement>('dialog #agree')!;
+    box.click();
+    expect(box.checked).toBeTrue();
+    expect(host.chosen()).toBe('a');
+    page().querySelector('dialog')!.click();
     await settle();
     expect(host.chosen()).toBeNull();
   });
