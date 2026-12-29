@@ -1239,7 +1239,9 @@
   }
   @media (pointer: coarse) {
     .ae-overview__hour,
-    .ae-overview__name {
+    .ae-overview__name,
+    .ae-overview__cell--open,
+    .ae-overview__table td > .ae-course {
       min-height: 44px;
     }
     .ae-overview__table tbody th {
