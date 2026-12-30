@@ -115,6 +115,10 @@ class Host {
   ];
 }
 
+const LINE_STYLE = `
+  .ae-overview__line { display: grid; grid-auto-flow: row dense;
+    grid-template-columns: repeat(240, minmax(0, 1fr)); }`;
+
 describe('reading a timetable', () => {
   let fixture: ComponentFixture<Host>;
   let page: HTMLElement;
@@ -174,6 +178,60 @@ describe('reading a timetable', () => {
     expect(cells[2].querySelector('[title]')?.getAttribute('title')).toBe(
       'EPS, annulé',
     );
+  });
+
+  it('places each course at its real time in its slot', () => {
+    const shown = TestBed.createComponent(AeOverviewTable);
+    const style = document.createElement('style');
+    style.textContent = LINE_STYLE;
+    shown.nativeElement.append(style);
+    const courses = [
+      { subject: 'Latin', to: 0.5 },
+      { subject: 'Grec', from: 0.5 },
+      { subject: 'EPS', from: 0.25, to: 0.75 },
+    ];
+    shown.componentRef.setInput('label', 'Lundi');
+    shown.componentRef.setInput('rowLabel', 'Classe');
+    shown.componentRef.setInput('hours', ['8 h']);
+    shown.componentRef.setInput('rows', [
+      { id: '1', label: '2de B', slots: [{ courses }] },
+    ]);
+    shown.detectChanges();
+    const line = shown.nativeElement.querySelector('.ae-overview__line');
+    const { left, width } = line.getBoundingClientRect();
+    const [latin, greek, sport] = [...line.children].map((one) =>
+      one.getBoundingClientRect(),
+    );
+    expect((latin.right - left) / width).toBeCloseTo(0.5, 1);
+    expect((greek.left - left) / width).toBeCloseTo(0.5, 1);
+    expect(greek.top).toBe(latin.top);
+    expect((sport.left - left) / width).toBeCloseTo(0.25, 1);
+    expect(sport.top).toBeGreaterThanOrEqual(latin.bottom);
+  });
+
+  it('shows each course of a week that follows another in the same slot', () => {
+    const shown = TestBed.createComponent(AeOverviewWeek);
+    shown.componentRef.setInput('label', 'Semaine');
+    shown.componentRef.setInput('rowLabel', 'Classe');
+    shown.componentRef.setInput('days', [{ label: 'Lundi', hours: ['8 h'] }]);
+    const courses = [
+      { subject: 'Grec', from: 0.5 },
+      { subject: 'Latin', to: 0.5 },
+      { subject: 'EPS', from: 0.75 },
+    ];
+    shown.componentRef.setInput('rows', [
+      { id: '1', label: '2de B', slots: [{ courses }] },
+    ]);
+    shown.detectChanges();
+    const cells = [
+      ...shown.nativeElement.querySelectorAll('.ae-overview__cell'),
+    ] as HTMLElement[];
+    expect(cells.map(({ title }) => title)).toEqual(['Latin', 'Grec. EPS']);
+    expect(cells.map(({ style }) => style.gridColumn)).toEqual([
+      '1 / 121',
+      '121 / 241',
+    ]);
+    expect(textOf(cells[1])).toContain('+1');
   });
 
   it('opens a line by its name, without a stop on each course', () => {
