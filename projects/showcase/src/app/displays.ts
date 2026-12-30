@@ -971,7 +971,7 @@ export class DisplaysPage {
         { classroom: '1re C', subject: 'Français', color: 2 },
       ],
     },
-    { room: 'B202', lessons: [null, null] },
+    { room: 'Laboratoire 2', lessons: [null, null] },
     {
       room: 'B203',
       lessons: [{ classroom: '2de G', subject: 'Espagnol', color: 7 }, null],

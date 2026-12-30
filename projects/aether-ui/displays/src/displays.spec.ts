@@ -70,7 +70,7 @@ class Host {
         { classroom: '2de C', subject: 'Latin', substitute: 'Hélène Faure' },
       ],
     },
-    { room: 'B205', lessons: [null, null] },
+    { room: 'Gymnase', lessons: [null, null] },
   ];
 }
 
@@ -122,6 +122,22 @@ describe('displays', () => {
     expect(lines[0]).toContain('Annulé');
     expect(lines[0]).toContain('Avec Hélène Faure');
     expect(lines[1].match(/Libre/g)?.length).toBe(2);
+  });
+
+  it('never cuts the usual name of a room', () => {
+    const [sheet, frame] = ['style', 'div'].map((tag) =>
+      document.createElement(tag),
+    );
+    sheet.textContent = displaySheet;
+    const board = find('ae-room-board');
+    board.before(frame);
+    frame.append(sheet, board);
+    frame.style.cssText = 'width: 1800px; --display-unit: 1px';
+    const [short, long] = board.querySelectorAll<HTMLElement>('tbody th');
+    expect(long.textContent).toBe('Gymnase');
+    expect(long.scrollWidth).toBeLessThanOrEqual(long.clientWidth);
+    expect(short.scrollWidth).toBeLessThanOrEqual(short.clientWidth);
+    expect(long.clientWidth).toBeLessThan(300);
   });
 
   it('counts the days as people say them', async () => {

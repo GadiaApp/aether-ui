@@ -586,7 +586,7 @@
     background: var(--color-surface-pressed);
   }
   .ae-screenboard thead th:first-child {
-    width: calc(170 * var(--display-unit));
+    width: calc((62 + 27 * var(--room-letters, 4)) * var(--display-unit));
     font-size: calc(38 * var(--display-unit));
   }
   .ae-screenboard th:first-child {
@@ -613,6 +613,12 @@
     font-family: var(--font-display);
     letter-spacing: var(--tracking-tight);
     text-overflow: ellipsis;
+  }
+  .ae-screenboard__lesson:only-child {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
   }
   .ae-screenboard td.is-cancelled .ae-screenboard__lesson {
     color: var(--color-content-muted);
