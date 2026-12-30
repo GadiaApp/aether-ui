@@ -56,6 +56,8 @@ export interface ScheduleLesson extends ScheduleSlot {
   /** The change in full, for example "Remplacé par Hélène Faure" */
   changeText?: string;
   moment?: 'now' | 'next';
+  /** Not a lesson, such as a booked room: it has no colour, and only its preview */
+  plain?: boolean;
   /** What to know or to bring, for example "Apporter la blouse" */
   note?: string;
 }
@@ -63,7 +65,8 @@ export interface ScheduleLesson extends ScheduleSlot {
 const MOMENTS = { now: 'En ce moment', next: 'Prochain cours' } as const;
 
 /**
- * Week to read: the room is as visible as the subject, and each change is written.
+ * Week to read: the room is as visible as the subject, and each change is written. What changes or
+ * has to be known comes before the people: a short lesson only shows its first lines.
  * The hours on the left are those of the lessons of the school.
  */
 @Component({
@@ -136,7 +139,7 @@ const MOMENTS = { now: 'En ce moment', next: 'Prochain cours' } as const;
                 [style.left.%]="item.left"
                 [style.width.%]="item.width"
               >
-                @if (pressable()) {
+                @if (pressable() && !item.lesson.plain) {
                   <button
                     type="button"
                     data-item
@@ -152,9 +155,6 @@ const MOMENTS = { now: 'En ce moment', next: 'Prochain cours' } as const;
                     />
                     @if (item.lesson.id === chosen()) {
                       <span class="ae-course__ring"></span>
-                      <span class="ae-course__open"
-                        ><ae-icon size="sm" weight="bold" name="caret-right"
-                      /></span>
                     }
                   </button>
                 } @else {
@@ -187,11 +187,6 @@ const MOMENTS = { now: 'En ce moment', next: 'Prochain cours' } as const;
           >
         }
       </span>
-      @if (item.lesson.detail) {
-        &ngsp;<span class="ae-schedule__line ae-muted">{{
-          item.lesson.detail
-        }}</span>
-      }
       @if (item.change; as change) {
         &ngsp;<span class="ae-schedule__line ae-schedule__change"
           ><ae-icon size="sm" weight="bold" [name]="change.icon" />{{
@@ -205,6 +200,11 @@ const MOMENTS = { now: 'En ce moment', next: 'Prochain cours' } as const;
             >Mot : </span
           ><span class="ae-schedule__note">{{ item.lesson.note }}</span></span
         >
+      }
+      @if (item.lesson.detail) {
+        &ngsp;<span class="ae-schedule__line ae-muted">{{
+          item.lesson.detail
+        }}</span>
       }
       @if (item.moment) {
         &ngsp;<span class="ae-schedule__line ae-schedule__moment">{{
@@ -308,10 +308,17 @@ const titleOf = (lesson: ScheduleLesson) =>
     .filter(Boolean)
     .join(', ');
 
-const classesOf = ({ code, subject, color, change, moment }: ScheduleLesson) =>
+const classesOf = ({
+  code,
+  subject,
+  color,
+  change,
+  moment,
+  plain,
+}: ScheduleLesson) =>
   [
     'ae-course ae-schedule__lesson',
-    subjectClass(code ?? subject, color),
+    plain ? 'ae-course--plain' : subjectClass(code ?? subject, color),
     change === 'cancelled' ? 'ae-course--cancelled' : '',
     moment ? `is-${moment}` : '',
   ].join(' ');

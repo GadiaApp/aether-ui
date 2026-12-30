@@ -17,6 +17,7 @@ import {
 } from '@gadia/aether-ui';
 
 import { PLACE_STATES, PlaceState } from './place-state';
+import { AePreviewGroup, ItemPreview, ItemStatus } from './preview';
 
 const VARIANTS = {
   ...COURSE_CHANGES,
@@ -65,7 +66,7 @@ export interface CourseAim {
         <span [class.ae-sr]="size() !== 'full'">{{ flag.label }}</span>
       </span>
     }
-    <span class="ae-course__subject" [attr.title]="subject()">
+    <span class="ae-course__subject">
       {{ size() === 'tiny' ? (code() ?? subject()) : subject() }}
     </span>
     @if (size() !== 'tiny' && (room() || teacher())) {
@@ -87,14 +88,13 @@ export interface CourseAim {
       <span
         class="ae-course__mark"
         [class.ae-course__mark--written]="mark.written"
-        [attr.title]="mark.label"
       >
         <ae-icon size="sm" weight="fill" [name]="mark.icon" />
         &ngsp;<span [class.ae-sr]="!mark.written">{{ mark.label }}</span>
       </span>
     }
     @if (aimed(); as shown) {
-      <span class="ae-course__mark" [attr.title]="shown.reason">
+      <span class="ae-course__mark">
         <ae-icon size="sm" weight="fill" [name]="shown.icon" />
         &ngsp;<span class="ae-sr">{{ shown.label }}. {{ shown.reason }}</span>
       </span>
@@ -118,6 +118,8 @@ export class AeCourse {
   readonly start = input<string>();
   readonly end = input<string>();
   readonly size = input<CourseSize>('full');
+  /** Not a course, such as a booked room: it has no colour */
+  readonly plain = input(false);
   readonly variant = input<CourseVariant>('normal');
   readonly marks = input<CourseMark[]>([]);
   /** When the course only takes place one week out of two */
@@ -142,7 +144,9 @@ export class AeCourse {
     return variant === 'normal' ? null : VARIANTS[variant];
   });
   protected readonly classes = computed(() => {
-    const color = subjectClass(this.code() ?? this.subject(), this.color());
+    const color = this.plain()
+      ? 'ae-course--plain'
+      : subjectClass(this.code() ?? this.subject(), this.color());
     const aim = this.aim();
     const marks = aim
       ? [` is-aimed is-${aim.state}`]
@@ -331,6 +335,37 @@ export function nearest(
   return found.at(0)?.other;
 }
 
+const AIM_TONES = {
+  free: 'success',
+  discouraged: 'warning',
+  impossible: 'danger',
+} as const satisfies Record<PlaceState, string>;
+
+function statusesOf({ aim, marks = [], variant }: TimetableCourse) {
+  if (aim) return [{ ...PLACE_STATES[aim.state], tone: AIM_TONES[aim.state] }];
+  const found: ItemStatus[] = marks.map((mark) =>
+    mark === 'conflict' ? { ...MARKS[mark], tone: 'danger' } : MARKS[mark],
+  );
+  if (variant && variant !== 'normal') found.push(VARIANTS[variant]);
+  return found;
+}
+
+/** Everything about a course, that its box may be too small to show */
+function previewCourse(course: TimetableCourse): ItemPreview {
+  const { subject, from, to, week, room, teacher, aim } = course;
+  const hours = `${formatHour(from)} à ${formatHour(to)}`;
+  return {
+    title: subject,
+    lines: [
+      { icon: 'clock', text: week ? `${hours}, semaine ${week}` : hours },
+      ...(room ? [{ icon: 'map-pin', text: room } as const] : []),
+      ...(teacher ? [{ icon: 'user', text: teacher } as const] : []),
+      ...(aim?.reason ? [{ icon: 'info', text: aim.reason } as const] : []),
+    ],
+    statuses: statusesOf(course),
+  };
+}
+
 /**
  * Below this height, in pixels, a course only has room for two lines, then for one
  */
@@ -343,221 +378,228 @@ const COMPACT_HEIGHT = 34;
  */
 @Component({
   selector: 'ae-timetable',
-  imports: [AeCourse, AeIcon],
+  imports: [AeCourse, AeIcon, AePreviewGroup],
   template: `
-    <div class="ae-timetable__corner"></div>
-    @for (day of days(); track $index) {
-      <div
-        class="ae-timetable__day"
-        aria-hidden="true"
-        [class.is-today]="$index === today()"
-      >
-        {{ day.label }}<strong>{{ day.date }}</strong>
-      </div>
-    }
-    <div
-      class="ae-timetable__gutter"
-      aria-hidden="true"
-      [style.height.px]="height()"
-    >
-      @for (period of slots(); track period.from) {
-        <span
-          class="ae-timetable__hour ae-timetable__hour--slot"
-          [style.top.px]="topOf(period.from)"
+    <ae-preview-group [content]="previewOf">
+      <div class="ae-timetable__corner"></div>
+      @for (day of days(); track $index) {
+        <div
+          class="ae-timetable__day"
+          aria-hidden="true"
+          [class.is-today]="$index === today()"
         >
-          <strong>{{ write(period.from) }}</strong>{{ write(period.to) }}
-        </span>
-      } @empty {
-        @for (hour of hours(); track hour) {
-          <span class="ae-timetable__hour" [style.top.px]="topOf(hour)">
-            {{ write(hour) }}
-          </span>
-        }
+          {{ day.label }}<strong>{{ day.date }}</strong>
+        </div>
       }
-    </div>
-    @for (day of columns(); track $index; let index = $index) {
       <div
-        class="ae-timetable__col"
-        role="group"
-        [attr.aria-label]="day.name"
-        [attr.aria-current]="index === today() ? 'date' : null"
+        class="ae-timetable__gutter"
+        aria-hidden="true"
         [style.height.px]="height()"
       >
-        @for (hour of lines(); track hour) {
-          <span class="ae-timetable__line" [style.top.px]="topOf(hour)"></span>
-        }
-        @for (closure of day.closures; track closure.from) {
-          <p
-            class="ae-timetable__closed"
-            [style.top.px]="topOf(closure.from)"
-            [style.height.px]="heightOf(closure)"
-          >
-            {{ closure.label }}
-          </p>
-        }
-        @for (pause of breaks(); track $index) {
+        @for (period of slots(); track period.from) {
           <span
-            class="ae-timetable__break"
-            [style.top.px]="topOf(pause.from)"
-            [style.height.px]="(pause.to - pause.from) * hourHeight()"
-          ></span>
-        }
-        @for (item of day.courses; track $index) {
-          <div
-            class="ae-timetable__slot"
-            [style.top.px]="placeTop(item)"
-            [style.height.px]="placeHeight(item)"
-            [style.left.%]="(100 * item.lane) / item.lanes"
-            [style.width.%]="100 / item.lanes"
+            class="ae-timetable__hour ae-timetable__hour--slot"
+            [style.top.px]="topOf(period.from)"
           >
-            @if (readOnly()) {
-              <ae-course
-                [subject]="item.course.subject"
-                [code]="item.course.code"
-                [color]="item.course.color"
-                [room]="item.course.room"
-                [teacher]="item.course.teacher"
-                [variant]="item.course.variant ?? 'normal'"
-                [marks]="item.course.marks ?? []"
-                [week]="item.course.week"
-                [aim]="item.course.aim"
-                [start]="write(item.course.from)"
-                [end]="write(item.course.to)"
-                [size]="sizeOf(item)"
-              />
-            } @else {
-              <button
-                aeCourse
-                type="button"
-                class="ae-course--interactive"
-                [subject]="item.course.subject"
-                [code]="item.course.code"
-                [color]="item.course.color"
-                [room]="item.course.room"
-                [teacher]="item.course.teacher"
-                [variant]="item.course.variant ?? 'normal'"
-                [marks]="item.course.marks ?? []"
-                [week]="item.course.week"
-                [aim]="item.course.aim"
-                [class.is-selected]="item.course.selected"
-                [attr.aria-pressed]="item.course.selected"
-                [start]="write(item.course.from)"
-                [end]="write(item.course.to)"
-                [size]="sizeOf(item)"
-                (click)="chosen.emit(item.course)"
-              ></button>
-            }
-          </div>
-        }
-        @for (place of day.places; track $index) {
-          <div
-            class="ae-timetable__slot"
-            [style.top.px]="placeTop({ course: place, half: halfOf(place) })"
-            [style.height.px]="
-              placeHeight({ course: place, half: halfOf(place) })
-            "
-          >
-            @if (place.conflict && conflictsOpen()) {
-              <button
-                type="button"
-                class="ae-timetable__conflict"
-                [class.is-half]="place.week"
-                (click)="placed.emit(place)"
-              >
-                @if (place.week) {
-                  <span class="ae-course__week" aria-hidden="true">{{
-                    place.week
-                  }}</span>
-                }
-                <strong>
-                  <ae-icon size="sm" weight="bold" name="prohibit" />{{
-                    states.impossible.label
-                  }}<span class="ae-sr"
-                    >, {{ day.name }}, {{ write(place.from)
-                    }}{{ weekOf(place) }}</span
-                  >
-                </strong>
-                &ngsp;<span>{{ place.conflict }}</span>
-              </button>
-            } @else if (place.conflict) {
-              <p class="ae-timetable__conflict" [class.is-half]="place.week">
-                @if (place.week) {
-                  <span class="ae-course__week" aria-hidden="true">{{
-                    place.week
-                  }}</span>
-                }
-                <strong>
-                  <ae-icon size="sm" weight="bold" name="prohibit" />{{
-                    states.impossible.label
-                  }}<span class="ae-sr">, {{ write(place.from) }}</span>
-                </strong>
-                &ngsp;<span>{{ place.conflict }}</span>
-              </p>
-            } @else {
-              <button
-                type="button"
-                class="ae-timetable__place"
-                [class.is-discouraged]="place.discouraged"
-                [class.is-half]="place.week"
-                (click)="placed.emit(place)"
-                (dragover)="$event.preventDefault()"
-                (drop)="$event.preventDefault(); placed.emit(place)"
-              >
-                @if (place.week) {
-                  <span class="ae-course__week" aria-hidden="true">{{
-                    place.week
-                  }}</span>
-                }
-                <strong>
-                  <ae-icon
-                    size="sm"
-                    weight="fill"
-                    [name]="place.discouraged ? 'warning' : 'check-circle'"
-                  />{{
-                    place.discouraged
-                      ? states.discouraged.label
-                      : states.free.label
-                  }}<span class="ae-sr"
-                    >, {{ day.name }}, {{ write(place.from)
-                    }}{{ weekOf(place) }}</span
-                  >
-                </strong>
-                @if (place.discouraged ?? place.room; as detail) {
-                  &ngsp;<span>{{ detail }}</span>
-                }
-              </button>
-            }
-          </div>
-        }
-        @if (day.held; as course) {
-          <div
-            class="ae-timetable__slot"
-            [style.top.px]="topOf(course.from)"
-            [style.height.px]="heightOf(course)"
-          >
-            <div class="ae-timetable__held">
-              <span class="ae-sr">Cours en main&nbsp;:</span>
-              <ae-course
-                size="compact"
-                [subject]="course.subject"
-                [code]="course.code"
-                [color]="course.color"
-                [room]="course.room"
-                [teacher]="course.teacher"
-                [start]="write(course.from)"
-                [end]="write(course.to)"
-              />
-            </div>
-          </div>
-        }
-        @if (index === today() && isNowShown()) {
-          <span class="ae-now" [style.top.px]="topOf(now()!)">
-            <span class="ae-now__glow"></span>
-            <span class="ae-now__cap">{{ write(now()!) }}</span>
+            <strong>{{ write(period.from) }}</strong>{{ write(period.to) }}
           </span>
+        } @empty {
+          @for (hour of hours(); track hour) {
+            <span class="ae-timetable__hour" [style.top.px]="topOf(hour)">
+              {{ write(hour) }}
+            </span>
+          }
         }
       </div>
-    }
+      @for (day of columns(); track $index; let index = $index) {
+        <div
+          class="ae-timetable__col"
+          role="group"
+          [attr.aria-label]="day.name"
+          [attr.aria-current]="index === today() ? 'date' : null"
+          [style.height.px]="height()"
+        >
+          @for (hour of lines(); track hour) {
+            <span
+              class="ae-timetable__line"
+              [style.top.px]="topOf(hour)"
+            ></span>
+          }
+          @for (closure of day.closures; track closure.from) {
+            <p
+              class="ae-timetable__closed"
+              [style.top.px]="topOf(closure.from)"
+              [style.height.px]="heightOf(closure)"
+            >
+              {{ closure.label }}
+            </p>
+          }
+          @for (pause of breaks(); track $index) {
+            <span
+              class="ae-timetable__break"
+              [style.top.px]="topOf(pause.from)"
+              [style.height.px]="(pause.to - pause.from) * hourHeight()"
+            ></span>
+          }
+          @for (item of day.courses; track $index) {
+            <div
+              class="ae-timetable__slot"
+              [style.top.px]="placeTop(item)"
+              [style.height.px]="placeHeight(item)"
+              [style.left.%]="(100 * item.lane) / item.lanes"
+              [style.width.%]="100 / item.lanes"
+            >
+              @if (readOnly()) {
+                <ae-course
+                  [attr.data-preview]="index + '-' + $index"
+                  [subject]="item.course.subject"
+                  [code]="item.course.code"
+                  [color]="item.course.color"
+                  [room]="item.course.room"
+                  [teacher]="item.course.teacher"
+                  [variant]="item.course.variant ?? 'normal'"
+                  [marks]="item.course.marks ?? []"
+                  [week]="item.course.week"
+                  [aim]="item.course.aim"
+                  [start]="write(item.course.from)"
+                  [end]="write(item.course.to)"
+                  [size]="sizeOf(item)"
+                />
+              } @else {
+                <button
+                  aeCourse
+                  type="button"
+                  class="ae-course--interactive"
+                  [attr.data-preview]="index + '-' + $index"
+                  [subject]="item.course.subject"
+                  [code]="item.course.code"
+                  [color]="item.course.color"
+                  [room]="item.course.room"
+                  [teacher]="item.course.teacher"
+                  [variant]="item.course.variant ?? 'normal'"
+                  [marks]="item.course.marks ?? []"
+                  [week]="item.course.week"
+                  [aim]="item.course.aim"
+                  [class.is-selected]="item.course.selected"
+                  [attr.aria-pressed]="item.course.selected"
+                  [start]="write(item.course.from)"
+                  [end]="write(item.course.to)"
+                  [size]="sizeOf(item)"
+                  (click)="chosen.emit(item.course)"
+                ></button>
+              }
+            </div>
+          }
+          @for (place of day.places; track $index) {
+            <div
+              class="ae-timetable__slot"
+              [style.top.px]="placeTop({ course: place, half: halfOf(place) })"
+              [style.height.px]="
+                placeHeight({ course: place, half: halfOf(place) })
+              "
+            >
+              @if (place.conflict && conflictsOpen()) {
+                <button
+                  type="button"
+                  class="ae-timetable__conflict"
+                  [class.is-half]="place.week"
+                  (click)="placed.emit(place)"
+                >
+                  @if (place.week) {
+                    <span class="ae-course__week" aria-hidden="true">{{
+                      place.week
+                    }}</span>
+                  }
+                  <strong>
+                    <ae-icon size="sm" weight="bold" name="prohibit" />{{
+                      states.impossible.label
+                    }}<span class="ae-sr"
+                      >, {{ day.name }}, {{ write(place.from)
+                      }}{{ weekOf(place) }}</span
+                    >
+                  </strong>
+                  &ngsp;<span>{{ place.conflict }}</span>
+                </button>
+              } @else if (place.conflict) {
+                <p class="ae-timetable__conflict" [class.is-half]="place.week">
+                  @if (place.week) {
+                    <span class="ae-course__week" aria-hidden="true">{{
+                      place.week
+                    }}</span>
+                  }
+                  <strong>
+                    <ae-icon size="sm" weight="bold" name="prohibit" />{{
+                      states.impossible.label
+                    }}<span class="ae-sr">, {{ write(place.from) }}</span>
+                  </strong>
+                  &ngsp;<span>{{ place.conflict }}</span>
+                </p>
+              } @else {
+                <button
+                  type="button"
+                  class="ae-timetable__place"
+                  [class.is-discouraged]="place.discouraged"
+                  [class.is-half]="place.week"
+                  (click)="placed.emit(place)"
+                  (dragover)="$event.preventDefault()"
+                  (drop)="$event.preventDefault(); placed.emit(place)"
+                >
+                  @if (place.week) {
+                    <span class="ae-course__week" aria-hidden="true">{{
+                      place.week
+                    }}</span>
+                  }
+                  <strong>
+                    <ae-icon
+                      size="sm"
+                      weight="fill"
+                      [name]="place.discouraged ? 'warning' : 'check-circle'"
+                    />{{
+                      place.discouraged
+                        ? states.discouraged.label
+                        : states.free.label
+                    }}<span class="ae-sr"
+                      >, {{ day.name }}, {{ write(place.from)
+                      }}{{ weekOf(place) }}</span
+                    >
+                  </strong>
+                  @if (place.discouraged ?? place.room; as detail) {
+                    &ngsp;<span>{{ detail }}</span>
+                  }
+                </button>
+              }
+            </div>
+          }
+          @if (day.held; as course) {
+            <div
+              class="ae-timetable__slot"
+              [style.top.px]="topOf(course.from)"
+              [style.height.px]="heightOf(course)"
+            >
+              <div class="ae-timetable__held">
+                <span class="ae-sr">Cours en main&nbsp;:</span>
+                <ae-course
+                  size="compact"
+                  [subject]="course.subject"
+                  [code]="course.code"
+                  [color]="course.color"
+                  [room]="course.room"
+                  [teacher]="course.teacher"
+                  [start]="write(course.from)"
+                  [end]="write(course.to)"
+                />
+              </div>
+            </div>
+          }
+          @if (index === today() && isNowShown()) {
+            <span class="ae-now" [style.top.px]="topOf(now()!)">
+              <span class="ae-now__glow"></span>
+              <span class="ae-now__cap">{{ write(now()!) }}</span>
+            </span>
+          }
+        </div>
+      }
+    </ae-preview-group>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -633,6 +675,13 @@ export class AeTimetable {
       };
     }),
   );
+  /** None while places are offered: it would cover the next one to press */
+  protected readonly previewOf = (position: string) => {
+    if (this.places().length > 0) return null;
+    const [day, index] = position.split('-').map(Number);
+    const item = this.columns().at(day)?.courses.at(index);
+    return item ? previewCourse(item.course) : null;
+  };
   protected readonly isNowShown = computed(() => {
     const now = this.now();
     if (now === undefined) return false;

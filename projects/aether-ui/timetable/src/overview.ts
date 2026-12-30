@@ -8,7 +8,7 @@ import {
   model,
   output,
 } from '@angular/core';
-import { AeIcon } from '@gadia/aether-ui';
+import { AeIcon, subjectClass } from '@gadia/aether-ui';
 
 import { AePreviewGroup, ItemPreview } from './preview';
 import { AeRoving } from './roving';
@@ -24,6 +24,8 @@ export interface OverviewCourse {
   room?: string;
   teacher?: string;
   variant?: CourseVariant;
+  /** Not a course, such as a booked room: it has no colour, and only its preview */
+  plain?: boolean;
 }
 
 /**
@@ -99,9 +101,11 @@ export interface OverviewRow {
                   [class.is-chosen]="slot.chosen"
                 >
                   @for (course of slot.courses; track $index) {
-                    @if (readOnly()) {
+                    @if (readOnly() || course.plain) {
                       <ae-course
                         size="compact"
+                        [plain]="course.plain ?? false"
+                        [attr.data-preview]="preview() ? course.id : null"
                         [subject]="course.subject"
                         [code]="course.code"
                         [color]="course.color"
@@ -263,7 +267,9 @@ const describeCourse = ({ subject, room, teacher, variant }: OverviewCourse) =>
                   [class.ae-overview__firsthour]="slot.isFirst"
                 >
                   @if (slot.courses[0]; as course) {
-                    @if (pressable() && slot.courses.length === 1) {
+                    @if (
+                      pressable() && !course.plain && slot.courses.length === 1
+                    ) {
                       <button
                         type="button"
                         data-item
@@ -282,7 +288,17 @@ const describeCourse = ({ subject, room, teacher, variant }: OverviewCourse) =>
                         />
                       </button>
                     } @else {
-                      <span class="ae-overview__cell" [attr.title]="slot.title">
+                      <span
+                        class="ae-overview__cell"
+                        [attr.title]="preview() ? null : slot.title"
+                        [attr.data-preview]="
+                          preview()
+                            ? slot.courses.length > 1
+                              ? slot.key
+                              : course.id
+                            : null
+                        "
+                      >
                         <ng-container
                           [ngTemplateOutlet]="cell"
                           [ngTemplateOutletContext]="{
@@ -304,6 +320,7 @@ const describeCourse = ({ subject, room, teacher, variant }: OverviewCourse) =>
       <ae-course
         size="tiny"
         aria-hidden="true"
+        [plain]="course.plain ?? false"
         [subject]="course.subject"
         [code]="course.code"
         [color]="course.color"
@@ -339,7 +356,8 @@ export class AeOverviewWeek {
   readonly chosenId = input<string | null>(null);
   /** What to read of a course without opening it. The detail has to say it too */
   readonly preview = input<(id: string) => ItemPreview | null>();
-  protected readonly previewOf = (id: string) => this.preview()?.(id) ?? null;
+  protected readonly previewOf = (id: string) =>
+    this.crowded().get(id) ?? this.preview()?.(id) ?? null;
   /** The name of a line can be pressed, to open what it names */
   readonly opensRows = input(false, { transform: booleanAttribute });
   readonly rowChosen = output<OverviewRow>();
@@ -355,22 +373,44 @@ export class AeOverviewWeek {
   protected readonly shown = computed(() =>
     this.rows().map((row) => {
       let next = 0;
-      const slots = row.slots.map((slot) => {
+      const slots = row.slots.map((slot, index) => {
         const isFirst = this.hours()[next]?.isFirst ?? false;
         next += slot.columns ?? 1;
         return {
           ...slot,
           isFirst,
+          key: `${row.id} ${index}`,
           title: slot.courses.map(describeCourse).join('. '),
         };
       });
       return { ...row, slots };
     }),
   );
+  /** A place with several courses only has room for the code of the first one */
+  private readonly crowded = computed(
+    () =>
+      new Map<string, ItemPreview>(
+        this.shown().flatMap(({ slots }) =>
+          slots
+            .filter(({ courses }) => courses.length > 1)
+            .map(({ key, courses }) => [
+              key,
+              {
+                title: `${courses.length} cours`,
+                lines: courses.map((course) => ({
+                  icon: 'book-open' as const,
+                  text: describeCourse(course),
+                })),
+              },
+            ]),
+        ),
+      ),
+  );
 }
 
 /**
- * A day of the whole school, to print: words only, so that forty lines stay on few sheets.
+ * A day of the whole school, to print: small, so that forty lines stay on few sheets. Each lesson has
+ * the colour of its subject.
  */
 @Component({
   selector: 'ae-overview-sheet',
@@ -394,7 +434,10 @@ export class AeOverviewWeek {
             @for (slot of row.slots; track $index) {
               <td [attr.colspan]="slot.columns ?? null">
                 @for (course of slot.courses; track $index) {
-                  <p>
+                  <p
+                    [class]="'ae-oversheet__lesson ' + colorOf(course)"
+                    [class.is-cancelled]="course.variant === 'cancelled'"
+                  >
                     @if (course.variant === 'cancelled') {
                       <s>{{ course.subject }}</s> <strong> ANNULÉ</strong>
                     } @else {
@@ -428,12 +471,19 @@ export class AeOverviewSheet {
   readonly hours = input.required<string[]>();
   readonly rows = input.required<OverviewRow[]>();
 
+  protected readonly colorOf = ({
+    code,
+    subject,
+    color,
+    plain,
+  }: OverviewCourse) => (plain ? '' : subjectClass(code ?? subject, color));
   protected readonly placeOf = ({ room, teacher }: OverviewCourse) =>
     [room, teacher].filter(Boolean).join(' · ');
 }
 
 /**
- * Sheet to print, in black and white: what is placed inside loses its colours, and keeps its words.
+ * Sheet to print. Each subject keeps its colour, softer than on the screen. Everything is written too:
+ * nothing is lost in black and white.
  */
 @Component({
   selector: 'ae-print-sheet',

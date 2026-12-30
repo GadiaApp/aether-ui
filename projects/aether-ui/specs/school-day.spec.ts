@@ -73,7 +73,7 @@ const people = (count: number): Recipient[] =>
       [from]="10.0834"
       [to]="11"
     />
-    <ae-change-list [changes]="changes()" (chosen)="change = $event" />
+    <ae-change-list foldable [changes]="changes()" (chosen)="change = $event" />
     <ae-child-picker [withAll]="false" [children]="children" />
     <ae-day-nav [last]="true" (moved)="moves.push($event)" />
     <ae-overview-table
@@ -267,10 +267,16 @@ describe('school day', () => {
     expect(text('ae-change-list')).toContain('Aucun changement');
     const change: LessonChange = {
       id: '1',
-      when: 'Jeudi, 11 h',
+      day: 'Jeudi 11 mars',
+      weekday: 'Jeu',
+      date: '11',
+      month: 'mars',
+      hour: '11 h',
       subject: 'Français',
-      change: 'cancelled',
-      text: 'Annulé',
+      changes: [
+        { kind: 'substitute', text: 'Remplacé par Hélène Faure' },
+        { kind: 'room', text: 'Salle changée : A112' },
+      ],
     };
     host.changes.set([change]);
     await fixture.whenStable();
@@ -281,6 +287,8 @@ describe('school day', () => {
     await fixture.whenStable();
     expect(head.getAttribute('aria-expanded')).toBe('true');
     expect(find('ae-change-list ul').hidden).toBe(false);
+    expect(line.textContent).toContain('Jeudi 11 mars');
+    expect(line.querySelectorAll('ae-badge').length).toBe(2);
     line.click();
     expect(host.change).toBe(change);
   });

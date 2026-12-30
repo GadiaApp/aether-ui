@@ -28,7 +28,8 @@ export interface ItemPreview {
   title: string;
   /** Four at most: a preview is not a page */
   lines?: { icon: IconName; text: string }[];
-  status?: ItemStatus;
+  /** Everything that differs from the usual, the most important first */
+  statuses?: ItemStatus[];
 }
 
 /** Marks an element that has a preview, with the name given to the group */
@@ -61,8 +62,8 @@ const within = (value: number, least: number, most: number) =>
   Math.max(least, Math.min(value, most));
 
 /**
- * The side where the box fits and hides the least of the other elements. It never covers the
- * element itself, and stays on the screen.
+ * The side where the box fits and hides the least of the other elements. It stays on the screen,
+ * and only covers the element itself when no side has enough room.
  */
 export function placeBeside(
   size: { width: number; height: number },
@@ -89,7 +90,11 @@ export function placeBeside(
   const hidden = (box: Box) =>
     others.reduce((total, other) => total + overlap(box, other), 0);
   const possible = sides.filter(fits);
-  return (possible.length > 0 ? possible : [sides[2]]).reduce((best, side) =>
+  if (possible.length === 0) {
+    const lowest = screen.height - height - EDGE;
+    return { ...sides[2], top: within(bottom + GAP, EDGE, lowest) };
+  }
+  return possible.reduce((best, side) =>
     hidden(side) < hidden(best) ? side : best,
   );
 }
@@ -122,7 +127,7 @@ export function placeBeside(
             }}</span></span
           >
         }
-        @if (preview.status; as status) {
+        @for (status of preview.statuses; track status.label) {
           &ngsp;<ae-badge
             [tone]="status.tone ?? 'neutral'"
             [icon]="status.icon"
@@ -134,6 +139,7 @@ export function placeBeside(
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
+    style: 'display: contents',
     '(pointerover)': 'over($event)',
     '(pointerout)': 'out($event)',
     '(focusin)': 'focused($event)',
@@ -147,7 +153,7 @@ export class AePreviewGroup {
   /** The element whose detail is open: its preview would repeat it */
   readonly hideFor = input<string | null>(null);
   /** Milliseconds under the mouse */
-  readonly delay = input(400);
+  readonly delay = input(200);
 
   protected readonly id = nextId('ae-preview');
   protected readonly most = MOST_LINES;
@@ -156,6 +162,8 @@ export class AePreviewGroup {
   private readonly bubble =
     viewChild.required<ElementRef<HTMLElement>>('bubble');
   private anchor: HTMLElement | null = null;
+  /** The element under the mouse, before its preview is shown */
+  private awaited: HTMLElement | null = null;
   private waiting?: ReturnType<typeof setTimeout>;
   private readonly follow = () => this.hide();
 
@@ -166,14 +174,21 @@ export class AePreviewGroup {
   protected over(event: PointerEvent) {
     if (event.pointerType === 'touch') return;
     const target = this.find(event.target);
-    if (!target) return;
+    if (!target || target === this.awaited) return;
     this.stay();
     if (target === this.anchor) return;
-    if (this.anchor) this.show(target);
-    else this.waiting = setTimeout(() => this.show(target), this.delay());
+    if (this.anchor) {
+      this.show(target);
+      return;
+    }
+    this.awaited = target;
+    this.waiting = setTimeout(() => this.show(target), this.delay());
   }
 
-  protected out({ relatedTarget }: PointerEvent) {
+  /** Going from one part of an element to another is not leaving it */
+  protected out({ target, relatedTarget }: PointerEvent) {
+    const from = this.find(target);
+    if (from && from === this.find(relatedTarget)) return;
     const isInside = (part: Element | null) =>
       part?.contains(relatedTarget as Node | null) ?? false;
     if (!isInside(this.bubble().nativeElement)) this.leave();
@@ -185,12 +200,13 @@ export class AePreviewGroup {
   }
 
   protected stay() {
+    this.awaited = null;
     clearTimeout(this.waiting);
   }
 
   /** A short time to reach the preview, or the next element */
   protected leave() {
-    clearTimeout(this.waiting);
+    this.stay();
     this.waiting = setTimeout(() => this.hide(), 120);
   }
 
@@ -202,7 +218,7 @@ export class AePreviewGroup {
   };
 
   protected hide() {
-    clearTimeout(this.waiting);
+    this.stay();
     document.removeEventListener('scroll', this.follow, { capture: true });
     document.removeEventListener('keydown', this.escape, { capture: true });
     if (!this.anchor) return;
@@ -214,7 +230,8 @@ export class AePreviewGroup {
   }
 
   private find(target: EventTarget | null) {
-    return (target as Element | null)?.closest<HTMLElement>(`[${PREVIEWED}]`);
+    if (!(target instanceof Element)) return null;
+    return target.closest<HTMLElement>(`[${PREVIEWED}]`);
   }
 
   private show(anchor: HTMLElement) {

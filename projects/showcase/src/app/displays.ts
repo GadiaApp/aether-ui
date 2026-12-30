@@ -102,7 +102,7 @@ const CHANGES: Omit<Change, 'id'>[] = [
   },
   {
     time: '13 h 00',
-    classroom: 'Tle D',
+    classroom: 'LV2 Espagnol, groupe des débutants',
     subject: 'HGGSP',
     change: 'cancelled',
   },

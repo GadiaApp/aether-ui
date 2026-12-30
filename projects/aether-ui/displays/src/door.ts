@@ -33,6 +33,8 @@ export type DoorState =
   | { kind: 'free'; until?: string }
   /** "lesson" says which one, for example "2de B, Français, 10 h 05" */
   | { kind: 'moved'; lesson: string; room: string }
+  /** For something else than a lesson. Nothing says what: everybody can read it */
+  | { kind: 'booked'; until: string }
   | { kind: 'closed'; detail: string }
   /** Each line of "detail" stays a line */
   | { kind: 'over'; detail?: string };
@@ -105,6 +107,12 @@ function noteOf({ change, room }: DoorLesson) {
                 >Ce cours a lieu en {{ now.room
                 }}<ae-icon weight="bold" name="arrow-right"
               /></strong>
+            }
+            @case ('booked') {
+              <strong class="ae-door__title"
+                ><ae-icon weight="bold" name="calendar-check" />Réservée</strong
+              >
+              &ngsp;<span>jusqu’à {{ now.until }}</span>
             }
             @case ('closed') {
               <strong class="ae-door__title"
