@@ -14,6 +14,8 @@ import {
   AeIcon,
   BadgeTone,
   IconName,
+  ɵBESIDE as BESIDE,
+  ɵkeepNear as keepNear,
   ɵnextId as nextId,
 } from '@gadia/aether-ui';
 
@@ -35,69 +37,7 @@ export interface ItemPreview {
 /** Marks an element that has a preview, with the name given to the group */
 export const PREVIEWED = 'data-preview';
 
-const GAP = 8;
-const EDGE = 8;
 const MOST_LINES = 4;
-
-interface Box {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
-
-const overlap = (one: Box, other: Box) =>
-  Math.max(
-    0,
-    Math.min(one.left + one.width, other.left + other.width) -
-      Math.max(one.left, other.left),
-  ) *
-  Math.max(
-    0,
-    Math.min(one.top + one.height, other.top + other.height) -
-      Math.max(one.top, other.top),
-  );
-
-const within = (value: number, least: number, most: number) =>
-  Math.max(least, Math.min(value, most));
-
-/**
- * The side where the box fits and hides the least of the other elements. It stays on the screen,
- * and only covers the element itself when no side has enough room.
- */
-export function placeBeside(
-  size: { width: number; height: number },
-  anchor: Box,
-  others: Box[],
-  screen: { width: number; height: number },
-) {
-  const { width, height } = size;
-  const right = anchor.left + anchor.width;
-  const bottom = anchor.top + anchor.height;
-  const top = within(anchor.top, EDGE, screen.height - height - EDGE);
-  const left = within(anchor.left, EDGE, screen.width - width - EDGE);
-  const sides: Box[] = [
-    { left: right + GAP, top, width, height },
-    { left: anchor.left - GAP - width, top, width, height },
-    { left, top: bottom + GAP, width, height },
-    { left, top: anchor.top - GAP - height, width, height },
-  ];
-  const fits = (box: Box) =>
-    box.left >= EDGE &&
-    box.top >= EDGE &&
-    box.left + width <= screen.width - EDGE &&
-    box.top + height <= screen.height - EDGE;
-  const hidden = (box: Box) =>
-    others.reduce((total, other) => total + overlap(box, other), 0);
-  const possible = sides.filter(fits);
-  if (possible.length === 0) {
-    const lowest = screen.height - height - EDGE;
-    return { ...sides[2], top: within(bottom + GAP, EDGE, lowest) };
-  }
-  return possible.reduce((best, side) =>
-    hidden(side) < hidden(best) ? side : best,
-  );
-}
 
 /**
  * Shows one preview for all the elements that it surrounds: those with "data-preview". It waits
@@ -158,14 +98,13 @@ export class AePreviewGroup {
   protected readonly id = nextId('ae-preview');
   protected readonly most = MOST_LINES;
   protected readonly shown = signal<ItemPreview | null>(null);
-  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly bubble =
     viewChild.required<ElementRef<HTMLElement>>('bubble');
   private anchor: HTMLElement | null = null;
   /** The element under the mouse, before its preview is shown */
   private awaited: HTMLElement | null = null;
   private waiting?: ReturnType<typeof setTimeout>;
-  private readonly follow = () => this.hide();
+  private stop?: () => void;
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.hide());
@@ -219,7 +158,7 @@ export class AePreviewGroup {
 
   protected hide() {
     this.stay();
-    document.removeEventListener('scroll', this.follow, { capture: true });
+    this.stop?.();
     document.removeEventListener('keydown', this.escape, { capture: true });
     if (!this.anchor) return;
     this.describe(this.anchor, false);
@@ -243,27 +182,17 @@ export class AePreviewGroup {
     this.shown.set(preview);
     this.describe(anchor, true);
     document.addEventListener('keydown', this.escape, { capture: true });
-    document.addEventListener('scroll', this.follow, {
-      capture: true,
-      passive: true,
-    });
     requestAnimationFrame(() => this.place());
   }
 
   private place() {
-    if (!this.anchor) return;
     const { nativeElement: bubble } = this.bubble();
-    if (!bubble.matches(':popover-open')) bubble.showPopover();
-    const others = [...this.host.querySelectorAll(`[${PREVIEWED}]`)]
-      .filter((other) => other !== this.anchor)
-      .map((other) => other.getBoundingClientRect());
-    const { left, top } = placeBeside(
-      { width: bubble.offsetWidth, height: bubble.offsetHeight },
-      this.anchor.getBoundingClientRect(),
-      others,
-      { width: innerWidth, height: innerHeight },
-    );
-    Object.assign(bubble.style, { left: `${left}px`, top: `${top}px` });
+    if (!this.anchor || bubble.matches(':popover-open')) return;
+    bubble.showPopover();
+    this.stop = keepNear(this.anchor, bubble, {
+      ...BESIDE,
+      gone: () => this.hide(),
+    });
   }
 
   private describe(anchor: HTMLElement, isOn: boolean) {

@@ -27,10 +27,12 @@ import {
   AeIconButton,
   AeModal,
   AeSkeletonRows,
+  ɵBESIDE as BESIDE,
+  ɵkeepNear as keepNear,
   ɵnextId as nextId,
 } from '@gadia/aether-ui';
 
-import { ItemStatus, placeBeside } from './preview';
+import { ItemStatus } from './preview';
 
 /** The inside of the detail */
 @Directive({ selector: 'ng-template[aeDetail]' })
@@ -193,7 +195,6 @@ export type DetailKind = 'drawer' | 'popover';
     class: 'ae-detail-layout',
     '(document:pointerdown)': 'pressOutside($event)',
     '(document:keydown.escape)': 'escape($event)',
-    '(window:resize)': 'place()',
   },
 })
 export class AeDetailLayout {
@@ -224,7 +225,7 @@ export class AeDetailLayout {
   private readonly lookup = viewChild<ElementRef<HTMLElement>>('lookup');
   /** What was pressed: the popover stays next to it */
   private readonly opener = signal<HTMLElement | null>(null);
-  private readonly follow = () => this.place();
+  private stop?: () => void;
 
   constructor() {
     effect((onCleanup) => {
@@ -235,7 +236,6 @@ export class AeDetailLayout {
     });
     effect(() => {
       this.opener();
-      this.heading();
       if (this.lookup())
         afterNextRender(() => this.place(), { injector: this.injector });
     });
@@ -249,7 +249,7 @@ export class AeDetailLayout {
     this.host.addEventListener('click', (event) => this.remember(event), {
       capture: true,
     });
-    inject(DestroyRef).onDestroy(() => this.watchScroll(false));
+    inject(DestroyRef).onDestroy(() => this.stop?.());
   }
 
   /**
@@ -274,22 +274,15 @@ export class AeDetailLayout {
   }
 
   /** It follows what was pressed, and closes once that has left the screen */
-  protected place() {
+  private place() {
     const lookup = this.lookup()?.nativeElement;
     const opener = this.opener() ?? this.findOpen();
+    this.stop?.();
     if (!lookup || !opener) return;
-    const around = opener.getBoundingClientRect();
-    if (around.bottom < 0 || around.top > innerHeight) {
-      this.closed.emit();
-      return;
-    }
-    const { left, top } = placeBeside(
-      { width: lookup.offsetWidth, height: lookup.offsetHeight },
-      around,
-      [],
-      { width: innerWidth, height: innerHeight },
-    );
-    Object.assign(lookup.style, { left: `${left}px`, top: `${top}px` });
+    this.stop = keepNear(opener, lookup, {
+      ...BESIDE,
+      gone: () => this.closed.emit(),
+    });
   }
 
   /** Something else than what is read can open the detail, such as a list of changes */
@@ -309,28 +302,17 @@ export class AeDetailLayout {
   /** What was pressed with the keyboard leads to the detail. The mouse stays where it is */
   private show(lookup: HTMLElement) {
     lookup.showPopover();
-    this.watchScroll(true);
     if (this.opener()?.matches(':focus-visible')) this.focus(this.bodyId);
   }
 
   private leave(lookup: HTMLElement) {
-    this.watchScroll(false);
+    this.stop?.();
     const opener = untracked(this.opener);
     this.opener.set(null);
     const active = document.activeElement;
     const isLost = active === null || active === document.body;
     if (!opener?.isConnected || !(isLost || lookup.contains(active))) return;
     opener.focus();
-  }
-
-  /** Any part of the page can scroll, and only the capture phase hears them all */
-  private watchScroll(isOn: boolean) {
-    document.removeEventListener('scroll', this.follow, { capture: true });
-    if (!isOn) return;
-    document.addEventListener('scroll', this.follow, {
-      capture: true,
-      passive: true,
-    });
   }
 
   private focus(id: string) {

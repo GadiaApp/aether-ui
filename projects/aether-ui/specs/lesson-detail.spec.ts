@@ -12,7 +12,6 @@ import {
   AeFactList,
   ItemPreview,
   ItemStatus,
-  placeBeside,
   TimetableCourse,
   TimetablePlace,
 } from '@gadia/aether-ui/timetable';
@@ -141,6 +140,15 @@ class Host {
   });
 }
 
+const isApart = (one: DOMRect, other: DOMRect) =>
+  one.right <= other.left ||
+  other.right <= one.left ||
+  one.bottom <= other.top ||
+  other.bottom <= one.top;
+
+const isOnScreen = ({ left, top, right, bottom }: DOMRect) =>
+  left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
+
 const wait = (milliseconds: number) =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -264,16 +272,10 @@ describe('lesson that opens', () => {
     it('opens next to the lesson that something else has chosen', async () => {
       host.chosen.set('c');
       await settle();
-      const { left, top } = popover()!.style;
-      const { width, height } = popover()!.getBoundingClientRect();
-      const expected = placeBeside(
-        { width, height },
-        items()[2].getBoundingClientRect(),
-        [],
-        { width: innerWidth, height: innerHeight },
-      );
-      expect(parseFloat(left)).toBeCloseTo(expected.left, 0);
-      expect(parseFloat(top)).toBeCloseTo(expected.top, 0);
+      const box = popover()!.getBoundingClientRect();
+      const chosen = items()[2].getBoundingClientRect();
+      expect(isApart(box, chosen)).toBeTrue();
+      expect(isOnScreen(box)).toBeTrue();
     });
 
     it('takes the keyboard, then gives it back with Escape', async () => {
@@ -340,6 +342,32 @@ describe('lesson that opens', () => {
     expect(items()[0].hasAttribute('aria-describedby')).toBeFalse();
   });
 
+  it('keeps the preview next to its lesson, on the screen, while the page scrolls', async () => {
+    const long = document.createElement('div');
+    long.style.height = '3000px';
+    document.body.append(long);
+    for (const item of items()) {
+      item.scrollIntoView({ block: 'center' });
+      hover(item);
+      await settle(300);
+      const check = () => {
+        const box = bubble().getBoundingClientRect();
+        expect(isOnScreen(box)).toBeTrue();
+        expect(isApart(box, item.getBoundingClientRect())).toBeTrue();
+        return box.top;
+      };
+      check();
+      scrollBy(0, 30);
+      await settle(100);
+      check();
+    }
+    scrollBy(0, 2000);
+    await settle(200);
+    expect(isShown()).toBeFalse();
+    long.remove();
+    scrollTo(0, 0);
+  });
+
   it('shows no preview under a finger, nor for what is open', async () => {
     hover(items()[0], 'touch');
     await settle(500);
@@ -370,6 +398,7 @@ describe('lesson that opens', () => {
     const [first, second] = page().querySelectorAll<HTMLElement>(
       '#building [data-preview]',
     );
+    first.scrollIntoView({ block: 'center' });
     const shown = () =>
       page().querySelector<HTMLElement>('#building [role="tooltip"]')!;
     hover(first);
@@ -377,6 +406,7 @@ describe('lesson that opens', () => {
     expect(shown().textContent).toContain('Allemand');
     expect(shown().textContent).toContain('C101');
     expect(shown().textContent).toContain('Conflit');
+    second.scrollIntoView({ block: 'center' });
     hover(second);
     await settle();
     expect(shown().textContent).toContain('Le professeur a déjà un cours.');
@@ -424,31 +454,5 @@ describe('lesson that opens', () => {
     button.click();
     await settle();
     expect(button.ariaExpanded).toBe('true');
-  });
-});
-
-describe('placeBeside', () => {
-  const size = { width: 200, height: 100 };
-  const screen = { width: 1000, height: 700 };
-  const box = (left: number, top: number) => ({
-    left,
-    top,
-    width: 100,
-    height: 50,
-  });
-
-  it('goes to a side where it fits', () => {
-    expect(placeBeside(size, box(100, 100), [], screen).left).toBe(208);
-    expect(placeBeside(size, box(880, 100), [], screen).left).toBe(672);
-  });
-
-  it('stays on the screen near its bottom', () => {
-    const { top } = placeBeside(size, box(100, 640), [], screen);
-    expect(top + size.height).toBeLessThanOrEqual(692);
-  });
-
-  it('hides the fewest neighbours', () => {
-    const { left } = placeBeside(size, box(400, 100), [box(510, 100)], screen);
-    expect(left).toBe(192);
   });
 });

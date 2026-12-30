@@ -17,37 +17,11 @@ import {
 import { AeIcon } from '../core/icon';
 import { IconName } from '../core/icon-name';
 import { nextId } from '../shared/ids';
+import { keepNear } from '../shared/keep-near';
 import { AeInput } from '../forms/input';
 import { AeFooter } from '../shared/slots';
 
 const GAP = 6;
-const EDGE = 8;
-
-/**
- * Places a box under its anchor, or above when there is no room, without leaving the screen
- */
-export function placeNear(
-  box: HTMLElement,
-  anchor: HTMLElement,
-  prefer: 'top' | 'bottom' = 'bottom',
-  align: 'start' | 'center' = 'start',
-) {
-  const around = anchor.getBoundingClientRect();
-  const { offsetWidth: width, offsetHeight: height } = box;
-  const above = around.top - GAP - height;
-  const below = around.bottom + GAP;
-  const fitsBelow = below + height <= innerHeight - EDGE;
-  const fitsAbove = above >= EDGE;
-  const useTop =
-    prefer === 'top' ? fitsAbove || !fitsBelow : !fitsBelow && fitsAbove;
-  const start =
-    align === 'center' ? around.left + (around.width - width) / 2 : around.left;
-  const left = Math.max(EDGE, Math.min(start, innerWidth - width - EDGE));
-  Object.assign(box.style, {
-    top: `${useTop ? above : below}px`,
-    left: `${left}px`,
-  });
-}
 
 /**
  * Box that opens next to a button. The browser closes it with Escape or a click elsewhere.
@@ -56,7 +30,6 @@ export function placeNear(
   host: {
     popover: 'auto',
     '(toggle)': 'toggled($event)',
-    '(window:resize)': 'place()',
   },
 })
 export abstract class FloatingPanel {
@@ -64,10 +37,10 @@ export abstract class FloatingPanel {
   readonly isOpen = signal(false);
   abstract readonly kind: 'menu' | 'dialog';
   private anchor?: HTMLElement;
-  private readonly follow = () => this.place();
+  private stop?: () => void;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.watchScroll(false));
+    inject(DestroyRef).onDestroy(() => this.stop?.());
   }
 
   attach(anchor: HTMLElement) {
@@ -79,32 +52,21 @@ export abstract class FloatingPanel {
     this.anchor?.focus();
   }
 
-  protected place() {
-    if (this.anchor && this.element.matches(':popover-open')) {
-      placeNear(this.element, this.anchor);
-    }
-  }
-
   protected toggled(event: Event) {
     if (event.target !== this.element) return;
     const open = (event as ToggleEvent).newState === 'open';
     this.isOpen.set(open);
-    this.watchScroll(open);
+    this.stop?.();
     if (!open) return;
-    this.place();
+    if (this.anchor)
+      this.stop = keepNear(this.anchor, this.element, {
+        placement: 'bottom-start',
+        others: ['top-start'],
+        gap: GAP,
+      });
     this.element
       .querySelector<HTMLElement>('button, input, select, textarea, a[href]')
       ?.focus();
-  }
-
-  /** Any part of the page can scroll, and only the capture phase hears them all */
-  private watchScroll(on: boolean) {
-    document.removeEventListener('scroll', this.follow, { capture: true });
-    if (!on) return;
-    document.addEventListener('scroll', this.follow, {
-      capture: true,
-      passive: true,
-    });
   }
 }
 
@@ -276,6 +238,7 @@ export class AeTooltip {
 
   private readonly anchor: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly bubble = document.createElement('span');
+  private stop?: () => void;
 
   constructor() {
     Object.assign(this.bubble, {
@@ -289,7 +252,10 @@ export class AeTooltip {
     effect(() => {
       this.bubble.textContent = this.aeTooltip();
     });
-    inject(DestroyRef).onDestroy(() => this.bubble.remove());
+    inject(DestroyRef).onDestroy(() => {
+      this.stop?.();
+      this.bubble.remove();
+    });
   }
 
   /** Adds the bubble to what already describes the element, such as the error of a field */
@@ -310,7 +276,12 @@ export class AeTooltip {
     if (this.bubble.matches(':popover-open')) return;
     if (!this.bubble.isConnected) this.anchor.after(this.bubble);
     this.bubble.showPopover();
-    placeNear(this.bubble, this.anchor, this.placement(), 'center');
+    const placement = this.placement();
+    this.stop = keepNear(this.anchor, this.bubble, {
+      placement,
+      others: [placement === 'top' ? 'bottom' : 'top'],
+      gap: GAP,
+    });
   }
 
   protected focused() {
@@ -319,6 +290,7 @@ export class AeTooltip {
   }
 
   protected hide() {
+    this.stop?.();
     if (this.bubble.matches(':popover-open')) this.bubble.hidePopover();
   }
 }

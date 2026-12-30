@@ -8,3 +8,4 @@ export {
 } from '../forms/value-control';
 export { nextId as ɵnextId } from './ids';
 export { digitOf as ɵdigitOf } from './keyboard';
+export { BESIDE as ɵBESIDE, keepNear as ɵkeepNear } from './keep-near';

@@ -11,5 +11,6 @@
       "output": "styles"
     },
     "LICENCE"
-  ]
+  ],
+  "allowedNonPeerDependencies": ["@floating-ui/dom"]
 }
