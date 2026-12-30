@@ -71,6 +71,28 @@ class Host {
       ],
     },
     { room: 'Gymnase', lessons: [null, null] },
+    {
+      room: 'Piscine',
+      lessons: [
+        [
+          { classroom: '1re A', subject: 'EPS', time: '9 h' },
+          { classroom: '1re B', subject: 'EPS', time: '9 h 30' },
+        ],
+        { classroom: '1re C', subject: 'EPS', time: 'Jusqu’à 10 h 30' },
+      ],
+    },
+    {
+      room: 'Stade',
+      lessons: [
+        null,
+        {
+          classroom: '1re D',
+          subject: 'EPS',
+          time: 'Dès 10 h 30',
+          substitute: 'Enzo Rey',
+        },
+      ],
+    },
   ];
 }
 
@@ -122,6 +144,9 @@ describe('displays', () => {
     expect(lines[0]).toContain('Annulé');
     expect(lines[0]).toContain('Avec Hélène Faure');
     expect(lines[1].match(/Libre/g)?.length).toBe(2);
+    expect(lines[2]).toContain('9 h 1re A EPS 9 h 30 1re B EPS');
+    expect(lines[2]).toContain('1re C EPS Jusqu’à 10 h 30');
+    expect(lines[3]).toContain('Dès 10 h 30 1re D EPS Avec Enzo Rey');
   });
 
   it('never cuts the usual name of a room', () => {

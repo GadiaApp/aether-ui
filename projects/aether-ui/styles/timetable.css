@@ -1344,7 +1344,7 @@
     .ae-overview__hour,
     .ae-overview__name,
     .ae-overview__cell--open,
-    .ae-overview__table td > .ae-course {
+    .ae-overview__table .ae-overview__line > .ae-course {
       min-height: 44px;
     }
     .ae-overview__table tbody th {

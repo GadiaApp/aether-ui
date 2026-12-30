@@ -115,12 +115,14 @@ export interface BoardLesson {
   plain?: boolean;
   /** Name of the substitute */
   substitute?: string;
+  /** When it is not at the hour of its column: "Jusqu'à 10 h 30", or its start among several */
+  time?: string;
 }
 
 export interface BoardRoom {
   room: string;
-  /** One for each hour. A null is a free room */
-  lessons: (BoardLesson | null)[];
+  /** One for each hour, or two that follow each other in it. A null is a free room */
+  lessons: (BoardLesson | BoardLesson[] | null)[];
 }
 
 /**
@@ -145,23 +147,55 @@ export interface BoardRoom {
           <tr>
             <th scope="row">{{ line.room }}</th>
             @for (cell of line.cells; track cell.key) {
-              @if (cell.lesson; as lesson) {
-                <td
-                  [class]="lesson.color"
-                  [class.is-cancelled]="lesson.cancelled"
-                >
-                  <span class="ae-screenboard__lesson">
-                    <strong>{{ lesson.classroom }}</strong> {{ lesson.subject }}
-                  </span>
-                  @if (lesson.cancelled) {
-                    <strong class="ae-screenboard__note"
-                      ><ae-icon weight="bold" name="prohibit" />Annulé</strong
+              @if (cell.lessons.length) {
+                <td [class.is-shared]="cell.lessons.length > 1">
+                  @for (lesson of cell.lessons; track $index) {
+                    <div
+                      [class]="'ae-screenboard__item ' + lesson.color"
+                      [class.is-cancelled]="lesson.cancelled"
                     >
-                  } @else if (lesson.substitute) {
-                    <strong class="ae-screenboard__note"
-                      ><ae-icon weight="bold" name="user-switch" />Avec
-                      {{ lesson.substitute }}</strong
-                    >
+                      @if (cell.lessons.length > 1) {
+                        <span class="ae-screenboard__lesson">
+                          @if (lesson.time) {
+                            <span class="ae-screenboard__time">{{
+                              lesson.time
+                            }}</span>
+                            &ngsp;
+                          }
+                          <strong>{{ lesson.classroom }}</strong>
+                          {{ lesson.cancelled ? 'Annulé' : lesson.subject }}
+                        </span>
+                      } @else {
+                        <span class="ae-screenboard__lesson">
+                          @if (lesson.time && lesson.substitute) {
+                            <span class="ae-screenboard__time">{{
+                              lesson.time
+                            }}</span>
+                            &ngsp;
+                          }
+                          <strong>{{ lesson.classroom }}</strong>
+                          {{ lesson.subject }}
+                        </span>
+                        @if (
+                          lesson.cancelled || lesson.time || lesson.substitute
+                        ) {
+                          <strong class="ae-screenboard__note">
+                            @if (lesson.cancelled) {
+                              <ae-icon weight="bold" name="prohibit" />Annulé
+                            } @else {
+                              @if (lesson.substitute) {
+                                <ae-icon weight="bold" name="user-switch" />Avec
+                                {{ lesson.substitute }}
+                              } @else {
+                                <ae-icon weight="bold" name="clock" />{{
+                                  lesson.time
+                                }}
+                              }
+                            }
+                          </strong>
+                        }
+                      }
+                    </div>
                   }
                 </td>
               } @else {
@@ -194,14 +228,14 @@ export class AeRoomBoard {
   protected readonly shown = computed(() =>
     this.rooms().map(({ room, lessons }) => ({
       room,
-      cells: lessons.map((lesson, hour) => ({
-        key: `${hour} ${JSON.stringify(lesson)}`,
-        lesson: lesson && {
+      cells: lessons.map((found, hour) => ({
+        key: `${hour} ${JSON.stringify(found)}`,
+        lessons: [found ?? []].flat().map((lesson) => ({
           ...lesson,
           color: lesson.plain
             ? ''
             : subjectClass(lesson.code ?? lesson.subject, lesson.color),
-        },
+        })),
       })),
     })),
   );
