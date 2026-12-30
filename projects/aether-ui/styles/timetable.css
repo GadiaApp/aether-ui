@@ -1159,6 +1159,23 @@
     align-items: flex-start;
     gap: 6px;
   }
+  .ae-schedule__lesson:has(> .ae-schedule__week) {
+    padding-left: 32px;
+  }
+  .ae-schedule__week {
+    position: absolute;
+    top: calc(50% - 8px);
+    left: 10px;
+    display: grid;
+    width: 16px;
+    height: 16px;
+    place-items: center;
+    font-size: 0.625rem;
+    font-weight: var(--weight-extrabold);
+    color: var(--color-surface);
+    background: var(--color-content);
+    border-radius: 4px;
+  }
   .ae-schedule__subject {
     flex: 1;
     min-width: 0;
@@ -1376,6 +1393,10 @@
     align-items: center;
     gap: 0;
   }
+  .ae-printsheet .ae-schedule__week {
+    color: #fff;
+    background: #000;
+  }
   .ae-printsheet .ae-schedule__subject {
     flex: none;
     max-width: 100%;
@@ -1388,6 +1409,24 @@
   }
   .ae-printsheet .ae-schedule__line {
     justify-content: center;
+  }
+  .ae-printsheet .ae-schedule__lesson.is-half .ae-schedule__head {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+  }
+  .ae-printsheet .ae-schedule__lesson.is-half .ae-schedule__subject {
+    flex: 0 1 auto;
+    font-size: var(--text-caption-size);
+  }
+  .ae-printsheet .ae-schedule__lesson.is-half {
+    padding-block: 0;
+  }
+  .ae-printsheet
+    .ae-schedule__lesson.is-half
+    :is(.ae-schedule__subject, .ae-schedule__room, .ae-schedule__line) {
+    line-height: 14px;
   }
   .ae-printsheet
     .ae-course

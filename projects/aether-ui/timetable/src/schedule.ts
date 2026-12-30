@@ -56,6 +56,8 @@ export interface ScheduleLesson extends ScheduleSlot {
   /** The change in full, for example "Remplacé par Hélène Faure" */
   changeText?: string;
   moment?: 'now' | 'next';
+  /** When the lesson only takes place one week out of two, in a usual week */
+  week?: 'A' | 'B';
   /** Not a lesson, such as a booked room: it has no colour, and only its preview */
   plain?: boolean;
   /** What to know or to bring, for example "Apporter la blouse" */
@@ -134,8 +136,8 @@ const MOMENTS = { now: 'En ce moment', next: 'Prochain cours' } as const;
                 [attr.aria-current]="
                   item.lesson.moment === 'now' ? 'time' : null
                 "
-                [style.top.px]="topOf(item.lesson.from)"
-                [style.height.px]="heightOf(item.lesson)"
+                [style.top.px]="item.top"
+                [style.height.px]="item.height"
                 [style.left.%]="item.left"
                 [style.width.%]="item.width"
               >
@@ -179,6 +181,11 @@ const MOMENTS = { now: 'En ce moment', next: 'Prochain cours' } as const;
       <span class="ae-sr"
         >De {{ write(item.lesson.from) }} à {{ write(item.lesson.to) }}.</span
       >
+      @if (item.lesson.week) {
+        <span class="ae-schedule__week"
+          ><span class="ae-sr">Semaine </span>{{ item.lesson.week }}</span
+        >
+      }
       <span class="ae-schedule__head">
         <strong class="ae-schedule__subject">{{ item.lesson.subject }}</strong>
         @if (item.lesson.room) {
@@ -189,9 +196,10 @@ const MOMENTS = { now: 'En ce moment', next: 'Prochain cours' } as const;
       </span>
       @if (item.change; as change) {
         &ngsp;<span class="ae-schedule__line ae-schedule__change"
-          ><ae-icon size="sm" weight="bold" [name]="change.icon" />{{
-            change.text
-          }}</span
+          ><ae-icon size="sm" weight="bold" [name]="change.icon" /><span
+            class="ae-schedule__note"
+            >{{ change.text }}</span
+          ></span
         >
       }
       @if (item.lesson.note) {
@@ -276,16 +284,19 @@ export class AeScheduleWeek {
   private placeDay(index: number) {
     const lessons = this.lessons().filter(({ day }) => day === index);
     const placed = placeCourses(lessons satisfies TimetableCourse[]);
-    return placed.map(({ course, lane, lanes }) => {
+    return placed.map(({ course, lane, lanes, half }) => {
       const lesson = course as ScheduleLesson;
+      const height = this.heightOf(lesson) / (half ? 2 : 1);
       return {
         lesson,
+        top: this.topOf(lesson.from) + (half === 'bottom' ? height : 0),
+        height,
         left: (100 * lane) / lanes,
         width: 100 / lanes,
         change: describeChange(lesson),
         moment: lesson.moment && MOMENTS[lesson.moment],
         title: titleOf(lesson),
-        classes: classesOf(lesson),
+        classes: classesOf(lesson) + (half ? ' is-half' : ''),
       };
     });
   }
