@@ -20,6 +20,9 @@ const SHORT_TEXT = 140;
 /** Characters that the column of the classes has room for */
 const SHORT_NAME = 6;
 
+/** Letters of a name of room: most are like "B204", and few are longer than "Laboratoire 2" */
+const ROOM_LETTERS = { least: 4, most: 14 };
+
 const TAG_ICONS: Record<CourseChange, IconName> = {
   added: 'plus',
   cancelled: 'prohibit',
@@ -122,7 +125,7 @@ export interface BoardRoom {
 
 /**
  * Rooms of a floor, for the next two or three hours. It is a panel by itself: the hours are its
- * title.
+ * title. The column of the rooms is as wide as the longest name, and a lesson can take two lines.
  */
 @Component({
   selector: 'ae-room-board',
@@ -171,12 +174,21 @@ export interface BoardRoom {
     </table>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-screenpanel ae-screenboard' },
+  host: {
+    class: 'ae-screenpanel ae-screenboard',
+    '[style.--room-letters]': 'letters()',
+  },
 })
 export class AeRoomBoard {
   readonly label = input('Cours par salle');
   readonly hours = input.required<string[]>();
   readonly rooms = input.required<BoardRoom[]>();
+
+  protected readonly letters = computed(() => {
+    const { least, most } = ROOM_LETTERS;
+    const longest = Math.max(...this.rooms().map(({ room }) => room.length));
+    return Math.min(Math.max(longest, least), most);
+  });
 
   /** Another lesson at the same hour is a new cell, which comes in */
   protected readonly shown = computed(() =>
