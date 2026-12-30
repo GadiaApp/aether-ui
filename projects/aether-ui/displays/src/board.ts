@@ -17,6 +17,9 @@ import { flowChanges } from './flow';
 
 const SHORT_TEXT = 140;
 
+/** Characters that the column of the classes has room for */
+const SHORT_NAME = 6;
+
 const TAG_ICONS: Record<CourseChange, IconName> = {
   added: 'plus',
   cancelled: 'prohibit',
@@ -47,7 +50,8 @@ export class AeChangeTag {
 }
 
 /**
- * Change of the day, on a screen. It never says why. Seven fit on a panel.
+ * Change of the day, on a screen. It never says why. Seven fit on a panel. The name of a group can be
+ * long: it is then above the subject, and has its width.
  */
 @Component({
   selector: 'ae-change-row',
@@ -71,6 +75,7 @@ export class AeChangeTag {
     class: 'ae-screenchange',
     '[class.is-cancelled]': "change() === 'cancelled'",
     '[class.is-fresh]': 'fresh()',
+    '[class.is-long]': 'classroom().length > longest',
   },
 })
 export class AeChangeRow {
@@ -84,6 +89,8 @@ export class AeChangeRow {
   readonly fresh = input(false, { transform: booleanAttribute });
   /** More than the word alone, for example "Déplacé à 16 h" */
   readonly text = input<string>();
+
+  protected readonly longest = SHORT_NAME;
 
   /** Always one. A list, so that another change is a new tag, which comes in */
   protected readonly tags = computed(() => {
@@ -101,6 +108,8 @@ export interface BoardLesson {
   /** Number of the colour, from 1 to 14, when the school has chosen one */
   color?: number;
   cancelled?: boolean;
+  /** Not a lesson: the room is booked, or closed. It has no colour */
+  plain?: boolean;
   /** Name of the substitute */
   substitute?: string;
 }
@@ -177,7 +186,9 @@ export class AeRoomBoard {
         key: `${hour} ${JSON.stringify(lesson)}`,
         lesson: lesson && {
           ...lesson,
-          color: subjectClass(lesson.code ?? lesson.subject, lesson.color),
+          color: lesson.plain
+            ? ''
+            : subjectClass(lesson.code ?? lesson.subject, lesson.color),
         },
       })),
     })),

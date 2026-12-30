@@ -414,7 +414,7 @@
     flex: 1;
     grid-template-columns:
       calc(150 * var(--display-unit)) calc(124 * var(--display-unit))
-      minmax(0, 1fr) calc(116 * var(--display-unit)) minmax(
+      minmax(0, 1fr) minmax(calc(116 * var(--display-unit)), auto) minmax(
         calc(408 * var(--display-unit)),
         auto
       );
@@ -429,6 +429,39 @@
   }
   .ae-screenchange__time {
     font-feature-settings: var(--numeric-tabular);
+  }
+  :is(.ae-screenchange__class, .ae-screenchange__room) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ae-screenchange__room {
+    max-width: calc(300 * var(--display-unit));
+  }
+  .ae-screen:not(.ae-screen--portrait) .ae-screenchange.is-long {
+    grid-template-areas:
+      "time class class room tag"
+      "time subject subject room tag";
+    align-content: center;
+    row-gap: 0;
+  }
+  .ae-screen:not(.ae-screen--portrait) .ae-screenchange.is-long {
+    > .ae-screenchange__time {
+      grid-area: time;
+    }
+    > .ae-screenchange__class {
+      grid-area: class;
+    }
+    > .ae-screenchange__subject {
+      grid-area: subject;
+      font-size: calc(36 * var(--display-unit));
+    }
+    > .ae-screenchange__room {
+      grid-area: room;
+    }
+    > .ae-screentag {
+      grid-area: tag;
+    }
   }
   .ae-screenchange__subject {
     display: flex;
@@ -466,7 +499,7 @@
   .ae-screen[data-layout="one"]:not(.ae-screen--portrait) .ae-screenchange {
     grid-template-columns:
       calc(190 * var(--display-unit)) calc(170 * var(--display-unit))
-      minmax(0, 1fr) calc(170 * var(--display-unit)) minmax(
+      minmax(0, 1fr) minmax(calc(170 * var(--display-unit)), auto) minmax(
         calc(440 * var(--display-unit)),
         auto
       );
@@ -481,7 +514,7 @@
   .ae-screen.is-side-first:not(.ae-screen--portrait) .ae-screenchange {
     grid-template-columns: calc(150 * var(--display-unit)) calc(
         124 * var(--display-unit)
-      ) minmax(0, 1fr) calc(116 * var(--display-unit)) minmax(
+      ) minmax(0, 1fr) minmax(calc(116 * var(--display-unit)), auto) minmax(
         calc(250 * var(--display-unit)),
         auto
       );
@@ -499,6 +532,12 @@
     max-height: calc(152 * var(--display-unit));
     padding: 0 calc(40 * var(--display-unit));
     font-size: calc(46 * var(--display-unit));
+  }
+  .ae-screen--portrait .ae-screenchange.is-long {
+    grid-template:
+      "time class class tag" auto
+      "time subject subject room" auto / calc(200 * var(--display-unit))
+      auto minmax(0, 1fr) auto;
   }
   .ae-screen--portrait .ae-screenchange__time {
     grid-area: time;
@@ -1664,6 +1703,15 @@
   }
   .ae-door__now--free > .ae-door__title {
     font-size: calc(124 * var(--door-unit));
+  }
+  .ae-door__now--booked {
+    gap: calc(8 * var(--door-unit));
+    font-size: calc(40 * var(--door-unit));
+    font-weight: var(--weight-semibold);
+    background: var(--color-surface-pressed);
+  }
+  .ae-door__now--booked > .ae-door__title {
+    font-size: calc(96 * var(--door-unit));
   }
   .ae-door__now--moved {
     gap: calc(10 * var(--door-unit));

@@ -17,6 +17,7 @@ import {
   AeSectionHeader,
   AeStepForm,
   subjectClass,
+  AeSegmentedControl,
 } from '@gadia/aether-ui';
 import {
   AeAbsenceFileChip,
@@ -57,6 +58,7 @@ import {
   AeDetailActions,
   AeDetailBody,
   AeDetailLayout,
+  DetailKind,
   AePickMany,
   AeFactList,
   DetailFact,
@@ -67,6 +69,7 @@ import {
 @Component({
   selector: 'show-school-day',
   imports: [
+    AeSegmentedControl,
     AeAbsenceFileChip,
     AeActions,
     AeButton,
@@ -276,7 +279,8 @@ import {
           [children]="children"
           [(chosen)]="child"
         />
-        <ae-change-list [changes]="changes" [(open)]="changesOpen" />
+        <ae-change-list foldable [changes]="changes" [(open)]="changesOpen" />
+        <ae-change-list [changes]="changes" />
         <ae-day-nav
           [first]="day() === 0"
           [last]="day() === 4"
@@ -325,13 +329,19 @@ import {
     </section>
     <section class="show-block">
       <ae-section-header heading="Semaine qui s’ouvre" />
+      <ae-segmented-control
+        label="Ce qui s’ouvre"
+        [options]="detailKinds"
+        [value]="detailKind()"
+        (valueChange)="detailKind.set($event ?? 'drawer')"
+      />
       <ae-detail-layout
+        [kind]="detailKind()"
         [open]="openLesson() !== null"
-        [key]="chosen()"
         [heading]="openLesson()?.subject ?? ''"
         subtitle="Semaine A, du 8 au 12 mars"
         [colorClass]="openColor()"
-        [status]="openLesson()?.change === 'room' ? roomChanged : undefined"
+        [statuses]="openLesson()?.change === 'room' ? [roomChanged] : []"
         [step]="step()"
         (back)="step.set(undefined)"
         (closed)="chosen.set(null)"
@@ -353,8 +363,8 @@ import {
             <ae-fact-list [facts]="openFacts()" />
           }
         </ng-template>
-        <ng-template aeDetailActions>
-          @if (!step()) {
+        @if (detailKind() === 'drawer' && !step()) {
+          <ng-template aeDetailActions>
             <button
               aeButton
               variant="primary"
@@ -363,8 +373,8 @@ import {
               Changer de salle
             </button>
             <button aeButton>Annuler ce cours</button>
-          }
-        </ng-template>
+          </ng-template>
+        }
       </ae-detail-layout>
     </section>
     <section class="show-block">
@@ -527,6 +537,11 @@ export class SchoolDayPage {
     { label: 'Jeudi', date: '11 mars' },
     { label: 'Vendredi', date: '12 mars' },
   ];
+  protected readonly detailKinds: { value: DetailKind; label: string }[] = [
+    { value: 'drawer', label: 'Tiroir, pour changer' },
+    { value: 'popover', label: 'Bulle, pour lire' },
+  ];
+  protected readonly detailKind = signal<DetailKind>('drawer');
   protected readonly chosen = signal<string | null>(null);
   protected readonly step = signal<string | undefined>(undefined);
   protected readonly openCourse = signal<string | null>(null);
@@ -556,7 +571,7 @@ export class SchoolDayPage {
       { icon: 'map-pin', text: lesson.room ?? '' },
       { icon: 'user', text: lesson.detail ?? '' },
     ],
-    status: lesson.change === 'room' ? this.roomChanged : undefined,
+    statuses: lesson.change === 'room' ? [this.roomChanged] : [],
   });
   protected readonly overviewPreview = (): ItemPreview => ({
     title: 'Histoire-géographie, géopolitique et sciences politiques',
@@ -753,18 +768,37 @@ export class SchoolDayPage {
   protected readonly changesOpen = signal(true);
   protected readonly changes: LessonChange[] = [
     {
-      id: 'cancelled',
-      when: 'Aujourd’hui, 11 h',
-      subject: 'Histoire-géographie',
-      change: 'cancelled',
-      text: 'Annulé',
+      id: '1',
+      day: 'Jeudi 11 mars',
+      weekday: 'Jeu',
+      date: '11',
+      month: 'mars',
+      hour: '10 h 05',
+      subject: 'Anglais',
+      changes: [
+        { kind: 'substitute', text: 'Remplacé par Hélène Faure' },
+        { kind: 'room', text: 'Salle changée : A112' },
+      ],
     },
     {
-      id: 'room',
-      when: 'Jeudi 11 mars, 10 h 05',
-      subject: 'Français',
-      change: 'room',
-      text: 'Salle changée : A112',
+      id: '2',
+      day: 'Vendredi 12 mars',
+      weekday: 'Ven',
+      date: '12',
+      month: 'mars',
+      hour: '8 h',
+      subject: 'Histoire-géographie',
+      changes: [{ kind: 'cancelled', text: 'Annulé' }],
+    },
+    {
+      id: '3',
+      day: 'Lundi 15 mars',
+      weekday: 'Lun',
+      date: '15',
+      month: 'mars',
+      hour: '13 h 55',
+      subject: 'EPS',
+      changes: [{ kind: 'moved', text: 'Déplacé, prévu mardi 16 mars à 8 h' }],
     },
   ];
   protected readonly freeAt = signal<number | null>(3);

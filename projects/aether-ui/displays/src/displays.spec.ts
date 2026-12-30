@@ -25,6 +25,8 @@ import {
   DoorState,
 } from './public-api';
 
+import displaySheet from '../../styles/displays.css' with { loader: 'text' };
+
 @Component({
   imports: [
     AeCountdownDate,
@@ -593,4 +595,79 @@ describe('what changes on a screen', () => {
     await settle();
     expect(moved).toEqual([]);
   });
+});
+
+@Component({
+  imports: [AeChangeRow],
+  template: `
+    <div
+      class="ae-screen"
+      style="width: 960px; height: 540px"
+      [class.ae-screen--portrait]="portrait()"
+      [attr.data-layout]="layout()"
+    >
+      <div>
+        @for (name of names; track name) {
+          <ae-change-row
+            time="10 h 05"
+            subject="Histoire-géographie, géopolitique"
+            change="moved"
+            text="Déplacé à 16 h"
+            room="Gymnase Jean-Moulin"
+            [classroom]="name"
+          />
+        }
+      </div>
+    </div>
+  `,
+})
+class LongNames {
+  readonly names = ['2de B', '1re ST2S', 'Espagnol LV2 groupe des débutants'];
+  readonly portrait = signal(false);
+  readonly layout = signal<DisplayLayout>('one');
+}
+
+describe('a change whose names are long', () => {
+  const sheet = document.createElement('style');
+  sheet.textContent = displaySheet;
+  beforeEach(() => document.head.append(sheet));
+  afterEach(() => sheet.remove());
+
+  for (const [layout, portrait] of [
+    ['one', false],
+    ['two', false],
+    ['one', true],
+  ] as const)
+    it(`never writes a text over another, ${layout}, ${portrait ? 'upright' : 'wide'}`, async () => {
+      const fixture = TestBed.createComponent(LongNames);
+      fixture.componentInstance.layout.set(layout);
+      fixture.componentInstance.portrait.set(portrait);
+      fixture.autoDetectChanges();
+      document.body.append(fixture.nativeElement);
+      await fixture.whenStable();
+      const rows: HTMLElement[] = [
+        ...fixture.nativeElement.querySelectorAll('ae-change-row'),
+      ];
+      for (const row of rows) {
+        const parts = [...row.children] as HTMLElement[];
+        const boxes = parts.map((part) => part.getBoundingClientRect());
+        for (const [index, box] of boxes.entries()) {
+          const name = parts[index].className;
+          const isCut = getComputedStyle(parts[index]).overflow === 'hidden';
+          expect(isCut || parts[index].scrollWidth <= box.width + 1)
+            .withContext(`${name} stays in its box`)
+            .toBeTrue();
+          for (const other of boxes.slice(index + 1))
+            expect(
+              box.right <= other.left + 1 ||
+                other.right <= box.left + 1 ||
+                box.bottom <= other.top + 1 ||
+                other.bottom <= box.top + 1,
+            )
+              .withContext(`${name} is apart`)
+              .toBeTrue();
+        }
+      }
+      fixture.nativeElement.remove();
+    });
 });

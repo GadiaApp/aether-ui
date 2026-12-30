@@ -9,6 +9,7 @@ import {
   output,
 } from '@angular/core';
 import {
+  AeBadge,
   AeIcon,
   COURSE_CHANGES,
   CourseChange,
@@ -118,6 +119,8 @@ export class AeLessonRow {
   readonly changeText = input<string>();
   /** What to know or to bring, for example "Apporter la blouse" */
   readonly note = input<string>();
+  /** Not a lesson, such as a booked room: it has no colour */
+  readonly plain = input(false, { transform: booleanAttribute });
   /** The lesson opens its detail */
   readonly pressable = input(false, { transform: booleanAttribute });
   readonly chosen = input(false);
@@ -133,7 +136,9 @@ export class AeLessonRow {
   protected readonly classes = computed(() =>
     [
       'ae-course ae-lesson__card',
-      subjectClass(this.code() ?? this.subject(), this.color()),
+      this.plain()
+        ? 'ae-course--plain'
+        : subjectClass(this.code() ?? this.subject(), this.color()),
       this.moment() ? `is-${this.moment()}` : '',
       this.change() === 'cancelled' ? 'ae-course--cancelled' : '',
     ].join(' '),
@@ -167,54 +172,79 @@ export class AeLessonPause {
 
 export interface LessonChange {
   id: string;
-  /** For example "Jeudi 11 mars, 10 h 05" */
-  when: string;
+  /** "Jeudi 11 mars", read aloud in place of the small calendar */
+  day: string;
+  /** On the small calendar, for example "Jeu", "11" and "mars" */
+  weekday: string;
+  date: string;
+  month: string;
+  /** For example "10 h 05" */
+  hour: string;
   subject: string;
-  change: CourseChange;
-  /** The change in full, for example "Salle changée : A112" */
-  text: string;
+  code?: string;
+  /** Number of the colour, from 1 to 14, when the school has chosen one */
+  color?: number;
+  /** All of them, the most important first, for example "Salle changée : A112" */
+  changes: { kind: CourseChange; text: string }[];
 }
 
 /**
- * Changes to come, folded above the timetable. It never says why.
+ * Lessons that will not be as usual, one card each: the day as on a calendar, the colour of the
+ * subject, and a mark for each change. It never says why. On a phone, it can be folded under its
+ * count.
  */
 @Component({
   selector: 'ae-change-list',
-  imports: [AeIcon],
+  imports: [AeBadge, AeIcon],
   template: `
-    <button
-      type="button"
-      class="ae-changes__head"
-      [attr.aria-expanded]="open()"
-      [attr.aria-controls]="id"
-      (click)="open.set(!open())"
-    >
-      <span class="ae-changes__mark"
-        ><ae-icon weight="fill" name="calendar-check"
-      /></span>
-      <span class="ae-changes__text">
-        <span class="ae-ui ae-strong">{{ title() }}</span>
-        &ngsp;<span class="ae-small ae-muted">{{ period() }}</span>
-      </span>
-      <ae-icon [name]="open() ? 'caret-up' : 'caret-down'" />
-    </button>
-    <ul class="ae-changes__list" [id]="id" [hidden]="!open()">
+    @if (foldable()) {
+      <button
+        type="button"
+        class="ae-changes__head"
+        [attr.aria-expanded]="open()"
+        [attr.aria-controls]="id"
+        (click)="open.set(!open())"
+      >
+        <span class="ae-changes__mark"
+          ><ae-icon weight="fill" name="calendar-check"
+        /></span>
+        <span class="ae-changes__text">
+          <span class="ae-ui ae-strong">{{ title() }}</span>
+          &ngsp;<span class="ae-small ae-muted">{{ period() }}</span>
+        </span>
+        <ae-icon [name]="open() ? 'caret-up' : 'caret-down'" />
+      </button>
+    }
+    <ul class="ae-changes__list" [id]="id" [hidden]="foldable() && !open()">
       @for (item of shown(); track item.source.id) {
         <li>
           <button
             type="button"
-            class="ae-changes__one"
+            [class]="'ae-changes__one ' + item.color"
+            [class.is-cancelled]="item.isCancelled"
             (click)="chosen.emit(item.source)"
           >
-            <span class="ae-changes__text">
-              <span class="ae-small ae-muted ae-num">{{
-                item.source.when
-              }}</span>
-              &ngsp;<span class="ae-ui">{{ item.source.subject }}</span>
-              &ngsp;<span class="ae-changes__what">
-                <ae-icon size="sm" weight="bold" [name]="item.icon" />{{
-                  item.source.text
-                }}
+            <span class="ae-sr">{{ item.source.day }}, </span>
+            <span class="ae-changes__day" aria-hidden="true">
+              <span>{{ item.source.weekday }}</span>
+              <strong>{{ item.source.date }}</strong>
+              <span>{{ item.source.month }}</span>
+            </span>
+            &ngsp;<span class="ae-changes__text">
+              <span class="ae-changes__what">
+                <strong class="ae-changes__subject">{{
+                  item.source.subject
+                }}</strong>
+                &ngsp;<span class="ae-small ae-muted ae-num">{{
+                  item.source.hour
+                }}</span>
+              </span>
+              <span class="ae-changes__marks">
+                @for (mark of item.marks; track mark.text) {
+                  &ngsp;<ae-badge [tone]="mark.tone" [icon]="mark.icon">{{
+                    mark.text
+                  }}</ae-badge>
+                }
               </span>
             </span>
             <ae-icon size="sm" name="caret-right" />
@@ -224,10 +254,12 @@ export interface LessonChange {
     </ul>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-changes' },
+  host: { class: 'ae-changes', '[class.ae-changes--folded]': 'foldable()' },
 })
 export class AeChangeList {
   readonly changes = input.required<LessonChange[]>();
+  /** Under its count, for a phone. Otherwise the page gives the title */
+  readonly foldable = input(false, { transform: booleanAttribute });
   readonly period = input('Dans les 7 prochains jours');
   readonly open = model(false);
   readonly chosen = output<LessonChange>();
@@ -240,7 +272,12 @@ export class AeChangeList {
   protected readonly shown = computed(() =>
     this.changes().map((source) => ({
       source,
-      icon: COURSE_CHANGES[source.change].icon,
+      color: subjectClass(source.code ?? source.subject, source.color),
+      isCancelled: source.changes.some(({ kind }) => kind === 'cancelled'),
+      marks: source.changes.map(({ kind, text }) => ({
+        ...COURSE_CHANGES[kind],
+        text,
+      })),
     })),
   );
 }

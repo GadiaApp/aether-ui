@@ -3,7 +3,6 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  computed,
   contentChild,
   DestroyRef,
   Directive,
@@ -24,12 +23,14 @@ import {
   AeBadge,
   AeButton,
   AeEmptyState,
+  AeFooter,
   AeIconButton,
+  AeModal,
   AeSkeletonRows,
   ɵnextId as nextId,
 } from '@gadia/aether-ui';
 
-import { ItemStatus } from './preview';
+import { ItemStatus, placeBeside } from './preview';
 
 /** The inside of the detail */
 @Directive({ selector: 'ng-template[aeDetail]' })
@@ -49,12 +50,15 @@ export class AeDetailActions {
  */
 export type DetailState = 'ready' | 'loading' | 'error' | 'missing';
 
-/** Below this width, in pixels, there is no room for a panel and three days */
-const LEAST_WIDTH = 760;
+/**
+ * - drawer: the window on the side of the page, to change what is open
+ * - popover: a small box next to what was pressed, for those who only read
+ */
+export type DetailKind = 'drawer' | 'popover';
 
 /**
- * Something to read, and the detail of what is chosen in it. Beside, the detail has a column of its
- * own: it never covers what was chosen. When there is no room, it comes from the bottom.
+ * Something to read, and the detail of what is pressed in it. The detail opens above the page,
+ * which keeps its size.
  */
 @Component({
   selector: 'ae-detail-layout',
@@ -63,140 +67,149 @@ const LEAST_WIDTH = 760;
     AeBadge,
     AeButton,
     AeEmptyState,
+    AeFooter,
     AeIconButton,
+    AeModal,
     AeSkeletonRows,
     NgTemplateOutlet,
   ],
   template: `
-    <div class="ae-split__main"><ng-content /></div>
+    <ng-content />
     @if (open()) {
-      @if (isDocked()) {
-        <section
-          class="ae-panel ae-panel--docked ae-split__side"
-          [attr.aria-labelledby]="titleId"
+      @if (kind() === 'drawer') {
+        <ae-modal
+          placement="side"
+          [width]="width()"
+          [heading]="heading()"
+          [description]="subtitle()"
+          [open]="true"
+          (openChange)="$event || closed.emit()"
         >
           <ng-container [ngTemplateOutlet]="detail" />
-        </section>
+          @if (state() === 'ready' && actions(); as foot) {
+            <div aeFooter class="ae-detail__foot">
+              <ng-container [ngTemplateOutlet]="foot.template" />
+            </div>
+          }
+        </ae-modal>
       } @else {
-        <dialog
-          #sheet
-          class="ae-sheet ae-sheet--detail"
+        <div
+          #lookup
+          popover="manual"
+          role="dialog"
+          [class]="'ae-popover ae-lookup ' + colorClass()"
           [attr.aria-labelledby]="titleId"
-          (cancel)="$event.preventDefault(); closed.emit()"
-          (click)="closeOutside($event)"
         >
-          <div
-            class="ae-sheet__handle"
-            (pointerdown)="grab($event)"
-            (pointerup)="release($event)"
-          >
-            <span class="ae-sheet__grab"></span>
+          <div class="ae-lookup__head">
+            <div class="ae-lookup__heading">
+              <h2 class="ae-subheading" [id]="titleId">{{ heading() }}</h2>
+              @if (subtitle()) {
+                <p class="ae-small ae-muted">{{ subtitle() }}</p>
+              }
+            </div>
+            <button
+              aeIconButton
+              size="sm"
+              icon="x"
+              label="Fermer"
+              (click)="closed.emit()"
+            ></button>
           </div>
           <ng-container [ngTemplateOutlet]="detail" />
-        </dialog>
+          @if (state() === 'ready' && actions(); as foot) {
+            <div class="ae-popover__foot">
+              <ng-container [ngTemplateOutlet]="foot.template" />
+            </div>
+          }
+        </div>
       }
     }
     <ng-template #detail>
-      <div [class]="'ae-detail ' + colorClass()">
-        <div class="ae-detail__head">
-          <span class="ae-detail__mark"></span>
-          <div class="ae-detail__heading">
-            <h2 class="ae-detail__title" tabindex="-1" [id]="titleId">
-              {{ heading() }}
-            </h2>
-            @if (subtitle()) {
-              <p class="ae-small ae-muted">{{ subtitle() }}</p>
-            }
-            @if (status(); as shown) {
-              <span
-                ><ae-badge
+      <div
+        class="ae-detail"
+        role="group"
+        tabindex="-1"
+        [id]="bodyId"
+        [attr.aria-label]="heading()"
+      >
+        @if (statuses().length) {
+          <ul class="ae-detail__statuses">
+            @for (shown of statuses(); track shown.label) {
+              <li>
+                <ae-badge
                   [tone]="shown.tone ?? 'neutral'"
                   [icon]="shown.icon"
                   >{{ shown.label }}</ae-badge
-                ></span
-              >
+                >
+              </li>
             }
-          </div>
-          <button
-            aeIconButton
-            icon="x"
-            label="Fermer"
-            (click)="closed.emit()"
-          ></button>
-        </div>
-        <div #body class="ae-detail__body">
-          @switch (state()) {
-            @case ('loading') {
-              <ae-skeleton-rows [rows]="4" />
-            }
-            @case ('error') {
-              <ae-empty-state
-                icon="warning-circle"
-                heading="Chargement impossible"
-              >
-                Vérifiez votre connexion, puis réessayez.
-                <button aeActions aeButton (click)="retried.emit()">
-                  Réessayer
-                </button>
-              </ae-empty-state>
-            }
-            @case ('missing') {
-              <ae-empty-state
-                icon="question"
-                heading="Ce contenu n’existe plus"
-              >
-                Il a été retiré entre-temps.
-              </ae-empty-state>
-            }
-            @default {
-              @if (step(); as name) {
-                <div class="ae-detail__step">
-                  <button
-                    aeButton
-                    variant="quiet"
-                    size="sm"
-                    icon="arrow-left"
-                    (click)="back.emit()"
-                  >
-                    Retour
-                  </button>
-                  <h3 class="ae-subheading" tabindex="-1" [id]="stepId">
-                    {{ name }}
-                  </h3>
-                </div>
-              }
-              <ng-container [ngTemplateOutlet]="content().template" />
-            }
+          </ul>
+        }
+        @switch (state()) {
+          @case ('loading') {
+            <ae-skeleton-rows [rows]="4" />
           }
-        </div>
-        @if (state() === 'ready' && actions(); as foot) {
-          <div class="ae-detail__foot">
-            <ng-container [ngTemplateOutlet]="foot.template" />
-          </div>
+          @case ('error') {
+            <ae-empty-state
+              icon="warning-circle"
+              heading="Chargement impossible"
+            >
+              Vérifiez votre connexion, puis réessayez.
+              <button aeActions aeButton (click)="retried.emit()">
+                Réessayer
+              </button>
+            </ae-empty-state>
+          }
+          @case ('missing') {
+            <ae-empty-state icon="question" heading="Ce contenu n’existe plus">
+              Il a été retiré entre-temps.
+            </ae-empty-state>
+          }
+          @default {
+            @if (step(); as name) {
+              <div class="ae-detail__step">
+                <button
+                  aeButton
+                  variant="quiet"
+                  size="sm"
+                  icon="arrow-left"
+                  (click)="back.emit()"
+                >
+                  Retour
+                </button>
+                <h3 class="ae-subheading" tabindex="-1" [id]="stepId">
+                  {{ name }}
+                </h3>
+              </div>
+            }
+            <ng-container [ngTemplateOutlet]="content().template" />
+          }
         }
       </div>
     </ng-template>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'ae-split',
-    '[class.is-dock]': 'isDocked()',
-    '[class.is-open]': 'open()',
+    class: 'ae-detail-layout',
+    '(document:pointerdown)': 'pressOutside($event)',
     '(document:keydown.escape)': 'escape($event)',
+    '(window:resize)': 'place()',
   },
 })
 export class AeDetailLayout {
+  readonly kind = input<DetailKind>('drawer');
   readonly open = input(false);
   readonly heading = input('');
   readonly subtitle = input<string>();
-  readonly status = input<ItemStatus>();
-  /** Class of the colour mark, from "subjectClass" */
+  /** Everything that differs from the usual, the most important first */
+  readonly statuses = input<ItemStatus[]>([]);
+  /** Of the drawer, for a step that needs more room, for example "60rem" */
+  readonly width = input<string>();
+  /** Class of the colour mark of a popover, from "subjectClass" */
   readonly colorClass = input('');
   readonly state = input<DetailState>('ready');
   /** What follows an action, in the same place. It brings a button to go back */
   readonly step = input<string>();
-  /** What is shown: when it changes, the detail starts again from its top */
-  readonly key = input<string | null>(null);
   readonly closed = output<void>();
   readonly back = output<void>();
   readonly retried = output<void>();
@@ -204,59 +217,119 @@ export class AeDetailLayout {
   protected readonly content = contentChild.required(AeDetailBody);
   protected readonly actions = contentChild(AeDetailActions);
   protected readonly titleId = nextId('ae-detail');
+  protected readonly bodyId = nextId('ae-detail-body');
   protected readonly stepId = nextId('ae-step');
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
-  private readonly sheet = viewChild<ElementRef<HTMLDialogElement>>('sheet');
-  private readonly body = viewChild<ElementRef<HTMLElement>>('body');
-  private readonly width = signal(LEAST_WIDTH);
-  protected readonly isDocked = computed(() => this.width() >= LEAST_WIDTH);
-  private opener: HTMLElement | null = null;
-  private grabbedAt: number | null = null;
+  private readonly lookup = viewChild<ElementRef<HTMLElement>>('lookup');
+  /** What was pressed: the popover stays next to it */
+  private readonly opener = signal<HTMLElement | null>(null);
+  private readonly follow = () => this.place();
 
   constructor() {
-    const observer = new ResizeObserver(([entry]) =>
-      this.width.set(entry.contentRect.width),
-    );
-    observer.observe(this.host);
-    inject(DestroyRef).onDestroy(() => observer.disconnect());
-    effect(() => {
-      const sheet = this.sheet()?.nativeElement;
-      if (sheet && !sheet.open) sheet.showModal();
+    effect((onCleanup) => {
+      const lookup = this.lookup()?.nativeElement;
+      if (!lookup) return;
+      untracked(() => this.show(lookup));
+      onCleanup(() => this.leave(lookup));
     });
     effect(() => {
-      const isOpen = this.open();
-      untracked(() => (isOpen ? this.enter() : this.leave()));
-    });
-    effect(() => {
-      this.key();
-      const body = this.body()?.nativeElement;
-      if (body) body.scrollTop = 0;
+      this.opener();
+      this.heading();
+      if (this.lookup())
+        afterNextRender(() => this.place(), { injector: this.injector });
     });
     let former: string | undefined;
     effect(() => {
       const step = this.step();
       if (step && step !== former) this.focus(this.stepId);
-      else if (former && !step && untracked(this.open))
-        this.focus(this.titleId);
+      else if (former && !step && untracked(this.open)) this.focus(this.bodyId);
       former = step;
     });
+    this.host.addEventListener('click', (event) => this.remember(event), {
+      capture: true,
+    });
+    inject(DestroyRef).onDestroy(() => this.watchScroll(false));
+  }
+
+  /**
+   * Safari does not give the focus to a button that is pressed: only the press tells which one. It
+   * is heard before the button itself, which opens the detail.
+   */
+  private remember({ target }: Event) {
+    const pressed = (target as Element).closest<HTMLElement>('button');
+    if (pressed && !this.isInside(pressed)) this.opener.set(pressed);
+  }
+
+  protected pressOutside({ target }: Event) {
+    if (!this.lookup() || this.isInside(target)) return;
+    if (!this.opener()?.contains(target as Node)) this.closed.emit();
+  }
+
+  /** A preview, a menu or a window opened above takes the key first */
+  protected escape(event: Event) {
+    if (!this.lookup() || event.defaultPrevented) return;
+    if (document.querySelector('dialog[open]:modal')) return;
+    this.closed.emit();
+  }
+
+  /** It follows what was pressed, and closes once that has left the screen */
+  protected place() {
+    const lookup = this.lookup()?.nativeElement;
+    const opener = this.opener() ?? this.findOpen();
+    if (!lookup || !opener) return;
+    const around = opener.getBoundingClientRect();
+    if (around.bottom < 0 || around.top > innerHeight) {
+      this.closed.emit();
+      return;
+    }
+    const { left, top } = placeBeside(
+      { width: lookup.offsetWidth, height: lookup.offsetHeight },
+      around,
+      [],
+      { width: innerWidth, height: innerHeight },
+    );
+    Object.assign(lookup.style, { left: `${left}px`, top: `${top}px` });
+  }
+
+  /** Something else than what is read can open the detail, such as a list of changes */
+  private findOpen() {
+    const found = this.host.querySelector<HTMLElement>(
+      '[aria-expanded="true"]',
+    );
+    found?.scrollIntoView({ block: 'nearest' });
+    this.opener.set(found);
+    return found;
+  }
+
+  private isInside(target: EventTarget | null) {
+    return !!this.lookup()?.nativeElement.contains(target as Node | null);
   }
 
   /** What was pressed with the keyboard leads to the detail. The mouse stays where it is */
-  private enter() {
-    this.opener = document.activeElement as HTMLElement | null;
-    if (this.opener?.matches(':focus-visible')) this.focus(this.titleId);
+  private show(lookup: HTMLElement) {
+    lookup.showPopover();
+    this.watchScroll(true);
+    if (this.opener()?.matches(':focus-visible')) this.focus(this.bodyId);
   }
 
-  private leave() {
-    const { opener } = this;
-    this.opener = null;
+  private leave(lookup: HTMLElement) {
+    this.watchScroll(false);
+    const opener = untracked(this.opener);
+    this.opener.set(null);
     const active = document.activeElement;
     const isLost = active === null || active === document.body;
-    if (!opener || !(isLost || this.host.contains(active))) return;
-    afterNextRender(() => opener.isConnected && opener.focus(), {
-      injector: this.injector,
+    if (!opener?.isConnected || !(isLost || lookup.contains(active))) return;
+    opener.focus();
+  }
+
+  /** Any part of the page can scroll, and only the capture phase hears them all */
+  private watchScroll(isOn: boolean) {
+    document.removeEventListener('scroll', this.follow, { capture: true });
+    if (!isOn) return;
+    document.addEventListener('scroll', this.follow, {
+      capture: true,
+      passive: true,
     });
   }
 
@@ -264,31 +337,5 @@ export class AeDetailLayout {
     afterNextRender(() => document.getElementById(id)?.focus(), {
       injector: this.injector,
     });
-  }
-
-  /** A preview, a menu or a window opened above takes the key first */
-  protected escape(event: Event) {
-    if (!this.open() || !this.isDocked() || event.defaultPrevented) return;
-    if (document.querySelector('dialog[open]:modal')) return;
-    this.closed.emit();
-  }
-
-  /**
-   * A press beside the sheet reaches the dialog itself. This returns nothing: Angular cancels what
-   * a press does, such as ticking a box, when its handler returns false.
-   */
-  protected closeOutside({ target, currentTarget }: Event) {
-    if (target === currentTarget) this.closed.emit();
-  }
-
-  protected grab(event: PointerEvent) {
-    this.grabbedAt = event.clientY;
-    (event.target as Element).setPointerCapture(event.pointerId);
-  }
-
-  protected release({ clientY }: PointerEvent) {
-    const from = this.grabbedAt;
-    this.grabbedAt = null;
-    if (from !== null && clientY - from > 60) this.closed.emit();
   }
 }

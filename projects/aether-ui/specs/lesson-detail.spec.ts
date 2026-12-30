@@ -4,13 +4,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   AeLessonRow,
   AeScheduleWeek,
+  AeTimetable,
   ScheduleLesson,
   AeDetailActions,
   AeDetailBody,
   AeDetailLayout,
   AeFactList,
   ItemPreview,
+  ItemStatus,
   placeBeside,
+  TimetableCourse,
+  TimetablePlace,
 } from '@gadia/aether-ui/timetable';
 
 import timetable from '../styles/timetable.css' with { loader: 'text' };
@@ -22,6 +26,9 @@ const lesson = (id: string, day: number, from: number): ScheduleLesson => ({
   to: from + 1,
   subject: `Cours ${id}`,
   room: 'B204',
+  detail: 'Hélène Faure',
+  note: 'Apporter la blouse',
+  moment: 'next',
 });
 
 @Component({
@@ -32,13 +39,16 @@ const lesson = (id: string, day: number, from: number): ScheduleLesson => ({
     AeFactList,
     AeLessonRow,
     AeScheduleWeek,
+    AeTimetable,
   ],
   template: `
     <div [style.width.px]="width()">
       <ae-detail-layout
+        [kind]="kind()"
         [open]="chosen() !== null"
         [heading]="'Cours ' + chosen()"
         [step]="step()"
+        [statuses]="statuses"
         (back)="step.set(undefined)"
         (closed)="chosen.set(null)"
       >
@@ -75,6 +85,13 @@ const lesson = (id: string, day: number, from: number): ScheduleLesson => ({
       [chosen]="isRowOpen()"
       (pressed)="isRowOpen.set(true)"
     />
+    <ae-timetable
+      id="building"
+      label="Construction"
+      [days]="days"
+      [courses]="courses"
+      [places]="places()"
+    />
   `,
 })
 class Host {
@@ -87,15 +104,40 @@ class Host {
     { from: 9, to: 10 },
   ];
   readonly lessons = [lesson('a', 0, 8), lesson('b', 0, 9), lesson('c', 1, 8)];
+  readonly courses: TimetableCourse[] = [
+    {
+      day: 0,
+      from: 8,
+      to: 9,
+      subject: 'Allemand',
+      room: 'C101',
+      teacher: 'Mme Faure',
+      marks: ['locked', 'conflict'],
+    },
+    {
+      day: 1,
+      from: 9,
+      to: 10,
+      subject: 'Latin',
+      aim: { state: 'impossible', reason: 'Le professeur a déjà un cours.' },
+    },
+  ];
+  readonly places = signal<TimetablePlace[]>([]);
   readonly width = signal(1000);
+  readonly kind = signal<'drawer' | 'popover'>('drawer');
   readonly pressable = signal(true);
   readonly hasActions = signal(true);
   readonly chosen = signal<string | null>(null);
   readonly step = signal<string | undefined>(undefined);
+  readonly statuses: ItemStatus[] = [
+    { label: 'Remplacé', icon: 'user-switch' },
+    { label: 'Salle changée', icon: 'door' },
+  ];
   readonly isRowOpen = signal(false);
   readonly preview = ({ id, room }: ScheduleLesson): ItemPreview => ({
     title: `Aperçu ${id}`,
     lines: [{ icon: 'map-pin', text: room! }],
+    statuses: this.statuses,
   });
 }
 
@@ -109,7 +151,7 @@ describe('lesson that opens', () => {
   style.textContent = timetable;
   const page = () => fixture.nativeElement as HTMLElement;
   const items = () => [
-    ...page().querySelectorAll<HTMLElement>('[data-preview]'),
+    ...page().querySelectorAll<HTMLElement>('ae-schedule-week [data-preview]'),
   ];
   const bubble = () => page().querySelector<HTMLElement>('[role="tooltip"]')!;
   const isShown = () => bubble().matches(':popover-open');
@@ -140,59 +182,119 @@ describe('lesson that opens', () => {
     style.remove();
   });
 
-  it('opens beside, changes without closing, and closes when pressed again', async () => {
+  it('opens in the drawer of the page, which leaves the timetable as it was', async () => {
+    const week = page().querySelector<HTMLElement>('ae-schedule-week')!;
+    const before = week.offsetWidth;
     items()[0].click();
     await settle();
-    const panel = page().querySelector('.ae-panel--docked')!;
-    expect(panel.textContent).toContain('Cours a');
-    expect(panel.textContent).toContain('B206, au lieu de B204');
+    const drawer = page().querySelector<HTMLDialogElement>('dialog')!;
+    expect(drawer.matches('.ae-modal--side:modal')).toBeTrue();
+    expect(drawer.textContent).toContain('Cours a');
+    expect(drawer.textContent).toContain('B206, au lieu de B204');
     expect(items().map((one) => one.ariaExpanded)).toEqual([
       'true',
       'false',
       'false',
     ]);
-    items()[2].click();
-    await settle();
-    expect(page().querySelector('.ae-panel--docked')).toBe(panel);
-    expect(panel.textContent).toContain('Cours c');
-    items()[2].click();
+    expect(week.offsetWidth).toBe(before);
+    drawer.querySelector<HTMLElement>('button[aria-label="Fermer"]')!.click();
     await settle();
     expect(host.chosen()).toBeNull();
-    expect(page().querySelector('.ae-panel--docked')).toBeNull();
+    expect(page().querySelector('dialog')).toBeNull();
   });
 
-  it('comes from the bottom when there is no room', async () => {
-    host.width.set(400);
-    await settle(80);
+  it('says everything that differs, in the preview and in the detail', async () => {
+    hover(items()[0]);
+    await settle(400);
+    const say = (element: Element) =>
+      [...element.querySelectorAll('ae-badge')].map((one) =>
+        one.textContent!.trim(),
+      );
+    const all = ['Remplacé', 'Salle changée'];
+    expect(say(bubble())).toEqual(all);
     items()[0].click();
     await settle();
-    const sheet = page().querySelector('dialog')!;
-    expect(sheet.matches(':modal')).toBeTrue();
-    sheet.querySelector<HTMLElement>('button[aria-label="Fermer"]')!.click();
-    await settle();
-    expect(host.chosen()).toBeNull();
+    expect(say(page().querySelector('dialog')!)).toEqual(all);
   });
 
-  it('lets a box be ticked in what comes from the bottom, and closes from outside', async () => {
-    host.width.set(400);
+  it('lets a box be ticked in the drawer', async () => {
     items()[0].click();
     await settle();
     const box = page().querySelector<HTMLInputElement>('dialog #agree')!;
     box.click();
     expect(box.checked).toBeTrue();
     expect(host.chosen()).toBe('a');
-    page().querySelector('dialog')!.click();
-    await settle();
-    expect(host.chosen()).toBeNull();
+  });
+
+  describe('for those who only read', () => {
+    const popover = () => page().querySelector<HTMLElement>('.ae-lookup');
+    const touch = (element: Element) =>
+      element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+
+    beforeEach(async () => {
+      host.kind.set('popover');
+      host.hasActions.set(false);
+      await settle();
+    });
+
+    it('opens next to the lesson, and closes when it is pressed again', async () => {
+      items()[0].click();
+      await settle();
+      expect(page().querySelector('dialog')).toBeNull();
+      expect(popover()!.matches(':popover-open')).toBeTrue();
+      expect(popover()!.textContent).toContain('B206, au lieu de B204');
+      touch(items()[0]);
+      items()[0].click();
+      await settle();
+      expect(host.chosen()).toBeNull();
+      expect(popover()).toBeNull();
+    });
+
+    it('closes from outside, not from inside', async () => {
+      items()[0].click();
+      await settle();
+      touch(popover()!.querySelector('#agree')!);
+      await settle();
+      expect(host.chosen()).toBe('a');
+      touch(document.body);
+      await settle();
+      expect(host.chosen()).toBeNull();
+    });
+
+    it('opens next to the lesson that something else has chosen', async () => {
+      host.chosen.set('c');
+      await settle();
+      const { left, top } = popover()!.style;
+      const { width, height } = popover()!.getBoundingClientRect();
+      const expected = placeBeside(
+        { width, height },
+        items()[2].getBoundingClientRect(),
+        [],
+        { width: innerWidth, height: innerHeight },
+      );
+      expect(parseFloat(left)).toBeCloseTo(expected.left, 0);
+      expect(parseFloat(top)).toBeCloseTo(expected.top, 0);
+    });
+
+    it('takes the keyboard, then gives it back with Escape', async () => {
+      items()[1].focus();
+      items()[1].click();
+      await settle();
+      expect(popover()!.contains(document.activeElement)).toBeTrue();
+      press('Escape');
+      await settle();
+      expect(host.chosen()).toBeNull();
+      expect(document.activeElement).toBe(items()[1]);
+    });
   });
 
   it('has no zone for the actions when there is none', async () => {
     items()[0].click();
     await settle();
-    expect(page().querySelector('.ae-detail__foot')).not.toBeNull();
+    expect(page().querySelector('.ae-modal__foot')).not.toBeNull();
     host.hasActions.set(false);
     await settle();
-    expect(page().querySelector('.ae-detail__foot')).toBeNull();
+    expect(page().querySelector('.ae-modal__foot')).toBeNull();
   });
 
   it('keeps the keyboard on one lesson, and follows the arrows', async () => {
@@ -217,8 +319,8 @@ describe('lesson that opens', () => {
     expect(document.activeElement?.textContent).toContain('Changer de salle');
     host.step.set(undefined);
     await settle();
-    expect(document.activeElement?.textContent).toContain('Cours b');
-    press('Escape');
+    expect(document.activeElement?.textContent).toContain('Salle');
+    page().querySelector<HTMLElement>('[aria-label="Fermer"]')!.click();
     await settle();
     expect(host.chosen()).toBeNull();
     expect(document.activeElement).toBe(items()[1]);
@@ -249,7 +351,44 @@ describe('lesson that opens', () => {
     expect(isShown()).toBeFalse();
   });
 
+  it('does not wait again when the mouse moves inside a lesson', async () => {
+    const [first] = items();
+    hover(first);
+    await wait(150);
+    first.dispatchEvent(
+      new PointerEvent('pointerout', {
+        bubbles: true,
+        relatedTarget: first.firstElementChild,
+      }),
+    );
+    hover(first.firstElementChild as HTMLElement);
+    await settle(100);
+    expect(isShown()).toBeTrue();
+  });
+
+  it('says all of a course while the timetable is built', async () => {
+    const [first, second] = page().querySelectorAll<HTMLElement>(
+      '#building [data-preview]',
+    );
+    const shown = () =>
+      page().querySelector<HTMLElement>('#building [role="tooltip"]')!;
+    hover(first);
+    await settle(400);
+    expect(shown().textContent).toContain('Allemand');
+    expect(shown().textContent).toContain('C101');
+    expect(shown().textContent).toContain('Conflit');
+    hover(second);
+    await settle();
+    expect(shown().textContent).toContain('Le professeur a déjà un cours.');
+    host.places.set([{ day: 0, from: 9, to: 10 }]);
+    await settle();
+    hover(first);
+    await settle(400);
+    expect(shown().matches(':popover-open')).toBeFalse();
+  });
+
   it('closes the preview first with Escape', async () => {
+    host.kind.set('popover');
     items()[0].click();
     await settle();
     hover(items()[1]);
@@ -271,6 +410,12 @@ describe('lesson that opens', () => {
     hover(items()[0]);
     await settle(500);
     expect(isShown()).toBeTrue();
+  });
+
+  it('says what to bring before who teaches: a short lesson only shows its first lines', () => {
+    const lines = [...items()[0].querySelectorAll('.ae-schedule__line')];
+    expect(lines[0].textContent).toContain('Apporter la blouse');
+    expect(lines[1].textContent).toContain('Hélène Faure');
   });
 
   it('opens a line of the day', async () => {

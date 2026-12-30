@@ -34,12 +34,13 @@ describe('layout', () => {
     expect(knob.offsetHeight).toBe(20);
   });
 
-  it('prints the lessons without the colour of their subject', async () => {
+  it('prints the lessons in black, on the colour of their subject', async () => {
     const lessons = find(await open('journee'), 'ae-print-sheet .ae-course');
-    for (const lesson of lessons)
-      expect(getComputedStyle(lesson).backgroundColor).toBe(
-        'rgb(255, 255, 255)',
-      );
+    const styles = lessons.map((lesson) => getComputedStyle(lesson));
+    for (const { color, printColorAdjust } of styles)
+      expect([color, printColorAdjust]).toEqual(['rgb(0, 0, 0)', 'exact']);
+    const colors = new Set(styles.map((style) => style.backgroundColor));
+    expect(colors.size).toBeGreaterThan(1);
   });
 
   it('keeps the days of a week on the smallest phone', async () => {
