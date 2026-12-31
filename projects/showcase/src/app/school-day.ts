@@ -683,7 +683,13 @@ export class SchoolDayPage {
         },
         {
           courses: [
-            { id: 'w2', subject: 'Français', code: 'FR', room: 'B204' },
+            {
+              id: 'w2',
+              subject: 'Français',
+              code: 'FR',
+              room: 'B204',
+              to: 0.75,
+            },
           ],
         },
         { courses: [{ id: 'w3', subject: 'Mathématiques', code: 'MA' }] },
@@ -829,8 +835,13 @@ export class SchoolDayPage {
             { subject: 'Italien', room: 'A112' },
           ],
         },
-        { courses: [{ subject: 'Physique-chimie', room: 'Labo 2' }] },
-        { courses: [{ subject: 'EPS', room: 'Gymnase' }] },
+        {
+          courses: [
+            { subject: 'Latin', room: 'A104', to: 0.5 },
+            { subject: 'Grec', room: 'A104', from: 0.5 },
+          ],
+        },
+        { courses: [{ subject: 'EPS', room: 'Gymnase', to: 0.75 }] },
       ],
     },
   ];

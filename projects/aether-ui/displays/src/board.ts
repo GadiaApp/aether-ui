@@ -20,6 +20,9 @@ const SHORT_TEXT = 140;
 /** Characters that the column of the classes has room for */
 const SHORT_NAME = 6;
 
+/** Letters of a name of room: most are like "B204", and few are longer than "Laboratoire 2" */
+const ROOM_LETTERS = { least: 4, most: 14 };
+
 const TAG_ICONS: Record<CourseChange, IconName> = {
   added: 'plus',
   cancelled: 'prohibit',
@@ -112,17 +115,19 @@ export interface BoardLesson {
   plain?: boolean;
   /** Name of the substitute */
   substitute?: string;
+  /** When it is not at the hour of its column: "Jusqu'à 10 h 30", or its start among several */
+  time?: string;
 }
 
 export interface BoardRoom {
   room: string;
-  /** One for each hour. A null is a free room */
-  lessons: (BoardLesson | null)[];
+  /** One for each hour, or two that follow each other in it. A null is a free room */
+  lessons: (BoardLesson | BoardLesson[] | null)[];
 }
 
 /**
  * Rooms of a floor, for the next two or three hours. It is a panel by itself: the hours are its
- * title.
+ * title. The column of the rooms is as wide as the longest name, and a lesson can take two lines.
  */
 @Component({
   selector: 'ae-room-board',
@@ -142,23 +147,55 @@ export interface BoardRoom {
           <tr>
             <th scope="row">{{ line.room }}</th>
             @for (cell of line.cells; track cell.key) {
-              @if (cell.lesson; as lesson) {
-                <td
-                  [class]="lesson.color"
-                  [class.is-cancelled]="lesson.cancelled"
-                >
-                  <span class="ae-screenboard__lesson">
-                    <strong>{{ lesson.classroom }}</strong> {{ lesson.subject }}
-                  </span>
-                  @if (lesson.cancelled) {
-                    <strong class="ae-screenboard__note"
-                      ><ae-icon weight="bold" name="prohibit" />Annulé</strong
+              @if (cell.lessons.length) {
+                <td [class.is-shared]="cell.lessons.length > 1">
+                  @for (lesson of cell.lessons; track $index) {
+                    <div
+                      [class]="'ae-screenboard__item ' + lesson.color"
+                      [class.is-cancelled]="lesson.cancelled"
                     >
-                  } @else if (lesson.substitute) {
-                    <strong class="ae-screenboard__note"
-                      ><ae-icon weight="bold" name="user-switch" />Avec
-                      {{ lesson.substitute }}</strong
-                    >
+                      @if (cell.lessons.length > 1) {
+                        <span class="ae-screenboard__lesson">
+                          @if (lesson.time) {
+                            <span class="ae-screenboard__time">{{
+                              lesson.time
+                            }}</span>
+                            &ngsp;
+                          }
+                          <strong>{{ lesson.classroom }}</strong>
+                          {{ lesson.cancelled ? 'Annulé' : lesson.subject }}
+                        </span>
+                      } @else {
+                        <span class="ae-screenboard__lesson">
+                          @if (lesson.time && lesson.substitute) {
+                            <span class="ae-screenboard__time">{{
+                              lesson.time
+                            }}</span>
+                            &ngsp;
+                          }
+                          <strong>{{ lesson.classroom }}</strong>
+                          {{ lesson.subject }}
+                        </span>
+                        @if (
+                          lesson.cancelled || lesson.time || lesson.substitute
+                        ) {
+                          <strong class="ae-screenboard__note">
+                            @if (lesson.cancelled) {
+                              <ae-icon weight="bold" name="prohibit" />Annulé
+                            } @else {
+                              @if (lesson.substitute) {
+                                <ae-icon weight="bold" name="user-switch" />Avec
+                                {{ lesson.substitute }}
+                              } @else {
+                                <ae-icon weight="bold" name="clock" />{{
+                                  lesson.time
+                                }}
+                              }
+                            }
+                          </strong>
+                        }
+                      }
+                    </div>
                   }
                 </td>
               } @else {
@@ -171,25 +208,34 @@ export interface BoardRoom {
     </table>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ae-screenpanel ae-screenboard' },
+  host: {
+    class: 'ae-screenpanel ae-screenboard',
+    '[style.--room-letters]': 'letters()',
+  },
 })
 export class AeRoomBoard {
   readonly label = input('Cours par salle');
   readonly hours = input.required<string[]>();
   readonly rooms = input.required<BoardRoom[]>();
 
+  protected readonly letters = computed(() => {
+    const { least, most } = ROOM_LETTERS;
+    const longest = Math.max(...this.rooms().map(({ room }) => room.length));
+    return Math.min(Math.max(longest, least), most);
+  });
+
   /** Another lesson at the same hour is a new cell, which comes in */
   protected readonly shown = computed(() =>
     this.rooms().map(({ room, lessons }) => ({
       room,
-      cells: lessons.map((lesson, hour) => ({
-        key: `${hour} ${JSON.stringify(lesson)}`,
-        lesson: lesson && {
+      cells: lessons.map((found, hour) => ({
+        key: `${hour} ${JSON.stringify(found)}`,
+        lessons: [found ?? []].flat().map((lesson) => ({
           ...lesson,
           color: lesson.plain
             ? ''
             : subjectClass(lesson.code ?? lesson.subject, lesson.color),
-        },
+        })),
       })),
     })),
   );

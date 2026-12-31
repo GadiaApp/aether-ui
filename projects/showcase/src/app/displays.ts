@@ -971,10 +971,37 @@ export class DisplaysPage {
         { classroom: '1re C', subject: 'Français', color: 2 },
       ],
     },
-    { room: 'B202', lessons: [null, null] },
+    {
+      room: 'Laboratoire 2',
+      lessons: [
+        [
+          {
+            classroom: '1re A',
+            subject: 'SVT',
+            color: 9,
+            time: '10 h 05',
+          },
+          {
+            classroom: 'Tle C',
+            subject: 'Physique-chimie',
+            color: 5,
+            time: '10 h 35',
+          },
+        ],
+        null,
+      ],
+    },
     {
       room: 'B203',
-      lessons: [{ classroom: '2de G', subject: 'Espagnol', color: 7 }, null],
+      lessons: [
+        {
+          classroom: '2de G',
+          subject: 'Espagnol',
+          color: 7,
+          time: 'Jusqu’à 10 h 30',
+        },
+        null,
+      ],
     },
     {
       room: 'B204',

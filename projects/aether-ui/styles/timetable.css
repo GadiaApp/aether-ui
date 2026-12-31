@@ -989,9 +989,16 @@
   .ae-overview__table .is-chosen {
     background: var(--color-accent-subtle);
   }
-  .ae-overview__table td > .ae-course {
+  .ae-overview__line {
+    display: grid;
+    grid-template-columns: repeat(240, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    align-items: start;
+    row-gap: 2px;
+  }
+  .ae-overview__line > .ae-course {
     gap: 0;
-    width: 100%;
+    min-width: 0;
     min-height: 42px;
     padding: 4px 6px 3px 11px;
     border-radius: 7px;
@@ -999,9 +1006,6 @@
   .ae-overview__table td .ae-course__meta > span:first-child:not(:last-child) {
     flex: none;
     max-width: 75%;
-  }
-  .ae-overview__table td > .ae-course + .ae-course {
-    margin-top: 2px;
   }
   .ae-overview__free {
     display: flex;
@@ -1321,9 +1325,6 @@
     margin: 0;
     padding: 2px 4px;
   }
-  .ae-oversheet__lesson + .ae-oversheet__lesson {
-    margin-top: 2px;
-  }
   .ae-overview__name {
     padding: 4px 0;
     font: inherit;
@@ -1343,7 +1344,7 @@
     .ae-overview__hour,
     .ae-overview__name,
     .ae-overview__cell--open,
-    .ae-overview__table td > .ae-course {
+    .ae-overview__table .ae-overview__line > .ae-course {
       min-height: 44px;
     }
     .ae-overview__table tbody th {

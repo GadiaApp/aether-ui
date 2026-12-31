@@ -26,6 +26,40 @@ export interface OverviewCourse {
   variant?: CourseVariant;
   /** Not a course, such as a booked room: it has no colour, and only its preview */
   plain?: boolean;
+  /** Where it starts in its slot, from 0 to 1, when it is not with the first column */
+  from?: number;
+  /** Where it ends in its slot, from 0 to 1, when it is not with the last column */
+  to?: number;
+}
+
+/** Fine enough to tell five minutes from ten in a slot of several hours */
+const TRACKS = 240;
+
+/**
+ * Where a course is in its slot. Two courses that follow each other are side by side, and those at
+ * the same time are one under the other.
+ */
+function tracksOf({ from = 0, to = 1 }: Pick<OverviewCourse, 'from' | 'to'>) {
+  const first = Math.min(Math.round(from * TRACKS), TRACKS - 1);
+  const last = Math.max(Math.round(to * TRACKS), first + 1);
+  return `${first + 1} / ${last + 1}`;
+}
+
+/** Courses that share a moment go together: a narrow slot only shows the first of them */
+function groupCourses(courses: OverviewCourse[]) {
+  const groups: { from: number; to: number; courses: OverviewCourse[] }[] = [];
+  const inOrder = [...courses].sort(
+    (one, other) => (one.from ?? 0) - (other.from ?? 0),
+  );
+  for (const course of inOrder) {
+    const { from = 0, to = 1 } = course;
+    const before = groups.at(-1);
+    if (before && from < before.to) {
+      before.to = Math.max(before.to, to);
+      before.courses.push(course);
+    } else groups.push({ from, to, courses: [course] });
+  }
+  return groups;
 }
 
 /**
@@ -100,41 +134,47 @@ export interface OverviewRow {
                   [attr.colspan]="slot.columns ?? null"
                   [class.is-chosen]="slot.chosen"
                 >
-                  @for (course of slot.courses; track $index) {
-                    @if (readOnly() || course.plain) {
-                      <ae-course
-                        size="compact"
-                        [plain]="course.plain ?? false"
-                        [attr.data-preview]="preview() ? course.id : null"
-                        [subject]="course.subject"
-                        [code]="course.code"
-                        [color]="course.color"
-                        [room]="course.room"
-                        [teacher]="course.teacher"
-                        [variant]="course.variant ?? 'normal'"
-                      />
-                    } @else {
-                      <button
-                        aeCourse
-                        type="button"
-                        data-item
-                        size="compact"
-                        class="ae-course--interactive"
-                        [class.is-selected]="
-                          course.id && course.id === chosenId()
-                        "
-                        [attr.aria-expanded]="course.id === chosenId()"
-                        [attr.data-preview]="preview() ? course.id : null"
-                        [subject]="course.subject"
-                        [code]="course.code"
-                        [color]="course.color"
-                        [room]="course.room"
-                        [teacher]="course.teacher"
-                        [variant]="course.variant ?? 'normal'"
-                        (click)="chosen.emit(course)"
-                      ></button>
-                    }
-                  } @empty {
+                  @if (slot.courses.length) {
+                    <div class="ae-overview__line">
+                      @for (course of slot.courses; track $index) {
+                        @if (readOnly() || course.plain) {
+                          <ae-course
+                            size="compact"
+                            [style.grid-column]="tracksOf(course)"
+                            [plain]="course.plain ?? false"
+                            [attr.data-preview]="preview() ? course.id : null"
+                            [subject]="course.subject"
+                            [code]="course.code"
+                            [color]="course.color"
+                            [room]="course.room"
+                            [teacher]="course.teacher"
+                            [variant]="course.variant ?? 'normal'"
+                          />
+                        } @else {
+                          <button
+                            aeCourse
+                            type="button"
+                            data-item
+                            size="compact"
+                            [style.grid-column]="tracksOf(course)"
+                            class="ae-course--interactive"
+                            [class.is-selected]="
+                              course.id && course.id === chosenId()
+                            "
+                            [attr.aria-expanded]="course.id === chosenId()"
+                            [attr.data-preview]="preview() ? course.id : null"
+                            [subject]="course.subject"
+                            [code]="course.code"
+                            [color]="course.color"
+                            [room]="course.room"
+                            [teacher]="course.teacher"
+                            [variant]="course.variant ?? 'normal'"
+                            (click)="chosen.emit(course)"
+                          ></button>
+                        }
+                      }
+                    </div>
+                  } @else {
                     <span
                       [class.ae-overview__free]="slot.chosen"
                       [class.ae-sr]="!slot.chosen"
@@ -181,6 +221,7 @@ export class AeOverviewTable {
   /** The name of a line can be pressed, to open what it names */
   readonly opensRows = input(false, { transform: booleanAttribute });
   readonly rowChosen = output<OverviewRow>();
+  protected readonly tracksOf = tracksOf;
 
   protected readonly shown = computed(() =>
     this.rows().map((row) => {
@@ -266,48 +307,57 @@ const describeCourse = ({ subject, room, teacher, variant }: OverviewCourse) =>
                   [attr.colspan]="slot.columns ?? null"
                   [class.ae-overview__firsthour]="slot.isFirst"
                 >
-                  @if (slot.courses[0]; as course) {
-                    @if (
-                      pressable() && !course.plain && slot.courses.length === 1
-                    ) {
-                      <button
-                        type="button"
-                        data-item
-                        class="ae-overview__cell ae-overview__cell--open"
-                        [class.is-selected]="course.id === chosenId()"
-                        [attr.aria-expanded]="course.id === chosenId()"
-                        [attr.data-preview]="preview() ? course.id : null"
-                        (click)="chosen.emit(course)"
-                      >
-                        <ng-container
-                          [ngTemplateOutlet]="cell"
-                          [ngTemplateOutletContext]="{
-                            $implicit: slot,
-                            course,
-                          }"
-                        />
-                      </button>
-                    } @else {
-                      <span
-                        class="ae-overview__cell"
-                        [attr.title]="preview() ? null : slot.title"
-                        [attr.data-preview]="
-                          preview()
-                            ? slot.courses.length > 1
-                              ? slot.key
-                              : course.id
-                            : null
-                        "
-                      >
-                        <ng-container
-                          [ngTemplateOutlet]="cell"
-                          [ngTemplateOutletContext]="{
-                            $implicit: slot,
-                            course,
-                          }"
-                        />
-                      </span>
-                    }
+                  @if (slot.groups.length) {
+                    <div class="ae-overview__line">
+                      @for (group of slot.groups; track group.key) {
+                        @let course = group.courses[0];
+                        @if (
+                          pressable() &&
+                          !course.plain &&
+                          group.courses.length === 1
+                        ) {
+                          <button
+                            type="button"
+                            data-item
+                            class="ae-overview__cell ae-overview__cell--open"
+                            [class.is-selected]="course.id === chosenId()"
+                            [style.grid-column]="tracksOf(group)"
+                            [attr.aria-expanded]="course.id === chosenId()"
+                            [attr.data-preview]="preview() ? course.id : null"
+                            (click)="chosen.emit(course)"
+                          >
+                            <ng-container
+                              [ngTemplateOutlet]="cell"
+                              [ngTemplateOutletContext]="{
+                                $implicit: group,
+                                course,
+                              }"
+                            />
+                          </button>
+                        } @else {
+                          <span
+                            class="ae-overview__cell"
+                            [style.grid-column]="tracksOf(group)"
+                            [attr.title]="preview() ? null : group.title"
+                            [attr.data-preview]="
+                              preview()
+                                ? group.courses.length > 1
+                                  ? group.key
+                                  : course.id
+                                : null
+                            "
+                          >
+                            <ng-container
+                              [ngTemplateOutlet]="cell"
+                              [ngTemplateOutletContext]="{
+                                $implicit: group,
+                                course,
+                              }"
+                            />
+                          </span>
+                        }
+                      }
+                    </div>
                   }
                 </td>
               }
@@ -362,6 +412,8 @@ export class AeOverviewWeek {
   readonly opensRows = input(false, { transform: booleanAttribute });
   readonly rowChosen = output<OverviewRow>();
 
+  protected readonly tracksOf = tracksOf;
+
   protected readonly hours = computed(() =>
     this.days().flatMap(({ hours }) =>
       hours.map((hour, index) => ({
@@ -379,8 +431,11 @@ export class AeOverviewWeek {
         return {
           ...slot,
           isFirst,
-          key: `${row.id} ${index}`,
-          title: slot.courses.map(describeCourse).join('. '),
+          groups: groupCourses(slot.courses).map((group, place) => ({
+            ...group,
+            key: `${row.id} ${index} ${place}`,
+            title: group.courses.map(describeCourse).join('. '),
+          })),
         };
       });
       return { ...row, slots };
@@ -392,6 +447,7 @@ export class AeOverviewWeek {
       new Map<string, ItemPreview>(
         this.shown().flatMap(({ slots }) =>
           slots
+            .flatMap(({ groups }) => groups)
             .filter(({ courses }) => courses.length > 1)
             .map(({ key, courses }) => [
               key,
@@ -433,23 +489,26 @@ export class AeOverviewWeek {
             <th scope="row">{{ row.label }}</th>
             @for (slot of row.slots; track $index) {
               <td [attr.colspan]="slot.columns ?? null">
-                @for (course of slot.courses; track $index) {
-                  <p
-                    [class]="'ae-oversheet__lesson ' + colorOf(course)"
-                    [class.is-cancelled]="course.variant === 'cancelled'"
-                  >
-                    @if (course.variant === 'cancelled') {
-                      <s>{{ course.subject }}</s> <strong> ANNULÉ</strong>
-                    } @else {
-                      <strong>{{ course.subject }}</strong><br />{{
-                        placeOf(course)
-                      }}
-                      @if (course.variant === 'substitute') {
-                        <strong>(R)</strong>
+                <div class="ae-overview__line">
+                  @for (course of slot.courses; track $index) {
+                    <p
+                      [style.grid-column]="tracksOf(course)"
+                      [class]="'ae-oversheet__lesson ' + colorOf(course)"
+                      [class.is-cancelled]="course.variant === 'cancelled'"
+                    >
+                      @if (course.variant === 'cancelled') {
+                        <s>{{ course.subject }}</s> <strong> ANNULÉ</strong>
+                      } @else {
+                        <strong>{{ course.subject }}</strong><br />{{
+                          placeOf(course)
+                        }}
+                        @if (course.variant === 'substitute') {
+                          <strong>(R)</strong>
+                        }
                       }
-                    }
-                  </p>
-                }
+                    </p>
+                  }
+                </div>
               </td>
             }
           </tr>
@@ -471,6 +530,7 @@ export class AeOverviewSheet {
   readonly hours = input.required<string[]>();
   readonly rows = input.required<OverviewRow[]>();
 
+  protected readonly tracksOf = tracksOf;
   protected readonly colorOf = ({
     code,
     subject,
