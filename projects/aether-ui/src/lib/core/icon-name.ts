@@ -137,6 +137,7 @@ export type IconName =
   | 'swap'
   | 'table'
   | 'target'
+  | 'train'
   | 'trash'
   | 'trend-down'
   | 'trend-up'

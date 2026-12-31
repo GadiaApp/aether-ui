@@ -506,6 +506,7 @@ const poster = (width: number, height: number, title: string) =>
               @for (bus of buses.slice(0, 3); track $index) {
                 <ae-departure-row
                   [line]="bus.line"
+                  [icon]="bus.icon"
                   [color]="bus.color"
                   [textColor]="bus.textColor"
                   [round]="bus.round"
@@ -614,6 +615,7 @@ const poster = (width: number, height: number, title: string) =>
               @for (bus of buses; track $index) {
                 <ae-departure-row
                   [line]="bus.line"
+                  [icon]="bus.icon"
                   [color]="bus.color"
                   [textColor]="bus.textColor"
                   [round]="bus.round"
@@ -1189,6 +1191,7 @@ export class DisplaysPage {
   ];
   protected readonly buses: {
     line: string;
+    icon?: IconName;
     color?: string;
     textColor?: string;
     round?: boolean;
@@ -1214,6 +1217,7 @@ export class DisplaysPage {
     },
     {
       line: 'Train',
+      icon: 'train',
       destination: 'Bordeaux Saint-Jean',
       minutes: 49,
       time: '10 h 47',
