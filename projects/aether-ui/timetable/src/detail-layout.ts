@@ -134,6 +134,18 @@ export type DetailKind = 'drawer' | 'popover';
         [id]="bodyId"
         [attr.aria-label]="heading()"
       >
+        @if (origin() && !step()) {
+          <button
+            aeButton
+            variant="quiet"
+            size="sm"
+            icon="arrow-left"
+            class="ae-detail__origin"
+            (click)="returned.emit()"
+          >
+            {{ origin() }}
+          </button>
+        }
         @if (statuses().length) {
           <ul class="ae-detail__statuses">
             @for (shown of statuses(); track shown.label) {
@@ -211,6 +223,9 @@ export class AeDetailLayout {
   readonly state = input<DetailState>('ready');
   /** What follows an action, in the same place. It brings a button to go back */
   readonly step = input<string>();
+  /** Where it was picked, such as "Les 4 cours". It brings a button to go back there */
+  readonly origin = input<string>();
+  readonly returned = output<void>();
   readonly closed = output<void>();
   readonly back = output<void>();
   readonly retried = output<void>();
@@ -276,13 +291,19 @@ export class AeDetailLayout {
   /** It follows what was pressed, and closes once that has left the screen */
   private place() {
     const lookup = this.lookup()?.nativeElement;
-    const opener = this.opener() ?? this.findOpen();
+    const opener = this.findOpener();
     this.stop?.();
     if (!lookup || !opener) return;
     this.stop = keepNear(opener, lookup, {
       ...BESIDE,
       gone: () => this.closed.emit(),
     });
+  }
+
+  /** What was pressed can be gone, such as the line of a list that has closed */
+  private findOpener() {
+    const known = this.opener();
+    return known?.checkVisibility() ? known : this.findOpen();
   }
 
   /** Something else than what is read can open the detail, such as a list of changes */
@@ -302,7 +323,7 @@ export class AeDetailLayout {
   /** What was pressed with the keyboard leads to the detail. The mouse stays where it is */
   private show(lookup: HTMLElement) {
     lookup.showPopover();
-    if (this.opener()?.matches(':focus-visible')) this.focus(this.bodyId);
+    if (this.findOpener()?.matches(':focus-visible')) this.focus(this.bodyId);
   }
 
   private leave(lookup: HTMLElement) {

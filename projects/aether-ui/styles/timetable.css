@@ -1092,13 +1092,85 @@
     padding-right: 0;
     text-overflow: clip;
   }
-  .ae-overview__more {
-    position: absolute;
-    right: 1px;
-    bottom: 0;
-    font-size: 0.5625rem;
+  .ae-overview__cell > .ae-course + .ae-course {
+    margin-top: 1px;
+  }
+  .ae-overview__crowd {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    width: 100%;
+    height: 28px;
+    overflow: hidden;
+    background: var(--color-surface-sunken);
+    border-radius: var(--radius-xs);
+  }
+  .ae-overview__crowd:hover {
+    box-shadow: inset 0 0 0 var(--stroke-hairline) var(--color-border-strong);
+  }
+  .ae-overview__crowd.is-selected {
+    outline: var(--stroke-medium) solid var(--color-content);
+    outline-offset: 1px;
+  }
+  .ae-overview__band {
+    flex: 0 0 3px;
+    align-self: stretch;
+    background: var(--subject, var(--color-border-strong));
+  }
+  .ae-overview__count {
+    flex: 1;
+    font-size: var(--text-micro-size);
     font-weight: var(--weight-bold);
-    line-height: 1.2;
+    line-height: 1;
+    text-align: center;
+  }
+  .ae-crowd[popover] {
+    width: min(20rem, 100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    overflow: auto;
+  }
+  .ae-crowd__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ae-crowd__one {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-md);
+    width: 100%;
+    min-height: var(--target-min);
+    padding: var(--space-1) var(--space-3);
+    padding-left: calc(var(--space-3) + var(--course-spine-width));
+    overflow: hidden;
+    text-align: left;
+    border: var(--stroke-hairline) solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
+  .ae-crowd__one::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--course-spine-width);
+    background: var(--subject, var(--color-border-strong));
+  }
+  button.ae-crowd__one:hover {
+    background: var(--subject-surface);
+  }
+  .ae-crowd__main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .ae-detail__origin {
+    align-self: flex-start;
+    margin-left: calc(-1 * var(--space-3));
   }
   .ae-schedule {
     --timetable-gutter-width: 68px;

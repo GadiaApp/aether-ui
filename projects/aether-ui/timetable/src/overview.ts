@@ -1,14 +1,20 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
+  inject,
+  Injector,
   input,
   model,
   output,
+  signal,
+  viewChild,
 } from '@angular/core';
-import { AeIcon, subjectClass } from '@gadia/aether-ui';
+import { AeIcon, AePopover, subjectClass } from '@gadia/aether-ui';
 
 import { AePreviewGroup, ItemPreview } from './preview';
 import { AeRoving } from './roving';
@@ -23,6 +29,8 @@ export interface OverviewCourse {
   color?: number;
   room?: string;
   teacher?: string;
+  /** Told only where there is room, such as the name of a group */
+  detail?: string;
   variant?: CourseVariant;
   /** Not a course, such as a booked room: it has no colour, and only its preview */
   plain?: boolean;
@@ -251,12 +259,30 @@ const describeCourse = ({ subject, room, teacher, variant }: OverviewCourse) =>
     .filter(Boolean)
     .join(', ');
 
+const VARIANT_WORDS: Partial<Record<CourseVariant, string>> = {
+  cancelled: 'Annulé',
+  substitute: 'Remplacement',
+  moved: 'Déplacé',
+};
+
+/** More bands would be too thin to tell their colours */
+const MOST_BANDS = 4;
+
+interface Crowd {
+  key: string;
+  /** "Mardi 9 mars, 8 h" */
+  when: string;
+  courses: OverviewCourse[];
+}
+
 /**
  * The same lines for a whole week. A course only has its code: its text says everything else.
+ * Courses at the same time are bands of colour with their number, and a press lists them. When
+ * nothing can be pressed, as on paper, their codes are one under the other.
  */
 @Component({
   selector: 'ae-overview-week',
-  imports: [AeCourse, AePreviewGroup, NgTemplateOutlet],
+  imports: [AeCourse, AePopover, AePreviewGroup, NgTemplateOutlet],
   hostDirectives: [AeRoving],
   template: `
     <ae-preview-group [content]="previewOf" [hideFor]="chosenId()">
@@ -324,15 +350,44 @@ const describeCourse = ({ subject, room, teacher, variant }: OverviewCourse) =>
                             [style.grid-column]="tracksOf(group)"
                             [attr.aria-expanded]="course.id === chosenId()"
                             [attr.data-preview]="preview() ? course.id : null"
-                            (click)="chosen.emit(course)"
+                            (click)="press(course)"
                           >
                             <ng-container
                               [ngTemplateOutlet]="cell"
-                              [ngTemplateOutletContext]="{
-                                $implicit: group,
-                                course,
-                              }"
+                              [ngTemplateOutletContext]="{ $implicit: group }"
                             />
+                          </button>
+                        } @else if (pressable() && group.courses.length > 1) {
+                          <button
+                            type="button"
+                            data-item
+                            class="ae-overview__crowd"
+                            aria-haspopup="dialog"
+                            [class.is-selected]="holdsOpen(group)"
+                            [style.grid-column]="tracksOf(group)"
+                            [attr.aria-expanded]="holdsOpen(group)"
+                            [attr.data-crowd]="group.key"
+                            [attr.data-preview]="preview() ? group.key : null"
+                            (pointerdown)="noticePress(group)"
+                            (click)="toggle(group)"
+                          >
+                            @for (
+                              one of group.courses.slice(0, mostBands);
+                              track $index
+                            ) {
+                              <span
+                                [class]="'ae-overview__band ' + bandOf(one)"
+                              ></span>
+                            }
+                            <span
+                              class="ae-overview__count"
+                              aria-hidden="true"
+                              >{{ group.courses.length }}</span
+                            >
+                            <span class="ae-sr"
+                              >{{ group.courses.length }} cours :
+                              {{ group.title }}</span
+                            >
                           </button>
                         } @else {
                           <span
@@ -349,10 +404,7 @@ const describeCourse = ({ subject, room, teacher, variant }: OverviewCourse) =>
                           >
                             <ng-container
                               [ngTemplateOutlet]="cell"
-                              [ngTemplateOutletContext]="{
-                                $implicit: group,
-                                course,
-                              }"
+                              [ngTemplateOutletContext]="{ $implicit: group }"
                             />
                           </span>
                         }
@@ -366,20 +418,63 @@ const describeCourse = ({ subject, room, teacher, variant }: OverviewCourse) =>
         </tbody>
       </table>
     </ae-preview-group>
-    <ng-template #cell let-slot let-course="course">
-      <ae-course
-        size="tiny"
-        aria-hidden="true"
-        [plain]="course.plain ?? false"
-        [subject]="course.subject"
-        [code]="course.code"
-        [color]="course.color"
-        [variant]="course.variant ?? 'normal'"
-      />
-      @if (slot.courses.length > 1) {
-        <span class="ae-overview__more" aria-hidden="true"
-          >+{{ slot.courses.length - 1 }}</span
-        >
+    <ae-popover
+      #list
+      class="ae-crowd"
+      [heading]="(crowd()?.courses?.length ?? 0) + ' cours en même temps'"
+      (toggle)="listed.set($event.newState === 'open')"
+    >
+      @if (crowd(); as shown) {
+        <p class="ae-small ae-muted">{{ shown.when }}</p>
+        <ul class="ae-crowd__list">
+          @for (one of shown.courses; track $index) {
+            <li>
+              @if (one.plain) {
+                <div class="ae-crowd__one">
+                  <ng-container
+                    [ngTemplateOutlet]="words"
+                    [ngTemplateOutletContext]="{ $implicit: one }"
+                  />
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  [class]="'ae-crowd__one ' + colorOf(one)"
+                  (click)="pick(shown, one)"
+                >
+                  <ng-container
+                    [ngTemplateOutlet]="words"
+                    [ngTemplateOutletContext]="{ $implicit: one }"
+                  />
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </ae-popover>
+    <ng-template #words let-one>
+      <span class="ae-crowd__main">
+        <strong>{{ one.subject }}</strong>&ngsp;
+        @if (saysOf(one); as text) {
+          <span class="ae-small ae-muted">{{ text }}</span>
+        }
+      </span>
+      @if (one.room) {
+        &ngsp;<span>{{ one.room }}</span>
+      }
+    </ng-template>
+    <ng-template #cell let-slot>
+      @for (course of slot.courses; track $index) {
+        <ae-course
+          size="tiny"
+          aria-hidden="true"
+          [plain]="course.plain ?? false"
+          [subject]="course.subject"
+          [code]="course.code"
+          [color]="course.color"
+          [variant]="course.variant ?? 'normal'"
+        />
       }
       <span class="ae-sr">{{ slot.title }}</span>
     </ng-template>
@@ -399,7 +494,7 @@ export class AeOverviewWeek {
   readonly days = input.required<OverviewDay[]>();
   /** The slots of a line follow those of all the days, one after the other */
   readonly rows = input.required<OverviewRow[]>();
-  /** A course opens its detail, when it is alone in its slot */
+  /** A course opens its detail. Those at the same time open their list first */
   readonly pressable = input(false, { transform: booleanAttribute });
   readonly chosen = output<OverviewCourse>();
   /** The course whose detail is open */
@@ -413,10 +508,35 @@ export class AeOverviewWeek {
   readonly rowChosen = output<OverviewRow>();
 
   protected readonly tracksOf = tracksOf;
+  protected readonly mostBands = MOST_BANDS;
+  protected readonly colorOf = ({ code, subject, color }: OverviewCourse) =>
+    subjectClass(code ?? subject, color);
+  protected readonly bandOf = (course: OverviewCourse) =>
+    course.plain || course.variant === 'cancelled' ? '' : this.colorOf(course);
+  protected readonly saysOf = ({ teacher, detail, variant }: OverviewCourse) =>
+    [VARIANT_WORDS[variant ?? 'normal'], teacher, detail]
+      .filter(Boolean)
+      .join(', ');
+
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+  private readonly list = viewChild.required<AePopover>('list');
+  protected readonly crowd = signal<Crowd | null>(null);
+  protected readonly listed = signal(false);
+  /** The courses among which the open one was picked */
+  private readonly origin = signal<Crowd | null>(null);
+  /** Names the list that the open course comes from, to go back to it: see "reopen" */
+  readonly originLabel = computed(() => {
+    const count = this.origin()?.courses.length;
+    return count ? `Les ${count} cours` : undefined;
+  });
+  /** The list that was open when its own button was pressed: the browser closes it first */
+  private pressed: string | null = null;
 
   protected readonly hours = computed(() =>
-    this.days().flatMap(({ hours }) =>
+    this.days().flatMap(({ label: day, hours }) =>
       hours.map((hour, index) => ({
+        when: `${day}, ${hour}`,
         label: allowTwoLines(hour),
         isFirst: index === 0,
       })),
@@ -426,7 +546,7 @@ export class AeOverviewWeek {
     this.rows().map((row) => {
       let next = 0;
       const slots = row.slots.map((slot, index) => {
-        const isFirst = this.hours()[next]?.isFirst ?? false;
+        const { isFirst = false, when = '' } = this.hours()[next] ?? {};
         next += slot.columns ?? 1;
         return {
           ...slot,
@@ -434,6 +554,7 @@ export class AeOverviewWeek {
           groups: groupCourses(slot.courses).map((group, place) => ({
             ...group,
             key: `${row.id} ${index} ${place}`,
+            when,
             title: group.courses.map(describeCourse).join('. '),
           })),
         };
@@ -441,7 +562,63 @@ export class AeOverviewWeek {
       return { ...row, slots };
     }),
   );
-  /** A place with several courses only has room for the code of the first one */
+  protected holdsOpen({ key, courses }: Crowd) {
+    const id = this.chosenId();
+    return (
+      (this.listed() && this.crowd()?.key === key) ||
+      (id !== null && courses.some((one) => one.id === id))
+    );
+  }
+
+  protected press(course: OverviewCourse) {
+    this.origin.set(null);
+    this.chosen.emit(course);
+  }
+
+  protected noticePress({ key }: Crowd) {
+    this.pressed = this.isListed() && this.crowd()?.key === key ? key : null;
+  }
+
+  protected toggle(crowd: Crowd) {
+    const wasOpen = this.pressed === crowd.key;
+    this.pressed = null;
+    if (this.isListed()) this.list().element.hidePopover();
+    if (!wasOpen) this.show(crowd);
+  }
+
+  protected pick(crowd: Crowd, course: OverviewCourse) {
+    this.list().element.hidePopover();
+    this.origin.set(crowd);
+    this.chosen.emit(course);
+  }
+
+  /** Lists again the courses among which the last one was picked */
+  reopen() {
+    const origin = this.origin();
+    if (origin) this.show(origin);
+  }
+
+  private isListed() {
+    return this.list().element.matches(':popover-open');
+  }
+
+  private show(crowd: Crowd) {
+    this.crowd.set(crowd);
+    afterNextRender(
+      () => {
+        const buttons = this.host.querySelectorAll<HTMLElement>('[data-crowd]');
+        const button = [...buttons].find(
+          ({ dataset }) => dataset['crowd'] === crowd.key,
+        );
+        if (!button) return;
+        this.list().attach(button);
+        this.list().element.showPopover();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** What a place with several courses says under the mouse */
   private readonly crowded = computed(
     () =>
       new Map<string, ItemPreview>(
