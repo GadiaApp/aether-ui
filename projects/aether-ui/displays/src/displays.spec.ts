@@ -29,6 +29,8 @@ import {
 
 import displaySheet from '../../styles/displays.css' with { loader: 'text' };
 
+import { signColors } from './line-sign';
+
 @Component({
   imports: [
     AeCountdownDate,
@@ -775,5 +777,26 @@ describe('the list of the free rooms', () => {
     const { heights, whole } = await draw([1]);
     expect(heights[0]).toBeGreaterThan(whole / 6);
     expect(heights[0]).toBeLessThan(whole / 3);
+  });
+});
+
+describe('Sign of a line', () => {
+  it('keeps the colours of its network', () => {
+    expect(signColors('#e50040', '#ffffff')).toEqual({
+      background: '#e50040',
+      text: '#ffffff',
+    });
+    expect(signColors('#2da3dd', '#ffffff')?.text).toBe('#ffffff');
+  });
+
+  it('changes a text that nobody could read', () => {
+    expect(signColors('#ffff00', '#ffffff')?.text).toBe('#000000');
+    expect(signColors('#101010', '#000000')?.text).toBe('#ffffff');
+    expect(signColors('#ffff00')?.text).toBe('#000000');
+  });
+
+  it('is the usual one without a colour that can be read', () => {
+    for (const color of [undefined, null, '', 'red', '#fff'])
+      expect(signColors(color, '#ffffff')).toBeNull();
   });
 });
