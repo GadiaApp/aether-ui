@@ -1217,7 +1217,10 @@ export class DisplaysPage {
     },
     {
       line: 'Train',
+<<<<<<< HEAD
       icon: 'train',
+=======
+>>>>>>> origin/main
       destination: 'Bordeaux Saint-Jean',
       minutes: 49,
       time: '10 h 47',
