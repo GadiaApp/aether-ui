@@ -213,6 +213,7 @@ describe('displays', () => {
     <ae-departure-row line="4" destination="Gare" [minutes]="minutes()" />
     <ae-departure-row
       line="Train"
+      icon="train"
       destination="Bordeaux"
       time="20 h 47"
       [minutes]="0"
@@ -342,6 +343,15 @@ describe('displays of the life of a school', () => {
   it('says the hour of a train instead of its minutes', () => {
     const rows = fixture.nativeElement.querySelectorAll('.ae-screenbus__left');
     expect(rows[1].textContent).toBe('20 h 47');
+  });
+
+  it('reads aloud what an icon says of a line', () => {
+    const [bus, train] = fixture.nativeElement.querySelectorAll(
+      '.ae-screenbus__line',
+    );
+    expect(bus.textContent.trim()).toBe('Ligne 4');
+    expect(train.textContent.trim()).toBe('Train');
+    expect(train.querySelector('.ph-train')).not.toBeNull();
   });
 
   it('never announces a departure in zero minutes', async () => {

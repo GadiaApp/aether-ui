@@ -332,8 +332,15 @@ export class AeNewsItem {
       [class.is-round]="round()"
       [style.background]="sign()?.background"
       [style.color]="sign()?.text"
-      ><span class="ae-sr">Ligne </span>{{ line() }}</strong
     >
+      @if (icon(); as name) {
+        <ae-icon weight="fill" [name]="name" /><span class="ae-sr">{{
+          line()
+        }}</span>
+      } @else {
+        <span class="ae-sr">Ligne </span>{{ line() }}
+      }
+    </strong>
     &ngsp;<span class="ae-screenbus__to">
       <strong>{{ destination() }}</strong>
       @if (notice()) {
@@ -349,6 +356,8 @@ export class AeNewsItem {
 })
 export class AeDepartureRow {
   readonly line = input.required<string>();
+  /** Drawn instead of the name of the line, which is then only read aloud */
+  readonly icon = input<IconName>();
   /** Colours of the network, such as "#e50040". Without any, the sign is the usual one */
   readonly color = input<string | null>();
   readonly textColor = input<string | null>();
