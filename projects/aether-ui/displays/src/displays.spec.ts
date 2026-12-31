@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
@@ -6,10 +6,12 @@ import {
   AeChangeRow,
   AeCountdownDate,
   AeDepartureRow,
+  AeDisplayFrame,
   AeDisplayHeader,
   AeDisplayPanel,
   AeDoorScreen,
   AeEventList,
+  AeFreeRoomList,
   AeLayoutPicker,
   AeOpeningStatus,
   AePairingCode,
@@ -711,4 +713,67 @@ describe('a change whose names are long', () => {
       }
       fixture.nativeElement.remove();
     });
+});
+
+@Component({
+  imports: [AeDisplayFrame, AeDisplayHeader, AeDisplayPanel, AeFreeRoomList],
+  template: `
+    <div style="width: 1920px; height: 1080px">
+      <ae-display-frame>
+        <ae-display-header time="9 h 58" date="Mardi 9 mars" school="Lycée" />
+        <ae-display-panel heading="Salles libres">
+          <ae-free-room-list [groups]="groups()" />
+        </ae-display-panel>
+      </ae-display-frame>
+    </div>
+  `,
+})
+class FreeRooms {
+  readonly counts = signal([6]);
+  readonly groups = computed(() =>
+    this.counts().map((count, site) => ({
+      label: this.counts().length > 1 ? `Site ${site}` : undefined,
+      rooms: Array.from({ length: count }, (_, index) => ({
+        room: `B${site}${index}`,
+        until: '11 h',
+      })),
+    })),
+  );
+}
+
+describe('the list of the free rooms', () => {
+  const sheet = document.createElement('style');
+  sheet.textContent = displaySheet;
+  beforeEach(() => document.head.append(sheet));
+  afterEach(() => sheet.remove());
+
+  const draw = async (counts: number[]) => {
+    const fixture = TestBed.createComponent(FreeRooms);
+    fixture.componentInstance.counts.set(counts);
+    fixture.autoDetectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    document.body.append(host);
+    await fixture.whenStable();
+    const panel = host.querySelector('ae-display-panel')!;
+    const rows = [...host.querySelectorAll('li')].map((row) =>
+      row.getBoundingClientRect(),
+    );
+    const { bottom, height: whole } = panel.getBoundingClientRect();
+    const left = bottom - rows.at(-1)!.bottom;
+    host.remove();
+    return { left, whole, heights: rows.map(({ height }) => height) };
+  };
+
+  for (const counts of [[4], [6], [8], [4, 2]])
+    it(`fills the panel with ${counts.join(' and ')} rooms`, async () => {
+      const { left, heights } = await draw(counts);
+      expect(Math.abs(left)).toBeLessThan(2);
+      expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(2);
+    });
+
+  it('does not stretch a single room over the whole panel', async () => {
+    const { heights, whole } = await draw([1]);
+    expect(heights[0]).toBeGreaterThan(whole / 6);
+    expect(heights[0]).toBeLessThan(whole / 3);
+  });
 });

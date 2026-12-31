@@ -252,7 +252,8 @@ export interface FreeRoomGroup {
 }
 
 /**
- * Rooms where pupils may work. Only give those that the school opens to them.
+ * Rooms where pupils may work. Only give those that the school opens to them. They share the height
+ * of the panel, up to twice their usual one.
  */
 @Component({
   selector: 'ae-free-room-list',
@@ -261,7 +262,7 @@ export interface FreeRoomGroup {
       @if (group.label) {
         <h3>{{ group.label }}</h3>
       }
-      <ul>
+      <ul [style.--rooms]="group.rooms.length">
         @for (place of group.rooms; track place.room) {
           <li>
             <strong>{{ place.room }}</strong>
