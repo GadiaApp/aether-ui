@@ -695,8 +695,30 @@ export class SchoolDayPage {
         { courses: [{ id: 'w3', subject: 'Mathématiques', code: 'MA' }] },
         {
           courses: [
-            { id: 'w4', subject: 'Anglais', code: 'AN', room: 'A112' },
-            { id: 'w5', subject: 'Anglais', code: 'AN', room: 'A104' },
+            {
+              id: 'w4',
+              subject: 'Anglais',
+              code: 'AN',
+              room: 'A112',
+              teacher: 'Hélène Faure',
+              detail: '2de B, groupe 1',
+            },
+            {
+              id: 'w5',
+              subject: 'Espagnol',
+              code: 'ESP',
+              room: 'A104',
+              teacher: 'Enzo Rey',
+              detail: '2de B, groupe 2',
+            },
+            {
+              id: 'w6x',
+              subject: 'Allemand',
+              code: 'ALL',
+              room: 'B201',
+              teacher: 'Zoé Leroy',
+              detail: '2de B, groupe 3',
+            },
           ],
         },
         { courses: [] },

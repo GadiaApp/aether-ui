@@ -165,13 +165,13 @@ describe('reading a timetable', () => {
     expect(days[0].getAttribute('aria-current')).toBe('date');
   });
 
-  it('shows a whole week on one line, and counts what does not fit', () => {
+  it('writes each course of a week that nobody can press', () => {
     const table = page.querySelector('ae-overview-week')!;
     const days = [...table.querySelectorAll('th[scope=colgroup]')];
     expect(days.map((day) => day.getAttribute('colspan'))).toEqual(['2', '1']);
     const cells = table.querySelectorAll('tbody td');
-    expect(textOf(cells[0])).toContain('FR');
-    expect(textOf(cells[0])).toContain('+1');
+    const codes = [...cells[0].querySelectorAll('.ae-course__subject')];
+    expect(codes.map(textOf)).toEqual(['FR', 'AN']);
     expect(cells[0].querySelector('[title]')?.getAttribute('title')).toBe(
       'Français, B204. Anglais',
     );
@@ -231,7 +231,7 @@ describe('reading a timetable', () => {
       '1 / 121',
       '121 / 241',
     ]);
-    expect(textOf(cells[1])).toContain('+1');
+    expect(cells[1].querySelectorAll('ae-course').length).toBe(2);
   });
 
   it('opens a line by its name, without a stop on each course', () => {
