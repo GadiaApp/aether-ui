@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 import { AeIcon, IconName } from '@gadia/aether-ui';
 
+import { signColors } from './line-sign';
+
 export interface DisplayEvent {
   /** For example "Jeudi 11 mars". An event of today can have its hour here */
   day: string;
@@ -325,7 +327,11 @@ export class AeNewsItem {
   selector: 'ae-departure-row',
   imports: [AeIcon],
   template: `
-    <strong class="ae-screenbus__line"
+    <strong
+      class="ae-screenbus__line"
+      [class.is-round]="round()"
+      [style.background]="sign()?.background"
+      [style.color]="sign()?.text"
       ><span class="ae-sr">Ligne </span>{{ line() }}</strong
     >
     &ngsp;<span class="ae-screenbus__to">
@@ -343,11 +349,19 @@ export class AeNewsItem {
 })
 export class AeDepartureRow {
   readonly line = input.required<string>();
+  /** Colours of the network, such as "#e50040". Without any, the sign is the usual one */
+  readonly color = input<string | null>();
+  readonly textColor = input<string | null>();
+  /** As most towns draw their trams and their metros. A long name makes it an oval */
+  readonly round = input(false, { transform: booleanAttribute });
   readonly destination = input.required<string>();
   readonly minutes = input.required<number>();
   /** What changes, for example "Arrêt déplacé place de la Mairie" */
   readonly notice = input<string>();
 
+  protected readonly sign = computed(() =>
+    signColors(this.color(), this.textColor()),
+  );
   protected readonly left = computed(() =>
     this.minutes() < 1 ? 'Maintenant' : `${this.minutes()}\u00a0min`,
   );

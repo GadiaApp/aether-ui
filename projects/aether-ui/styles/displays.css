@@ -1235,6 +1235,19 @@
     color: var(--color-surface);
     background: var(--color-content);
     border-radius: calc(14 * var(--display-unit));
+    box-shadow: 0 0 0 calc(2 * var(--display-unit)) var(--color-border);
+  }
+  .ae-screenbus__line.is-round {
+    --sign: 1.65em;
+
+    min-width: var(--sign);
+    padding: 0 0.3em;
+    margin-inline: max(
+      0px,
+      calc((var(--sign-column, 108 * var(--display-unit)) - var(--sign)) / 2)
+    );
+    line-height: var(--sign);
+    border-radius: var(--radius-pill);
   }
   .ae-screenbus__to {
     flex: 1;
@@ -1276,6 +1289,12 @@
     .ae-screen__panels
     > :not(:first-child)
     .ae-screenbus__line {
+    --sign-column: calc(84 * var(--display-unit));
+  }
+  .ae-screen:not(.ae-screen--portrait)
+    .ae-screen__panels
+    > :not(:first-child)
+    .ae-screenbus__line:not(.is-round) {
     min-width: calc(84 * var(--display-unit));
   }
   .ae-screen:not(.ae-screen--portrait)

@@ -506,6 +506,9 @@ const poster = (width: number, height: number, title: string) =>
               @for (bus of buses.slice(0, 3); track $index) {
                 <ae-departure-row
                   [line]="bus.line"
+                  [color]="bus.color"
+                  [textColor]="bus.textColor"
+                  [round]="bus.round"
                   [destination]="bus.destination"
                   [minutes]="bus.minutes"
                   [notice]="bus.notice"
@@ -610,6 +613,9 @@ const poster = (width: number, height: number, title: string) =>
               @for (bus of buses; track $index) {
                 <ae-departure-row
                   [line]="bus.line"
+                  [color]="bus.color"
+                  [textColor]="bus.textColor"
+                  [round]="bus.round"
                   [destination]="bus.destination"
                   [minutes]="bus.minutes"
                   [notice]="bus.notice"
@@ -1181,20 +1187,45 @@ export class DisplaysPage {
   ];
   protected readonly buses: {
     line: string;
+    color?: string;
+    textColor?: string;
+    round?: boolean;
     destination: string;
     minutes: number;
     notice?: string;
   }[] = [
-    { line: '4', destination: 'Gare', minutes: 3 },
-    { line: '12', destination: 'Centre-ville', minutes: 8 },
-    { line: '4', destination: 'Hôpital', minutes: 11 },
     {
-      line: '7',
+      line: 'B',
+      color: '#e50040',
+      textColor: '#ffffff',
+      round: true,
+      destination: 'Gare',
+      minutes: 3,
+    },
+    {
+      line: '2',
+      color: '#2da3dd',
+      textColor: '#ffffff',
+      destination: 'Centre-ville',
+      minutes: 8,
+    },
+    { line: '12', destination: 'Hôpital', minutes: 11 },
+    {
+      line: 'EXP',
+      color: '#ede33d',
+      textColor: '#ffffff',
       destination: 'Les Tilleuls',
       minutes: 15,
       notice: 'Arrêt déplacé place de la Mairie',
     },
-    { line: '12', destination: 'Université', minutes: 19 },
+    {
+      line: 'T3a',
+      color: '#831f82',
+      textColor: '#ffffff',
+      round: true,
+      destination: 'Université',
+      minutes: 19,
+    },
   ];
   protected readonly posters = {
     tall: poster(600, 888, 'Portes ouvertes'),
