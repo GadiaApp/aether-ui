@@ -6,6 +6,7 @@ import {
   AeChangeRow,
   AeCountdownDate,
   AeDepartureRow,
+  AeDisplayFrame,
   AeDisplayHeader,
   AeDisplayPanel,
   AeDoorScreen,
@@ -715,11 +716,16 @@ describe('a change whose names are long', () => {
 });
 
 @Component({
-  imports: [AeDisplayPanel, AeFreeRoomList],
+  imports: [AeDisplayFrame, AeDisplayHeader, AeDisplayPanel, AeFreeRoomList],
   template: `
-    <ae-display-panel heading="Salles libres">
-      <ae-free-room-list [groups]="groups()" />
-    </ae-display-panel>
+    <div style="width: 1920px; height: 1080px">
+      <ae-display-frame>
+        <ae-display-header time="9 h 58" date="Mardi 9 mars" school="Lycée" />
+        <ae-display-panel heading="Salles libres">
+          <ae-free-room-list [groups]="groups()" />
+        </ae-display-panel>
+      </ae-display-frame>
+    </div>
   `,
 })
 class FreeRooms {
@@ -737,7 +743,7 @@ class FreeRooms {
 
 describe('the list of the free rooms', () => {
   const sheet = document.createElement('style');
-  sheet.textContent = `${displaySheet} ul { margin: 0; padding: 0 }`;
+  sheet.textContent = displaySheet;
   beforeEach(() => document.head.append(sheet));
   afterEach(() => sheet.remove());
 
@@ -748,8 +754,7 @@ describe('the list of the free rooms', () => {
     const host: HTMLElement = fixture.nativeElement;
     document.body.append(host);
     await fixture.whenStable();
-    const panel = host.querySelector<HTMLElement>('ae-display-panel')!;
-    panel.style.cssText = 'height: 888px; --display-unit: 1px';
+    const panel = host.querySelector('ae-display-panel')!;
     const rows = [...host.querySelectorAll('li')].map((row) =>
       row.getBoundingClientRect(),
     );
