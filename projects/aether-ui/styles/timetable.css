@@ -2068,8 +2068,11 @@
     width: min(20rem, 100vw - 1rem);
     max-height: calc(100dvh - 1rem);
     overflow: auto;
-    border-left: var(--stroke-spine) solid
-      var(--subject, var(--color-border-strong));
+    padding-left: calc(var(--space-4) + var(--course-spine-width));
+    background:
+      linear-gradient(var(--subject, var(--color-border-strong)) 0 0) left /
+        var(--course-spine-width) 100% no-repeat,
+      var(--menu-surface);
     animation: ae-tip-in var(--duration-fast) var(--ease-standard);
   }
   .ae-lookup__head {
