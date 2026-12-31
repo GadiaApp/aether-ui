@@ -213,10 +213,7 @@ describe('displays', () => {
     <ae-departure-row line="4" destination="Gare" [minutes]="minutes()" />
     <ae-departure-row
       line="Train"
-<<<<<<< HEAD
       icon="train"
-=======
->>>>>>> origin/main
       destination="Bordeaux"
       time="20 h 47"
       [minutes]="0"
@@ -348,7 +345,6 @@ describe('displays of the life of a school', () => {
     expect(rows[1].textContent).toBe('20 h 47');
   });
 
-<<<<<<< HEAD
   it('reads aloud what an icon says of a line', () => {
     const [bus, train] = fixture.nativeElement.querySelectorAll(
       '.ae-screenbus__line',
@@ -358,8 +354,6 @@ describe('displays of the life of a school', () => {
     expect(train.querySelector('.ph-train')).not.toBeNull();
   });
 
-=======
->>>>>>> origin/main
   it('never announces a departure in zero minutes', async () => {
     expect(text('.ae-screenbus__left')).toBe('3 min');
     host.minutes.set(0);
