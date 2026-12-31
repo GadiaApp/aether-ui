@@ -303,7 +303,7 @@ export class AeDetailLayout {
   /** What was pressed can be gone, such as the line of a list that has closed */
   private findOpener() {
     const known = this.opener();
-    return known?.checkVisibility() ? known : this.findOpen();
+    return known?.getClientRects().length ? known : this.findOpen();
   }
 
   /** Something else than what is read can open the detail, such as a list of changes */
