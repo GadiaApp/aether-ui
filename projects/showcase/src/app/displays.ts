@@ -511,6 +511,7 @@ const poster = (width: number, height: number, title: string) =>
                   [round]="bus.round"
                   [destination]="bus.destination"
                   [minutes]="bus.minutes"
+                  [time]="bus.time"
                   [notice]="bus.notice"
                 />
               }
@@ -618,6 +619,7 @@ const poster = (width: number, height: number, title: string) =>
                   [round]="bus.round"
                   [destination]="bus.destination"
                   [minutes]="bus.minutes"
+                  [time]="bus.time"
                   [notice]="bus.notice"
                 />
               }
@@ -1192,6 +1194,7 @@ export class DisplaysPage {
     round?: boolean;
     destination: string;
     minutes: number;
+    time?: string;
     notice?: string;
   }[] = [
     {
@@ -1209,7 +1212,12 @@ export class DisplaysPage {
       destination: 'Centre-ville',
       minutes: 8,
     },
-    { line: '12', destination: 'Hôpital', minutes: 11 },
+    {
+      line: 'Train',
+      destination: 'Bordeaux Saint-Jean',
+      minutes: 49,
+      time: '10 h 47',
+    },
     {
       line: 'EXP',
       color: '#ede33d',

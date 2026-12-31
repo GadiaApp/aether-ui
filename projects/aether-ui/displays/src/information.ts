@@ -356,15 +356,19 @@ export class AeDepartureRow {
   readonly round = input(false, { transform: booleanAttribute });
   readonly destination = input.required<string>();
   readonly minutes = input.required<number>();
+  /** Said instead of the minutes, for example "20 h 47": a train is awaited by its hour */
+  readonly time = input<string>();
   /** What changes, for example "Arrêt déplacé place de la Mairie" */
   readonly notice = input<string>();
 
   protected readonly sign = computed(() =>
     signColors(this.color(), this.textColor()),
   );
-  protected readonly left = computed(() =>
-    this.minutes() < 1 ? 'Maintenant' : `${this.minutes()}\u00a0min`,
-  );
+  protected readonly left = computed(() => {
+    const time = this.time();
+    if (time) return time;
+    return this.minutes() < 1 ? 'Maintenant' : `${this.minutes()}\u00a0min`;
+  });
 }
 
 const WIDE = 1.2;
