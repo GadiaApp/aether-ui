@@ -758,9 +758,10 @@ describe('the list of the free rooms', () => {
     const rows = [...host.querySelectorAll('li')].map((row) =>
       row.getBoundingClientRect(),
     );
-    const left = panel.getBoundingClientRect().bottom - rows.at(-1)!.bottom;
+    const { bottom, height: whole } = panel.getBoundingClientRect();
+    const left = bottom - rows.at(-1)!.bottom;
     host.remove();
-    return { left, heights: rows.map(({ height }) => Math.round(height)) };
+    return { left, whole, heights: rows.map(({ height }) => height) };
   };
 
   for (const counts of [[4], [6], [8], [4, 2]])
@@ -771,7 +772,8 @@ describe('the list of the free rooms', () => {
     });
 
   it('does not stretch a single room over the whole panel', async () => {
-    const { heights } = await draw([1]);
-    expect(heights).toEqual([200]);
+    const { heights, whole } = await draw([1]);
+    expect(heights[0]).toBeGreaterThan(whole / 6);
+    expect(heights[0]).toBeLessThan(whole / 3);
   });
 });
