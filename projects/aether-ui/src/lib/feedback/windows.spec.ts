@@ -55,6 +55,9 @@ import { AeActions, AeFooter } from '../shared/slots';
         ><button aeMenuItem>Copier</button></ae-menu
       >
       <ae-modal id="nested" heading="Dedans" [(open)]="nested">Texte</ae-modal>
+      @if (panel()) {
+        <button id="shown">Montré</button>
+      }
     </ae-side-panel>
     <ae-card id="card">
       <ae-banner>Texte<button aeActions>Agir</button></ae-banner>
@@ -147,6 +150,16 @@ describe('windows and messages together', () => {
     await settle();
     expect(find('ae-toaster').isConnected).toBeTrue();
     expect(find('.ae-toast').offsetHeight).toBeGreaterThan(0);
+  });
+
+  it('gives the focus back when what had it goes away with the window', async () => {
+    find('#open').focus();
+    host.panel.set(true);
+    await settle();
+    find('#shown').focus();
+    host.panel.set(false);
+    await settle();
+    expect(document.activeElement).toBe(find('#open'));
   });
 
   it('gives the focus back when an open window is removed', async () => {
