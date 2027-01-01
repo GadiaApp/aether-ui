@@ -6,3 +6,4 @@ export * from './drawer';
 export * from './steps';
 export * from './frame';
 export * from './paper';
+export * from './shortcuts';

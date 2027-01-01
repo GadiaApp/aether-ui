@@ -542,3 +542,141 @@ html:has(.ae-topbar--sticky) {
   background: var(--color-accent-subtle);
   box-shadow: inset 0 0 0 2px var(--color-accent);
 }
+
+.ae-kbd {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 6px;
+  font-family: inherit;
+  font-size: var(--text-small-size);
+  font-weight: var(--weight-semibold);
+  color: var(--color-content);
+  background: var(--color-surface);
+  border: var(--stroke-hairline) solid var(--color-border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+}
+.ae-shortcutzone:focus {
+  outline: none;
+}
+.ae-card.ae-shortcuts {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+}
+.ae-shortcuts__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ae-shortcuts__list > li {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+}
+.ae-shortcuts__switch {
+  margin-left: auto;
+}
+
+/** One column after the other, as on paper */
+.ae-answers {
+  display: grid;
+  grid-template-rows: repeat(var(--ae-answers-rows), auto);
+  grid-template-columns: repeat(var(--ae-answers-columns), minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: var(--space-2);
+}
+.ae-answers__one {
+  align-items: center;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: var(--stroke-thin) solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+.ae-answers__one > .ae-check__box {
+  margin-top: 0;
+}
+.ae-answers__one.is-checked {
+  background: var(--color-accent-subtle);
+  border-color: var(--color-accent);
+}
+.ae-answers__one.is-doubtful {
+  border: 2px dashed var(--color-warning-content);
+}
+.ae-answers__doubt {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2xs);
+  color: var(--color-warning-content);
+}
+@media (max-width: 560px) {
+  .ae-answers {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+  }
+}
+
+/** A scan keeps its white paper, and its marks their dark ink, in both themes */
+.ae-region {
+  display: block;
+}
+.ae-region__frame {
+  position: relative;
+  min-height: 48px;
+}
+.ae-region__view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--neutral-0);
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 var(--stroke-hairline) var(--color-border-strong);
+}
+.ae-region__view > img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+.ae-region__mark {
+  position: absolute;
+  border: 3px dashed var(--amber-900);
+  border-radius: var(--radius-xs);
+}
+.ae-region__mark > strong {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: -3px;
+  padding: 1px 6px;
+  font-size: var(--text-small-size);
+  line-height: 1.4;
+  color: var(--neutral-0);
+  white-space: nowrap;
+  background: var(--amber-900);
+  border-radius: var(--radius-xs);
+}
+.ae-region__mark.is-low > strong {
+  top: auto;
+  bottom: calc(100% + 5px);
+}
+.ae-region__mark.is-last > strong {
+  right: -3px;
+  left: auto;
+}
+.ae-region__missing {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-control);
+}

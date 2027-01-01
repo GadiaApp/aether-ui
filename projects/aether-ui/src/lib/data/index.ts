@@ -7,3 +7,4 @@ export * from './lines';
 export * from './picks';
 export * from './counts';
 export * from './period-bars';
+export * from './picture-region';
