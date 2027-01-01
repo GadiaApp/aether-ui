@@ -143,16 +143,24 @@ a.ae-card {
   font-weight: var(--weight-semibold);
   border-bottom: var(--stroke-medium) solid transparent;
   margin-bottom: -1px;
-  transition:
-    color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard);
+  position: relative;
+  transition: color var(--duration-fast) var(--ease-standard);
 }
 .ae-tab:hover {
   color: var(--tab-label-active);
 }
 .ae-tab.is-active {
   color: var(--tab-label-active);
-  border-bottom-color: var(--tab-indicator);
+}
+/* A border of the tab itself would follow its rounded corners: a link always has some */
+.ae-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * var(--stroke-medium));
+  border-top: var(--stroke-medium) solid var(--tab-indicator);
+  pointer-events: none;
 }
 .ae-tab.is-disabled {
   opacity: 0.45;
@@ -166,6 +174,9 @@ a.ae-card {
   border-bottom: 0;
   padding: 0 var(--space-3);
   border-radius: var(--radius-control);
+}
+.ae-tabs--pills .ae-tab.is-active::after {
+  content: none;
 }
 .ae-tabs--pills .ae-tab.is-active {
   background: var(--color-accent-subtle);
