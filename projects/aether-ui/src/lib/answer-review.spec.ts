@@ -74,6 +74,19 @@ describe('Parts to review an answer', () => {
       new KeyboardEvent('keydown', { bubbles: true, ...init }),
     );
 
+  /** The listener comes before the change, and after the one of the component */
+  const show = async (src: string, outcome: 'load' | 'error') => {
+    const settled = new Promise((resolve) =>
+      all('ae-picture-region img')[0].addEventListener(outcome, resolve, {
+        once: true,
+      }),
+    );
+    fixture.componentInstance.src.set(src);
+    fixture.detectChanges();
+    await settled;
+    fixture.detectChanges();
+  };
+
   beforeEach(() => {
     fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
@@ -134,10 +147,8 @@ describe('Parts to review an answer', () => {
   });
 
   it('frame a part of a picture, with its marks in place', async () => {
-    const [picture] = all<HTMLImageElement>('ae-picture-region img');
-    await picture.decode();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await show(`${PICTURE}#again`, 'load');
+    const [picture] = all('ae-picture-region img');
     const { width, left, top } = picture.style;
     expect([width, left, top]).toEqual(['400%', '-200%', '-50%']);
     const [frame] = all('.ae-region__frame');
@@ -151,13 +162,7 @@ describe('Parts to review an answer', () => {
   });
 
   it('say that a picture is missing, and try the next one', async () => {
-    const failed = new Promise((resolve) =>
-      all('ae-picture-region img')[0].addEventListener('error', resolve),
-    );
-    fixture.componentInstance.src.set('data:image/png;base64,');
-    fixture.detectChanges();
-    await failed;
-    fixture.detectChanges();
+    await show('data:image/png;base64,', 'error');
     expect(all('ae-picture-region')[0].textContent).toContain(
       'ne s’affiche pas',
     );
