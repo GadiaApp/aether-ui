@@ -8,6 +8,7 @@ import {
   AeCard,
   AeCheckbox,
   AeChoiceCard,
+  AeChoiceList,
   AeCounts,
   AeEffects,
   AeGaps,
@@ -24,6 +25,7 @@ import {
   AeNavItem,
   AeNote,
   AePageHeader,
+  AePageLinks,
   AePaper,
   AePaperFacts,
   AePeriodBars,
@@ -38,6 +40,7 @@ import {
   AeStripLink,
   AeSubjectMark,
   AeSubjectPreview,
+  AeToggleTiles,
   AeWarning,
   Count,
   IconName,
@@ -55,6 +58,7 @@ import {
     AeCard,
     AeCheckbox,
     AeChoiceCard,
+    AeChoiceList,
     AeCounts,
     AeEffects,
     AeGaps,
@@ -71,6 +75,7 @@ import {
     AeNavItem,
     AeNote,
     AePageHeader,
+    AePageLinks,
     AePaper,
     AePaperFacts,
     AePeriodBars,
@@ -85,6 +90,7 @@ import {
     AeStripLink,
     AeSubjectMark,
     AeSubjectPreview,
+    AeToggleTiles,
     AeWarning,
   ],
   template: `
@@ -92,6 +98,8 @@ import {
       heading="Éléments"
       subtitle="Lignes, notes, choix et cadre d’une page"
     />
+
+    <ae-page-links label="Préparer les groupes" [links]="links" />
 
     <section class="show-block">
       <ae-section-header heading="Lignes" />
@@ -122,6 +130,15 @@ import {
                   >Aucun professeur</ae-warning
                 ></span
               ><ae-icon name="caret-right" size="sm" />
+            </button>
+          </li>
+          <li>
+            <button aeLine aria-expanded="true">
+              <ae-subject-mark [color]="3" />
+              <span aeLineText
+                ><strong>SVT 1A</strong
+                ><span class="ae-small ae-muted">2 places libres</span></span
+              ><strong class="ae-ui ae-num">33 élèves</strong>
             </button>
           </li>
           <li aeLine>
@@ -230,6 +247,25 @@ import {
             <span class="ae-small ae-muted">Anglais, 4e A et 4e B</span>
           </button>
         </div>
+        <ae-card spacing="roomy">
+          <ae-toggle-tiles
+            label="Leurs trois spécialités"
+            [most]="3"
+            [tiles]="specialties"
+            [(value)]="chosenSpecialties"
+          />
+          <ae-toggle-tiles
+            label="Options"
+            [tiles]="options"
+            [mixed]="['latin']"
+          />
+        </ae-card>
+        <ae-choice-list
+          cards
+          label="Classe de la rentrée"
+          [options]="moves"
+          [(value)]="move"
+        />
         <ae-card spacing="tight" tone="warning">
           <ae-checkbox tall label="Zoé Garcia" hint="À placer" />
           <ae-checkbox tall label="Awa Traoré" hint="4e B" />
@@ -290,6 +326,28 @@ import {
   host: { class: 'ae-page' },
 })
 export class PartsPage {
+  protected readonly links = [
+    { label: 'Vœux', link: '/elements', current: true },
+    { label: 'Groupes proposés', link: '/outils' },
+  ];
+  protected readonly specialties = ['Maths', 'SVT', 'SES', 'HGGSP'].map(
+    (label) => ({ value: label, label }),
+  );
+  protected readonly chosenSpecialties = signal(['Maths', 'SVT', 'SES']);
+  protected readonly options = [
+    { value: 'latin', label: 'Latin, 2 sur 3' },
+    { value: 'theatre', label: 'Théâtre', count: 12 },
+  ];
+  protected readonly move = signal<string | null>('a');
+  protected readonly moves = [
+    { value: 'a', label: '1re A', hint: '34 élèves sur 35' },
+    {
+      value: 'b',
+      label: '1re B',
+      hint: '35 élèves sur 35',
+      warnings: ['Un élève de trop.', 'Elle ne propose pas le latin.'],
+    },
+  ];
   protected readonly source = signal<string | null>('official');
   protected readonly year = [
     { label: 'absences', count: 4 },
