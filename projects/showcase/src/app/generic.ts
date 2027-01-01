@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 import {
   AeActions,
+  AeAnswerGrid,
   AeButton,
   AeCard,
   AeCheckboxGroup,
@@ -13,22 +14,28 @@ import {
   AeChecklistItem,
   AeCodeInput,
   AeCopyField,
+  AeCountBars,
   AeField,
   AeInlineQuestion,
   AeMenuDrawer,
   AeNamePreview,
   AePageHeader,
   AePageSection,
+  AePictureRegion,
   AeResultPicker,
   AeRowEditor,
   AeSectionHeader,
+  AeShortcutBar,
+  AeShortcutZone,
   AeSortableList,
   AeSteps,
   AeSubjectColorPicker,
   AeThemeButton,
   AeTimeline,
+  AeTotalBreakdown,
   EditedColumn,
   EditedRow,
+  Shortcut,
   TimelineRow,
 } from '@gadia/aether-ui';
 
@@ -38,10 +45,26 @@ const NAMES = [
   { id: '3', label: 'Faure Hélène', detail: 'Français' },
 ];
 
+/** A sheet of paper with one black box, and one that was badly erased */
+const SHEET = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">' +
+    '<rect width="800" height="400" fill="#f1f0ec"/>' +
+    '<g fill="none" stroke="#222" stroke-width="3">' +
+    '<rect x="40" y="120" width="48" height="48" fill="#222"/>' +
+    '<rect x="40" y="230" width="48" height="48"/>' +
+    '<rect x="440" y="120" width="48" height="48"/>' +
+    '<rect x="440" y="230" width="48" height="48"/></g>' +
+    '<path d="M446 130l36 8M446 144l36 8" stroke="#999" stroke-width="6"/>' +
+    '<g font-family="sans-serif" font-size="26" fill="#222">' +
+    '<text x="108" y="154">Maths</text><text x="108" y="264">Physique</text>' +
+    '<text x="508" y="154">SVT</text><text x="508" y="264">Arts</text></g></svg>',
+)}`;
+
 @Component({
   selector: 'show-generic',
   imports: [
     AeActions,
+    AeAnswerGrid,
     AeButton,
     AeCard,
     AeCheckboxGroup,
@@ -49,20 +72,25 @@ const NAMES = [
     AeChecklistItem,
     AeCodeInput,
     AeCopyField,
+    AeCountBars,
     AeField,
     AeInlineQuestion,
     AeMenuDrawer,
     AeNamePreview,
     AePageHeader,
     AePageSection,
+    AePictureRegion,
     AeResultPicker,
     AeRowEditor,
     AeSectionHeader,
+    AeShortcutBar,
+    AeShortcutZone,
     AeSortableList,
     AeSteps,
     AeSubjectColorPicker,
     AeThemeButton,
     AeTimeline,
+    AeTotalBreakdown,
   ],
   template: `
     <ae-page-header
@@ -164,6 +192,71 @@ const NAMES = [
             [(value)]="chosen"
           />
         </ae-card>
+      </div>
+    </section>
+    <section
+      class="show-block"
+      aria-label="Relire une feuille"
+      [aeShortcutZone]="hasKeys()"
+      (shortcut)="answers.press($event) && $event.preventDefault()"
+    >
+      <ae-section-header heading="Relire une feuille" />
+      <div class="ae-cols-2-even">
+        <div class="show-block">
+          <ae-picture-region
+            alt="Feuille de Léa Martin. Case noircie : Maths. Case douteuse : SVT."
+            [src]="sheet"
+            [region]="{ x: 0, y: 0.2, width: 1, height: 0.7 }"
+            [marks]="[doubt]"
+          />
+          <ae-picture-region
+            style="max-width: 200px"
+            alt="La case SVT, agrandie. Il reste un trait gris."
+            [src]="sheet"
+            [region]="{ x: 0.5, y: 0.25, width: 0.25, height: 0.3 }"
+          />
+          <ae-picture-region
+            alt="Feuille de Noé Petit"
+            src="data:image/png;base64,"
+          />
+        </div>
+        <ae-answer-grid
+          #answers
+          keys
+          label="Spécialités de Léa Martin"
+          [answers]="specialties"
+          [doubtful]="['svt']"
+          [(value)]="ticked"
+        />
+      </div>
+      <ae-shortcut-bar [shortcuts]="shortcuts" [(active)]="hasKeys" />
+    </section>
+    <section class="show-block">
+      <ae-section-header heading="Compter" />
+      <div class="ae-cols-2-even">
+        <ae-total-breakdown
+          label="pages reçues, c’est-à-dire :"
+          [total]="201"
+          [parts]="pages"
+          [(value)]="openPart"
+        />
+        <ae-card heading="Les réponses" [step]="2">
+          <ae-count-bars
+            label="Spécialités choisies"
+            unit="élève"
+            [bars]="[
+              { label: 'Mathématiques', count: 132 },
+              { label: 'Physique-chimie', count: 97 },
+              { label: 'Arts plastiques', count: 1 },
+            ]"
+          />
+        </ae-card>
+        <ae-total-breakdown
+          label="pages reçues"
+          problem="Il manque une page dans ce compte."
+          [total]="3"
+          [parts]="[{ id: 'read', count: 2, label: 'lues' }]"
+        />
       </div>
     </section>
     <section class="show-block">
@@ -292,4 +385,36 @@ export class GenericPage {
     { value: 'computers', label: 'Informatique' },
   ];
   protected readonly chosen = signal(['plain']);
+  protected readonly sheet = SHEET;
+  protected readonly doubt = {
+    x: 0.55,
+    y: 0.3,
+    width: 0.06,
+    height: 0.12,
+    label: 'Douteuse',
+  };
+  protected readonly pages = [
+    { id: 'read', count: 193, label: 'lues' },
+    {
+      id: 'doubt',
+      count: 8,
+      label: 'à relire',
+      hint: 'Une case est douteuse, ou le nombre ne va pas.',
+      needsAction: true,
+    },
+    { id: 'blank', count: 0, label: 'blanches' },
+  ];
+  protected readonly openPart = signal<string | null>('doubt');
+  protected readonly hasKeys = signal(true);
+  protected readonly ticked = signal(['maths']);
+  protected readonly specialties = [
+    { value: 'maths', label: 'Mathématiques' },
+    { value: 'physics', label: 'Physique-chimie' },
+    { value: 'svt', label: 'Sciences de la vie et de la Terre' },
+    { value: 'arts', label: 'Arts plastiques' },
+  ];
+  protected readonly shortcuts: Shortcut[] = [
+    { keys: ['1', '4'], range: true, label: 'Cocher ou vider' },
+    { keys: ['Entrée'], label: 'Valider, suivante' },
+  ];
 }

@@ -6,5 +6,6 @@ export * from './card';
 export * from './hold-button';
 export * from './icon';
 export * from './icon-name';
+export * from './kbd';
 export * from './progress';
 export * from './skeleton';

@@ -13,3 +13,4 @@ export * from './row-editor';
 export * from './setting-row';
 export * from './choice-card';
 export * from './toggle-tiles';
+export * from './answer-grid';
