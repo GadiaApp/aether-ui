@@ -14,6 +14,7 @@ import {
   AeChecklistItem,
   AeCodeInput,
   AeCopyField,
+  AeCountBars,
   AeField,
   AeInlineQuestion,
   AeMenuDrawer,
@@ -31,6 +32,7 @@ import {
   AeSubjectColorPicker,
   AeThemeButton,
   AeTimeline,
+  AeTotalBreakdown,
   EditedColumn,
   EditedRow,
   Shortcut,
@@ -70,6 +72,7 @@ const SHEET = `data:image/svg+xml,${encodeURIComponent(
     AeChecklistItem,
     AeCodeInput,
     AeCopyField,
+    AeCountBars,
     AeField,
     AeInlineQuestion,
     AeMenuDrawer,
@@ -87,6 +90,7 @@ const SHEET = `data:image/svg+xml,${encodeURIComponent(
     AeSubjectColorPicker,
     AeThemeButton,
     AeTimeline,
+    AeTotalBreakdown,
   ],
   template: `
     <ae-page-header
@@ -228,6 +232,34 @@ const SHEET = `data:image/svg+xml,${encodeURIComponent(
       <ae-shortcut-bar [shortcuts]="shortcuts" [(active)]="hasKeys" />
     </section>
     <section class="show-block">
+      <ae-section-header heading="Compter" />
+      <div class="ae-cols-2-even">
+        <ae-total-breakdown
+          label="pages reçues, c’est-à-dire :"
+          [total]="201"
+          [parts]="pages"
+          [(value)]="openPart"
+        />
+        <ae-card heading="Les réponses" [step]="2">
+          <ae-count-bars
+            label="Spécialités choisies"
+            unit="élève"
+            [bars]="[
+              { label: 'Mathématiques', count: 132 },
+              { label: 'Physique-chimie', count: 97 },
+              { label: 'Arts plastiques', count: 1 },
+            ]"
+          />
+        </ae-card>
+        <ae-total-breakdown
+          label="pages reçues"
+          problem="Il manque une page dans ce compte."
+          [total]="3"
+          [parts]="[{ id: 'read', count: 2, label: 'lues' }]"
+        />
+      </div>
+    </section>
+    <section class="show-block">
       <ae-section-header heading="Page" />
       <div class="show-line">
         <ae-menu-drawer>
@@ -361,6 +393,18 @@ export class GenericPage {
     height: 0.12,
     label: 'Douteuse',
   };
+  protected readonly pages = [
+    { id: 'read', count: 193, label: 'lues' },
+    {
+      id: 'doubt',
+      count: 8,
+      label: 'à relire',
+      hint: 'Une case est douteuse, ou le nombre ne va pas.',
+      needsAction: true,
+    },
+    { id: 'blank', count: 0, label: 'blanches' },
+  ];
+  protected readonly openPart = signal<string | null>('doubt');
   protected readonly hasKeys = signal(true);
   protected readonly ticked = signal(['maths']);
   protected readonly specialties = [

@@ -24,6 +24,11 @@ import { AeActions, AeFooter } from '../shared/slots';
             role="heading"
             [attr.aria-level]="level()"
           >
+            @if (step(); as step) {
+              <span class="ae-card__step ae-num" aria-hidden="true">{{
+                step
+              }}</span><span class="ae-sr">Étape {{ step }}, </span>
+            }
             {{ text }}
           </div>
         }
@@ -47,6 +52,8 @@ import { AeActions, AeFooter } from '../shared/slots';
 })
 export class AeCard {
   readonly heading = input<string>();
+  /** Number of this card, when a page has several to follow in order */
+  readonly step = input<number>();
   readonly level = input(2);
   readonly variant = input<'default' | 'flush' | 'sunken'>('default');
   /** For a short form, or for a card that is a page by itself */
