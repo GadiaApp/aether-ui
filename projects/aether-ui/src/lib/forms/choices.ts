@@ -139,6 +139,8 @@ export interface ChoiceOption<T = string> {
   aside?: string;
   icon?: IconName;
   disabled?: boolean;
+  /** What this answer would break, in a choice list only */
+  warnings?: string[];
 }
 
 /**
@@ -291,6 +293,13 @@ export class AeSegmentedControl<T = string> extends ValueControl<T | null> {
           <span class="ae-body">{{ option.label }}</span>
           @if (option.hint) {
             &ngsp;<span class="ae-small ae-muted">{{ option.hint }}</span>
+          }
+          @for (warning of option.warnings; track warning) {
+            &ngsp;<span class="ae-small ae-choicelist__warning"
+              ><ae-icon size="sm" weight="fill" name="warning" />{{
+                warning
+              }}</span
+            >
           }
         </span>
         @if (option.aside) {

@@ -1,4 +1,5 @@
 export * from './page';
+export * from './page-links';
 export * from './shell';
 export * from './tabs';
 export * from './drawer';
