@@ -94,6 +94,7 @@ export abstract class DialogWindow {
     if (open === element.open) return;
     if (!open) {
       element.close();
+      this.giveFocusBack();
       return;
     }
     this.opener = document.activeElement;
@@ -109,11 +110,18 @@ export abstract class DialogWindow {
   private leave() {
     const { nativeElement } = this.dialog();
     removeWindow(nativeElement);
+    if (nativeElement.open) this.giveFocusBack();
+  }
+
+  /**
+   * The browser forgets it when what had the focus goes away before the window, as in a panel that
+   * shows one thing at a time
+   */
+  private giveFocusBack() {
     const lost = [null, document.body].includes(
       document.activeElement as HTMLElement | null,
     );
-    if (nativeElement.open && lost)
-      (this.opener as HTMLElement | null)?.focus();
+    if (lost) (this.opener as HTMLElement | null)?.focus();
   }
 
   private isOutside({ target, clientX, clientY }: MouseEvent) {
